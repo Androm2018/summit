@@ -1,0 +1,800 @@
+const APP_URL    = 'https://summitapp.uk';
+const WORKER_URL = 'https://summit-api.andro-mathewson95.workers.dev';
+const STRAVA_AUTH_URL  = 'https://www.strava.com/oauth/authorize';
+const STRAVA_TOKEN_URL = 'https://www.strava.com/oauth/token';
+const SUPABASE_URL = 'https://trifbexfthiqlfpvxggr.supabase.co';
+const STRIPE_API   = 'https://api.stripe.com/v1';
+const RESEND_API   = 'https://api.resend.com';
+
+// Stripe Price IDs
+const PRICES = {
+  monthly:  'price_1TL8E3AJ15Y5qT8gFgwGC3Cz',
+  annual:   'price_1TL8E2AJ15Y5qT8gE7dEEMaL',
+  lifetime: 'price_1TL8E2AJ15Y5qT8gVNlIcyGa',
+};
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+
+    const cors = {
+      'Access-Control-Allow-Origin': APP_URL,
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS, DELETE, PATCH',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization, Stripe-Signature',
+    };
+
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { headers: cors });
+    }
+
+    // ── HELPERS ──
+
+    function json(data, status = 200) {
+      return new Response(JSON.stringify(data), {
+        status,
+        headers: { ...cors, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Send welcome email via Resend
+    async function sendWelcomeEmail(toEmail, name) {
+      if (!env.RESEND_API_KEY || !toEmail) return;
+      const firstName = name?.split(' ')[0] || 'Hillwalker';
+      try {
+        await fetch(`${RESEND_API}/emails`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${env.RESEND_API_KEY}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            from:    'Summit <hello@summitapp.uk>',
+            to:      [toEmail],
+            subject: `Welcome to Summit, ${firstName} 🏔`,
+            html: `
+              <div style="font-family:Georgia,serif;max-width:560px;margin:0 auto;padding:40px 20px;color:#1a1916;background:#faf6ee">
+                <div style="margin-bottom:32px">
+                  <img src="https://summitapp.uk/summit-og-1200x630.png" alt="Summit" style="width:100%;border-radius:8px"/>
+                </div>
+                <h1 style="font-size:28px;font-weight:700;color:#2d5a3d;margin-bottom:16px">Welcome to Summit, ${firstName}.</h1>
+                <p style="font-size:16px;line-height:1.7;color:#7a7060;margin-bottom:24px">
+                  Summit is now scanning your Strava history and detecting every hill summit you've ever climbed. This can take a minute or two if you have a lot of activities.
+                </p>
+                <h2 style="font-size:18px;font-weight:700;color:#1a1916;margin-bottom:12px">Getting started</h2>
+                <ul style="font-size:15px;line-height:1.8;color:#7a7060;padding-left:20px;margin-bottom:24px">
+                  <li>Your <strong>Munros</strong> are tracked automatically from Strava — free forever</li>
+                  <li>Log <strong>companions, conditions and notes</strong> on any ascent</li>
+                  <li>Upgrade to <strong>Premium</strong> to unlock Corbetts, Wainwrights, Marilyns and more</li>
+                  <li>On mobile? Add Summit to your <strong>home screen</strong> for the best experience</li>
+                </ul>
+                <div style="margin:32px 0">
+                  <a href="https://summitapp.uk" style="background:#2d5a3d;color:white;padding:14px 28px;border-radius:5px;text-decoration:none;font-family:sans-serif;font-size:15px;font-weight:600">Open Summit →</a>
+                </div>
+                <p style="font-size:13px;color:#9e9486;line-height:1.6;border-top:1px solid #d6cbb8;padding-top:20px;margin-top:32px">
+                  Summit donates 5% of revenue to <a href="https://www.scottishwildlifetrust.org.uk" style="color:#2d5a3d">Scottish Wildlife Trust</a> and 5% to <a href="https://www.scottishmountainrescue.org" style="color:#2d5a3d">Scottish Mountain Rescue</a>.<br>
+                  Questions? Reply to this email or visit <a href="https://summitapp.uk/contact.html" style="color:#2d5a3d">summitapp.uk/contact.html</a>
+                </p>
+              </div>`,
+          }),
+        });
+      } catch (e) {
+        console.warn('Welcome email failed:', e.message);
+      }
+    }
+
+    async function sb(method, path, body = null, extraHeaders = {}) {
+      const SUPABASE_KEY = env.SUPABASE_KEY || 'sb_publishable_iYbYI0RmWQqe1laaLbsu3A_0x_8sE04';
+      const res = await fetch(`${SUPABASE_URL}/rest/v1${path}`, {
+        method,
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`,
+          'Content-Type': 'application/json',
+          ...extraHeaders,
+        },
+        body: body ? JSON.stringify(body) : null,
+      });
+      const text = await res.text();
+      try { return { ok: res.ok, status: res.status, data: JSON.parse(text) }; }
+      catch { return { ok: res.ok, status: res.status, data: text }; }
+    }
+
+    async function stripe(method, path, params = null) {
+      const body = params
+        ? new URLSearchParams(flattenStripeParams(params)).toString()
+        : null;
+      const res = await fetch(`${STRIPE_API}${path}`, {
+        method,
+        headers: {
+          'Authorization': `Bearer ${env.STRIPE_SECRET_KEY}`,
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body,
+      });
+      const data = await res.json();
+      return { ok: res.ok, status: res.status, data };
+    }
+
+    // Stripe needs nested params flattened: { metadata: { user_id: '...' } } → 'metadata[user_id]=...'
+    function flattenStripeParams(obj, prefix = '') {
+      const result = {};
+      for (const [key, val] of Object.entries(obj)) {
+        const fullKey = prefix ? `${prefix}[${key}]` : key;
+        if (val !== null && val !== undefined) {
+          if (typeof val === 'object' && !Array.isArray(val)) {
+            Object.assign(result, flattenStripeParams(val, fullKey));
+          } else if (Array.isArray(val)) {
+            val.forEach((item, i) => {
+              if (typeof item === 'object') {
+                Object.assign(result, flattenStripeParams(item, `${fullKey}[${i}]`));
+              } else {
+                result[`${fullKey}[${i}]`] = item;
+              }
+            });
+          } else {
+            result[fullKey] = String(val);
+          }
+        }
+      }
+      return result;
+    }
+
+    async function upsertUser(tokens) {
+      const athlete = tokens.athlete;
+      const result = await sb('POST', '/users?on_conflict=athlete_id', {
+        athlete_id:    String(athlete.id),
+        name:          `${athlete.firstname} ${athlete.lastname}`,
+        access_token:  tokens.access_token,
+        refresh_token: tokens.refresh_token,
+        expires_at:    tokens.expires_at,
+      }, { 'Prefer': 'return=representation,resolution=merge-duplicates' });
+      if (!result.ok) return await getUser(String(athlete.id));
+      return Array.isArray(result.data) ? result.data[0] : result.data;
+    }
+
+    async function getUser(athleteId) {
+      const result = await sb('GET', `/users?athlete_id=eq.${athleteId}&limit=1`, null,
+        { 'Prefer': 'return=representation' });
+      if (!result.ok || !result.data?.length) return null;
+      return result.data[0];
+    }
+
+    async function getUserById(userId) {
+      const result = await sb('GET', `/users?id=eq.${userId}&limit=1`);
+      if (!result.ok || !result.data?.length) return null;
+      return result.data[0];
+    }
+
+    async function setPremium(userId, premiumData) {
+      return await sb('PATCH', `/users?id=eq.${userId}`, premiumData,
+        { 'Prefer': 'return=minimal' });
+    }
+
+    // ── ROUTES ──
+
+    // Health
+    if (url.pathname === '/health') {
+      return json({ status: 'ok', app: 'Summit', version: '2.0' });
+    }
+
+    // ── STRAVA AUTH ──
+
+    if (url.pathname === '/auth/strava/connect') {
+      const params = new URLSearchParams({
+        client_id:       env.STRAVA_CLIENT_ID,
+        redirect_uri:    `${WORKER_URL}/auth/strava/callback`,
+        response_type:   'code',
+        scope:           'activity:read_all',
+        approval_prompt: 'auto',
+      });
+      return Response.redirect(`${STRAVA_AUTH_URL}?${params}`, 302);
+    }
+
+    if (url.pathname === '/auth/strava/callback') {
+      const code  = url.searchParams.get('code');
+      const error = url.searchParams.get('error');
+      if (error || !code) return Response.redirect(`${APP_URL}?auth=denied`, 302);
+
+      try {
+        const tokenRes = await fetch(STRAVA_TOKEN_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            client_id:     env.STRAVA_CLIENT_ID,
+            client_secret: env.STRAVA_CLIENT_SECRET,
+            code,
+            grant_type:    'authorization_code',
+          }),
+        });
+        const tokens = await tokenRes.json();
+        if (!tokens.access_token) return Response.redirect(`${APP_URL}?auth=error`, 302);
+
+        const isNewUser = !(await getUser(String(tokens.athlete?.id)));
+        const user = await upsertUser(tokens);
+
+        // Send welcome email to new users (non-blocking)
+        if (isNewUser && tokens.athlete?.email) {
+          ctx.waitUntil(sendWelcomeEmail(
+            tokens.athlete.email,
+            `${tokens.athlete.firstname} ${tokens.athlete.lastname}`
+          ));
+        }
+
+        const redirectUrl = new URL(APP_URL);
+        redirectUrl.hash = [
+          'auth=success',
+          `athlete_id=${tokens.athlete?.id}`,
+          `user_id=${user?.id || ''}`,
+          `name=${encodeURIComponent((tokens.athlete?.firstname || '') + ' ' + (tokens.athlete?.lastname || ''))}`,
+          `access_token=${tokens.access_token}`,
+          `refresh_token=${tokens.refresh_token}`,
+          `expires_at=${tokens.expires_at}`,
+          `premium=${user?.premium ? '1' : '0'}`,
+          `premium_type=${user?.premium_type || ''}`,
+        ].join('&');
+
+        return Response.redirect(redirectUrl.toString(), 302);
+      } catch (err) {
+        console.error('OAuth error:', err);
+       if (!tokens.access_token) {
+  console.error('EXCHANGE FAIL', tokenRes.status, JSON.stringify(tokens));
+  return Response.redirect(`${APP_URL}?auth=error`, 302);}
+      }
+    }
+
+    if (url.pathname === '/auth/strava/refresh' && request.method === 'POST') {
+      const body = await request.json();
+      const { refresh_token, athlete_id } = body;
+      if (!refresh_token) return json({ error: 'No refresh token' }, 400);
+
+      try {
+        const tokenRes = await fetch(STRAVA_TOKEN_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            client_id:     env.STRAVA_CLIENT_ID,
+            client_secret: env.STRAVA_CLIENT_SECRET,
+            refresh_token,
+            grant_type:    'refresh_token',
+          }),
+        });
+        const tokens = await tokenRes.json();
+        if (!tokens.access_token) return json({ error: 'Refresh failed' }, 401);
+
+        if (athlete_id) {
+          await sb('PATCH', `/users?athlete_id=eq.${athlete_id}`, {
+            access_token:  tokens.access_token,
+            refresh_token: tokens.refresh_token,
+            expires_at:    tokens.expires_at,
+          });
+        }
+
+        return json({
+          access_token:  tokens.access_token,
+          refresh_token: tokens.refresh_token,
+          expires_at:    tokens.expires_at,
+        });
+      } catch (err) {
+        return json({ error: 'Refresh failed' }, 500);
+      }
+    }
+
+    // ── USER ──
+
+    if (url.pathname === '/api/user' && request.method === 'GET') {
+      const athleteId = url.searchParams.get('athlete_id');
+      if (!athleteId) return json({ error: 'Missing athlete_id' }, 400);
+      const user = await getUser(athleteId);
+      if (!user) return json({ error: 'User not found' }, 404);
+      return json({
+        user_id:        user.id,
+        name:           user.name,
+        premium:        user.premium || false,
+        premium_type:   user.premium_type || null,
+        premium_until:  user.premium_until || null,
+        public_profile: user.public_profile !== false, // default true
+      });
+    }
+
+    // ── STRIPE ──
+
+    // Create a checkout session
+    if (url.pathname === '/api/stripe/checkout' && request.method === 'POST') {
+      const body = await request.json();
+      const { user_id, athlete_id, plan, promo_code } = body;
+      if (!plan || !PRICES[plan]) return json({ error: 'Invalid plan' }, 400);
+
+      const isLifetime = plan === 'lifetime';
+      const priceId    = PRICES[plan];
+
+      // Look up or create Stripe customer
+      let customerId = null;
+      if (user_id) {
+        const user = await getUserById(user_id);
+        customerId = user?.stripe_customer_id;
+
+        if (!customerId) {
+          // Create customer in Stripe
+          const custRes = await stripe('POST', '/customers', {
+            name:     user?.name || '',
+            metadata: { user_id, athlete_id: athlete_id || '' },
+          });
+          if (custRes.ok) {
+            customerId = custRes.data.id;
+            await sb('PATCH', `/users?id=eq.${user_id}`, {
+              stripe_customer_id: customerId,
+            });
+          }
+        }
+      }
+
+      const sessionParams = {
+        mode:               isLifetime ? 'payment' : 'subscription',
+        success_url:        `${APP_URL}?upgraded=true&plan=${plan}`,
+        cancel_url:         `${APP_URL}?upgraded=false`,
+        'line_items[0][price]':    priceId,
+        'line_items[0][quantity]': '1',
+        'metadata[user_id]':       user_id || '',
+        'metadata[athlete_id]':    athlete_id || '',
+        'metadata[plan]':          plan,
+        allow_promotion_codes:     'true',
+      };
+
+      if (customerId) sessionParams.customer = customerId;
+      if (!isLifetime) {
+        sessionParams['subscription_data[metadata][user_id]']    = user_id || '';
+        sessionParams['subscription_data[metadata][plan]']        = plan;
+      }
+
+      const sessionRes = await stripe('POST', '/checkout/sessions', sessionParams);
+
+      if (!sessionRes.ok) {
+        console.error('Stripe session error:', JSON.stringify(sessionRes.data));
+        return json({
+          error: sessionRes.data?.error?.message || 'Stripe error',
+          stripe_code: sessionRes.data?.error?.code || null,
+          stripe_type: sessionRes.data?.error?.type || null,
+        }, 500);
+      }
+
+      return json({ url: sessionRes.data.url });
+    }
+
+    // Check premium status (frontend calls this on load)
+    if (url.pathname === '/api/stripe/status' && request.method === 'GET') {
+      const userId = url.searchParams.get('user_id');
+      if (!userId) return json({ premium: false });
+      const user = await getUserById(userId);
+      return json({
+        premium:       user?.premium || false,
+        premium_type:  user?.premium_type || null,
+        premium_until: user?.premium_until || null,
+      });
+    }
+
+    // Grant complimentary access (admin use — requires admin secret)
+    if (url.pathname === '/api/stripe/grant' && request.method === 'POST') {
+      const authHeader = request.headers.get('Authorization');
+      if (authHeader !== `Bearer ${env.ADMIN_SECRET}`) {
+        return json({ error: 'Unauthorised' }, 401);
+      }
+      const body = await request.json();
+      const { athlete_id, premium_type } = body;
+      if (!athlete_id) return json({ error: 'Missing athlete_id' }, 400);
+
+      const user = await getUser(athlete_id);
+      if (!user) return json({ error: 'User not found' }, 404);
+
+      await setPremium(user.id, {
+        premium:       true,
+        premium_type:  premium_type || 'complimentary',
+        premium_until: null, // null = never expires
+      });
+
+      return json({ ok: true, user_id: user.id, name: user.name });
+    }
+
+    // ── STRIPE WEBHOOK ──
+    if (url.pathname === '/webhooks/stripe' && request.method === 'POST') {
+      const sig  = request.headers.get('stripe-signature');
+      const body = await request.text();
+
+      // Verify webhook signature
+      try {
+        const isValid = await verifyStripeSignature(body, sig, env.STRIPE_WEBHOOK_SECRET);
+        if (!isValid) return new Response('Invalid signature', { status: 400 });
+      } catch (e) {
+        return new Response('Signature verification failed', { status: 400 });
+      }
+
+      const event = JSON.parse(body);
+      console.log('Stripe webhook:', event.type);
+
+      if (event.type === 'checkout.session.completed') {
+        const session    = event.data.object;
+        const userId     = session.metadata?.user_id;
+        const plan       = session.metadata?.plan;
+        const customerId = session.customer;
+        const subId      = session.subscription;
+
+        if (userId) {
+          const premiumData = {
+            premium:                true,
+            premium_type:           plan || 'monthly',
+            stripe_customer_id:     customerId || null,
+            stripe_subscription_id: subId      || null,
+          };
+
+          // Lifetime — never expires
+          if (plan === 'lifetime') {
+            premiumData.premium_until = null;
+          }
+
+          await setPremium(userId, premiumData);
+          console.log(`Premium granted to user ${userId} (${plan})`);
+        }
+      }
+
+      if (event.type === 'customer.subscription.deleted') {
+        const sub        = event.data.object;
+        const customerId = sub.customer;
+
+        // Find user by Stripe customer ID
+        const result = await sb('GET', `/users?stripe_customer_id=eq.${customerId}&limit=1`);
+        if (result.ok && result.data?.length) {
+          const user = result.data[0];
+          // Only revoke if not lifetime
+          if (user.premium_type !== 'lifetime' && user.premium_type !== 'complimentary') {
+            await setPremium(user.id, {
+              premium:                false,
+              premium_type:           null,
+              stripe_subscription_id: null,
+            });
+            console.log(`Premium revoked for user ${user.id}`);
+          }
+        }
+      }
+
+      if (event.type === 'invoice.payment_failed') {
+        // Log but don't immediately revoke — Stripe retries 3x
+        console.log('Payment failed for customer:', event.data.object.customer);
+      }
+
+      return new Response('OK', { status: 200 });
+    }
+
+    // ── ASCENTS ──
+
+    if (url.pathname === '/api/ascents' && request.method === 'POST') {
+      const authHeader = request.headers.get('Authorization');
+      if (!authHeader?.startsWith('Bearer ')) return json({ error: 'Unauthorised' }, 401);
+
+      const body = await request.json();
+      const { user_id, ascents } = body;
+      if (!user_id || !ascents?.length) return json({ error: 'Missing data' }, 400);
+
+      const rows = ascents.map(a => ({
+        user_id,
+        hill_id:            a.hill_id,
+        hill_name:          a.hill_name,
+        hill_lists:         a.hill_lists,
+        height:             a.height,
+        region:             a.region,
+        date:               a.date,
+        source:             a.source || 'manual',
+        strava_activity_id: a.strava_activity_id || null,
+        companions:         a.companions || null,
+        conditions:         a.conditions || null,
+        notes:              a.notes || null,
+      }));
+
+      const result = await sb('POST', '/ascents?on_conflict=user_id,hill_id,strava_activity_id', rows, {
+        'Prefer': 'return=representation,resolution=merge-duplicates',
+      });
+      if (!result.ok) console.error('Save ascents failed:', result.status, JSON.stringify(result.data));
+      return json({ saved: rows.length, ok: result.ok });
+    }
+
+    if (url.pathname === '/api/ascents' && request.method === 'GET') {
+      const authHeader = request.headers.get('Authorization');
+      if (!authHeader?.startsWith('Bearer ')) return json({ error: 'Unauthorised' }, 401);
+
+      const userId = url.searchParams.get('user_id');
+      if (!userId) return json({ error: 'Missing user_id' }, 400);
+
+      const result = await sb('GET',
+        `/ascents?user_id=eq.${userId}&deleted_at=is.null&order=date.desc`
+      );
+      return json(result.ok ? result.data : []);
+    }
+
+    if (url.pathname === '/api/ascents/by-hill' && request.method === 'DELETE') {
+      const authHeader = request.headers.get('Authorization');
+      if (!authHeader?.startsWith('Bearer ')) return json({ error: 'Unauthorised' }, 401);
+      const body = await request.json();
+      const { user_id, hill_id, date } = body;
+      if (!user_id || !hill_id) return json({ error: 'Missing fields' }, 400);
+      const filter = `/ascents?user_id=eq.${user_id}&hill_id=eq.${hill_id}${date ? `&date=eq.${date}` : ''}&deleted_at=is.null`;
+      const result = await sb('PATCH', filter, { deleted_at: new Date().toISOString() }, { 'Prefer': 'return=minimal' });
+      return json({ ok: result.ok });
+    }
+
+    if (url.pathname.match(/^\/api\/ascents\/[\w-]+$/) && request.method === 'DELETE') {
+      const authHeader = request.headers.get('Authorization');
+      if (!authHeader?.startsWith('Bearer ')) return json({ error: 'Unauthorised' }, 401);
+      const ascentId = url.pathname.split('/')[3];
+      const result = await sb('PATCH', `/ascents?id=eq.${ascentId}`,
+        { deleted_at: new Date().toISOString() }, { 'Prefer': 'return=minimal' });
+      return json({ ok: result.ok });
+    }
+
+    if (url.pathname === '/api/ascents/all' && request.method === 'DELETE') {
+      const authHeader = request.headers.get('Authorization');
+      if (!authHeader?.startsWith('Bearer ')) return json({ error: 'Unauthorised' }, 401);
+      const userId = url.searchParams.get('user_id');
+      if (!userId) return json({ error: 'Missing user_id' }, 400);
+      const result = await sb('PATCH', `/ascents?user_id=eq.${userId}&deleted_at=is.null`,
+        { deleted_at: new Date().toISOString() }, { 'Prefer': 'return=minimal' });
+      return json({ ok: result.ok });
+    }
+
+    if (url.pathname.match(/^\/api\/ascents\/[\w-]+$/) && request.method === 'PATCH') {
+      const authHeader = request.headers.get('Authorization');
+      if (!authHeader?.startsWith('Bearer ')) return json({ error: 'Unauthorised' }, 401);
+      const ascentId = url.pathname.split('/')[3];
+      const body = await request.json();
+      const result = await sb('PATCH', `/ascents?id=eq.${ascentId}`,
+        { companions: body.companions, conditions: body.conditions, notes: body.notes });
+      return json({ ok: result.ok });
+    }
+
+    // ── STRAVA PROXY ──
+
+    if (url.pathname === '/api/activities') {
+      const token = request.headers.get('Authorization')?.slice(7);
+      if (!token) return json({ error: 'Unauthorised' }, 401);
+      const page     = url.searchParams.get('page') || '1';
+      const perPage  = url.searchParams.get('per_page') || '100';
+      const after    = url.searchParams.get('after') || '';
+      const afterParam = after ? `&after=${after}` : '';
+      const res = await fetch(
+        `https://www.strava.com/api/v3/athlete/activities?page=${page}&per_page=${perPage}${afterParam}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      return json(await res.json());
+    }
+
+    if (url.pathname.match(/^\/api\/activity\/\d+\/streams$/)) {
+      const token = request.headers.get('Authorization')?.slice(7);
+      if (!token) return json({ error: 'Unauthorised' }, 401);
+      const activityId = url.pathname.split('/')[3];
+      const res = await fetch(
+        `https://www.strava.com/api/v3/activities/${activityId}/streams?keys=latlng,altitude&key_by_type=true`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      return json(await res.json());
+    }
+
+    // ── LEADERBOARD ──
+
+    // Get leaderboard — global top 50, or friends if user_id provided
+    if (url.pathname === '/api/leaderboard' && request.method === 'GET') {
+      const userId = url.searchParams.get('user_id');
+
+      // Global leaderboard
+      const globalResult = await sb('GET',
+        `/leaderboard_munros?limit=50`,
+        null, { 'Accept': 'application/json' }
+      );
+      const global = globalResult.ok ? globalResult.data : [];
+
+      // If user logged in, also get their following list for friends tab
+      let friends = [];
+      if (userId) {
+        const followRes = await sb('GET',
+          `/follows?follower_id=eq.${userId}&select=following_id`
+        );
+        const followingIds = followRes.ok && followRes.data?.length
+          ? followRes.data.map(f => f.following_id)
+          : [];
+        // Always include the user themselves
+        const allIds = [...new Set([...followingIds, userId])];
+
+        // Fetch each user's leaderboard row individually and combine
+        // (Supabase REST or= filter needs specific syntax)
+        const friendRows = await Promise.all(
+          allIds.map(id => sb('GET', `/leaderboard_munros?id=eq.${id}`, null, { 'Accept': 'application/json' })
+            .then(r => r.ok && r.data?.length ? r.data[0] : null)
+            .catch(() => null)
+          )
+        );
+        friends = friendRows
+          .filter(Boolean)
+          .sort((a, b) => (b.total_count || 0) - (a.total_count || 0));
+      }
+
+      return json({ global, friends });
+    }
+
+    // Get followers/following for a user
+    if (url.pathname === '/api/follows' && request.method === 'GET') {
+      const authHeader = request.headers.get('Authorization');
+      if (!authHeader?.startsWith('Bearer ')) return json({ error: 'Unauthorised' }, 401);
+      const userId = url.searchParams.get('user_id');
+      const type   = url.searchParams.get('type') || 'following'; // 'following' or 'followers'
+      if (!userId) return json({ error: 'Missing user_id' }, 400);
+
+      const filter = type === 'followers'
+        ? `/follows?following_id=eq.${userId}&select=follower_id,users!follower_id(id,name,athlete_id)`
+        : `/follows?follower_id=eq.${userId}&select=following_id,users!following_id(id,name,athlete_id)`;
+
+      const result = await sb('GET', filter);
+      return json(result.ok ? result.data : []);
+    }
+
+    // Follow a user
+    if (url.pathname === '/api/follows' && request.method === 'POST') {
+      const authHeader = request.headers.get('Authorization');
+      if (!authHeader?.startsWith('Bearer ')) return json({ error: 'Unauthorised' }, 401);
+      const body = await request.json();
+      const { follower_id, following_id } = body;
+      if (!follower_id || !following_id) return json({ error: 'Missing fields' }, 400);
+      if (follower_id === following_id) return json({ error: 'Cannot follow yourself' }, 400);
+
+      const result = await sb('POST', '/follows', { follower_id, following_id }, {
+        'Prefer': 'return=minimal,resolution=ignore-duplicates',
+      });
+      return json({ ok: result.ok });
+    }
+
+    // Unfollow a user
+    if (url.pathname === '/api/follows' && request.method === 'DELETE') {
+      const authHeader = request.headers.get('Authorization');
+      if (!authHeader?.startsWith('Bearer ')) return json({ error: 'Unauthorised' }, 401);
+      const body = await request.json();
+      const { follower_id, following_id } = body;
+      const result = await sb('DELETE',
+        `/follows?follower_id=eq.${follower_id}&following_id=eq.${following_id}`
+      );
+      return json({ ok: result.ok });
+    }
+
+    // Search users by name (for follow)
+    if (url.pathname === '/api/users/search' && request.method === 'GET') {
+      const q = url.searchParams.get('q')?.trim();
+      if (!q || q.length < 2) return json([]);
+      const result = await sb('GET',
+        `/users?name=ilike.*${encodeURIComponent(q)}*&public_profile=eq.true&select=id,name,username,athlete_id&limit=10`
+      );
+      // Add display_name to each result
+      const data = (result.ok ? result.data : []).map(u => ({
+        ...u,
+        display_name: u.username || u.name,
+      }));
+      return json(data);
+    }
+
+    // ── USERNAME ──
+
+    // Update public profile visibility
+    if (url.pathname === '/api/user/profile' && request.method === 'POST') {
+      const authHeader = request.headers.get('Authorization');
+      if (!authHeader?.startsWith('Bearer ')) return json({ error: 'Unauthorised' }, 401);
+      const body = await request.json();
+      const { user_id, public_profile } = body;
+      if (!user_id) return json({ error: 'Missing user_id' }, 400);
+      const result = await sb('PATCH', `/users?id=eq.${user_id}`,
+        { public_profile: !!public_profile }, { 'Prefer': 'return=minimal' });
+      return json({ ok: result.ok });
+    }
+
+    // Update username
+    if (url.pathname === '/api/user/username' && request.method === 'POST') {
+      const authHeader = request.headers.get('Authorization');
+      if (!authHeader?.startsWith('Bearer ')) return json({ error: 'Unauthorised' }, 401);
+      const body = await request.json();
+      const { user_id, username } = body;
+      if (!user_id || !username) return json({ error: 'Missing fields' }, 400);
+
+      // Validate — alphanumeric + underscores, 3-20 chars
+      if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
+        return json({ error: 'Username must be 3–20 characters, letters, numbers and underscores only' }, 400);
+      }
+
+      // Check if taken
+      const existing = await sb('GET', `/users?username=eq.${username}&id=neq.${user_id}&limit=1`);
+      if (existing.ok && existing.data?.length) {
+        return json({ error: 'Username already taken' }, 409);
+      }
+
+      const result = await sb('PATCH', `/users?id=eq.${user_id}`,
+        { username }, { 'Prefer': 'return=minimal' });
+      return json({ ok: result.ok });
+    }
+
+    // Check username availability
+    if (url.pathname === '/api/user/username/check' && request.method === 'GET') {
+      const username = url.searchParams.get('username');
+      const userId   = url.searchParams.get('user_id');
+      if (!username) return json({ available: false });
+      const result = await sb('GET',
+        `/users?username=eq.${username}${userId ? `&id=neq.${userId}` : ''}&limit=1`
+      );
+      return json({ available: result.ok && !result.data?.length });
+    }
+
+    // ── DONATION TRACKER ──
+    // Fetches total successful charges from Stripe and returns 5% to each charity
+    if (url.pathname === '/api/donations' && request.method === 'GET') {
+      try {
+        // Get all successful payment intents (last 100, covers most cases at launch)
+        const chargesRes = await stripe('GET',
+          '/charges?limit=100&status=succeeded'
+        );
+
+        let totalRevenue = 0;
+        if (chargesRes.ok && chargesRes.data?.data) {
+          for (const charge of chargesRes.data.data) {
+            // Only count GBP, not refunded
+            if (charge.currency === 'gbp' && !charge.refunded) {
+              totalRevenue += charge.amount; // in pence
+            }
+          }
+        }
+
+        const totalGBP = totalRevenue / 100;
+        const perCharity = Math.floor(totalGBP * 0.05 * 100) / 100; // 5% each, floor to 2dp
+
+        return json({
+          total_revenue:  totalGBP,
+          swt:            perCharity,
+          mrs:            perCharity,
+          combined:       perCharity * 2,
+          currency:       'GBP',
+        });
+      } catch (e) {
+        return json({ swt: 0, mrs: 0, total_revenue: 0, error: String(e) });
+      }
+    }
+
+    return new Response('Not found', { status: 404 });
+  },
+};
+
+// ── Stripe webhook signature verification ──
+// Cloudflare Workers don't have Node crypto — use Web Crypto API
+async function verifyStripeSignature(payload, sigHeader, secret) {
+  if (!sigHeader || !secret) return false;
+
+  const parts = sigHeader.split(',').reduce((acc, part) => {
+    const [k, v] = part.split('=');
+    acc[k] = v;
+    return acc;
+  }, {});
+
+  const timestamp = parts.t;
+  const signature = parts.v1;
+  if (!timestamp || !signature) return false;
+
+  // Reject if >5 minutes old
+  const now = Math.floor(Date.now() / 1000);
+  if (Math.abs(now - parseInt(timestamp)) > 300) return false;
+
+  const signedPayload = `${timestamp}.${payload}`;
+  const encoder = new TextEncoder();
+
+  const key = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+
+  const sig = await crypto.subtle.sign('HMAC', key, encoder.encode(signedPayload));
+  const computed = Array.from(new Uint8Array(sig))
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('');
+
+  return computed === signature;
+}
