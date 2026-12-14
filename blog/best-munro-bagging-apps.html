@@ -11,7 +11,7 @@
 <link rel="canonical" href="https://summitapp.uk/blog/best-munro-bagging-apps.html"/>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -24,51 +24,52 @@
 </script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--paper:#f4eddf;--canvas:#faf6ee;--forest:#2d5a3d;--text:#1a1916;--muted:#7a7060;--border:#d6cbb8;--light-muted:#9e9486}
-body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--text);line-height:1.7}
+:root{--paper:#F2F3EC;--canvas:#FBFBF5;--forest:#2F5E40;--text:#1E2A2F;--muted:#5C6966;--border:#CDD1C4;--light-muted:#8A9592}
+body{font-family:'Barlow',system-ui,sans-serif;background:var(--paper);color:var(--text);line-height:1.7}
 .article-body{max-width:720px;margin:0 auto;padding:3rem 5% 5rem}
-.article-body h2{font-family:'Libre Baskerville',serif;font-size:1.5rem;font-weight:700;margin:2.5rem 0 0.8rem;letter-spacing:-0.01em}
-.article-body h3{font-family:'Libre Baskerville',serif;font-size:1.1rem;font-weight:700;margin:2rem 0 0.6rem}
-.article-body p{margin-bottom:1.2rem;font-size:1rem;color:#3d3830;line-height:1.8;font-weight:300}
+.article-body h2{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:1.5rem;font-weight:700;margin:2.5rem 0 0.8rem;letter-spacing:-0.01em}
+.article-body h3{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:1.1rem;font-weight:700;margin:2rem 0 0.6rem}
+.article-body p{margin-bottom:1.2rem;font-size:1rem;color:#3B474C;line-height:1.8;font-weight:400}
 .article-body ul,.article-body ol{margin:0.5rem 0 1.2rem 1.5rem}
-.article-body li{margin-bottom:0.5rem;font-size:1rem;color:#3d3830;line-height:1.7;font-weight:300}
+.article-body li{margin-bottom:0.5rem;font-size:1rem;color:#3B474C;line-height:1.7;font-weight:400}
 .article-body a{color:var(--forest);text-decoration:underline;text-underline-offset:3px}
 .article-body strong{font-weight:600;color:var(--text)}
-.article-header{background:linear-gradient(160deg,#0f1f15,#1a2e1f);padding:5rem 5% 4rem;color:white}
-.article-header .category{font-size:0.7rem;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:rgba(122,171,135,0.9);margin-bottom:1rem}
-.article-header h1{font-family:'Libre Baskerville',serif;font-size:clamp(1.8rem,4vw,3rem);font-weight:700;line-height:1.15;letter-spacing:-0.02em;max-width:700px;margin-bottom:1.2rem}
+.article-header{background:#1E2A2F;padding:5rem 5% 4rem;color:white}
+.article-header .category{font-size:0.7rem;font-weight:600;text-transform:none;color:#E0A070;margin-bottom:1rem}
+.article-header h1{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:clamp(1.8rem,4vw,3rem);font-weight:700;line-height:1.15;letter-spacing:-0.02em;max-width:700px;margin-bottom:1.2rem}
 .article-header .meta{font-size:0.82rem;color:rgba(255,255,255,0.45)}
 .app-card{background:var(--canvas);border:1px solid var(--border);border-left:4px solid var(--forest);border-radius:0 8px 8px 0;padding:1.5rem;margin:1.5rem 0}
-.app-card h3{font-family:'Libre Baskerville',serif;font-size:1.1rem;font-weight:700;margin-bottom:0.4rem;color:var(--text)}
-.app-card .verdict{font-size:0.72rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--forest);margin-bottom:0.6rem}
-.app-card p{font-size:0.9rem;color:#3d3830;line-height:1.7;margin-bottom:0.6rem;font-weight:300}
+.app-card h3{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:0.4rem;color:var(--text)}
+.app-card .verdict{font-size:0.72rem;font-weight:600;text-transform:none;color:var(--forest);margin-bottom:0.6rem}
+.app-card p{font-size:0.9rem;color:#3B474C;line-height:1.7;margin-bottom:0.6rem;font-weight:400}
 .app-card .pros-cons{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:0.8rem;font-size:0.82rem}
 .app-card .pros-cons div{color:var(--muted);line-height:1.6}
-.cta-box{background:var(--forest);border-radius:10px;padding:2rem;margin:3rem 0;color:white}
-.cta-box h3{font-family:'Libre Baskerville',serif;font-size:1.2rem;font-weight:700;margin-bottom:0.5rem;color:white}
-.cta-box p{font-size:0.9rem;color:rgba(255,255,255,0.75);margin-bottom:1.2rem;font-weight:300;line-height:1.7}
-.cta-box a{display:inline-flex;align-items:center;background:white;color:var(--forest);padding:0.7rem 1.4rem;border-radius:5px;text-decoration:none;font-weight:600;font-size:0.9rem}
+.cta-box{background:var(--forest);border-radius:3px;padding:2rem;margin:3rem 0;color:white}
+.cta-box h3{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:0.5rem;color:white}
+.cta-box p{font-size:0.9rem;color:rgba(255,255,255,0.75);margin-bottom:1.2rem;font-weight:400;line-height:1.7}
+.cta-box a{display:inline-flex;align-items:center;background:white;color:var(--forest);padding:0.7rem 1.4rem;border-radius:3px;text-decoration:none;font-weight:600;font-size:0.9rem}
 .related{background:var(--canvas);border-top:1px solid var(--border);padding:3rem 5%}
 .related-inner{max-width:720px;margin:0 auto}
-.related h2{font-family:'Libre Baskerville',serif;font-size:1.1rem;font-weight:700;margin-bottom:1.5rem}
+.related h2{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:1.5rem}
 .related-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-.related-card{background:var(--paper);border:1px solid var(--border);border-radius:6px;padding:1.2rem;text-decoration:none;display:block;transition:border-color 0.15s}
+.related-card{background:var(--paper);border:1px solid var(--border);border-radius:3px;padding:1.2rem;text-decoration:none;display:block;transition:border-color 0.15s}
 .related-card:hover{border-color:var(--forest)}
-.related-card .cat{font-size:0.68rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:0.3rem}
-.related-card h3{font-family:'Libre Baskerville',serif;font-size:0.9rem;font-weight:700;color:var(--text);line-height:1.4}
+.related-card .cat{font-size:0.68rem;font-weight:600;text-transform:none;color:var(--muted);margin-bottom:0.3rem}
+.related-card h3{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:0.9rem;font-weight:700;color:var(--text);line-height:1.4}
 @media(max-width:600px){.related-grid{grid-template-columns:1fr}.app-card .pros-cons{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="/summit-theme.css"/>
 </head>
 <body>
 
-<nav style="position:sticky;top:0;z-index:100;background:rgba(250,246,238,0.96);backdrop-filter:blur(12px);border-bottom:1px solid #d6cbb8;padding:1rem 5%;display:flex;align-items:center;justify-content:space-between">
-  <a href="/" style="font-family:'Libre Baskerville',serif;font-size:1.1rem;font-weight:700;color:#2d5a3d;text-decoration:none;display:flex;align-items:center;gap:0.5rem">
-    <svg width="24" height="24" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="16" fill="#f4eddf"/><polygon points="2.5,25 9.25,17.5 12,19.4 16,9.25 20,19.4 22.75,17.5 29.5,25" fill="#2d5a3d"/></svg>
+<nav style="position:sticky;top:0;z-index:100;background:rgba(242,243,236,0.92);backdrop-filter:blur(12px);border-bottom:1px solid #CDD1C4;padding:1rem 5%;display:flex;align-items:center;justify-content:space-between">
+  <a href="/" style="font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:1.55rem;font-weight:700;color:#1E2A2F;text-decoration:none;display:flex;align-items:center;gap:0.5rem">
+    <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><polygon points="16,5 29,27 3,27" fill="none" stroke="#2C6E9C" stroke-width="2.4" stroke-linejoin="round"/><circle cx="16" cy="19.5" r="2.6" fill="#2C6E9C"/></svg>
     Summit
   </a>
   <div style="display:flex;align-items:center;gap:1.2rem">
-    <a href="/blog.html" style="font-size:0.85rem;color:#7a7060;text-decoration:none">Blog</a>
-    <a href="/" style="background:#2d5a3d;color:white;border:none;padding:0.5rem 1.1rem;border-radius:4px;font-size:0.85rem;font-weight:500;text-decoration:none">Get Started Free</a>
+    <a href="/blog.html" style="font-size:0.85rem;color:#5C6966;text-decoration:none">Blog</a>
+    <a href="/" style="background:#1E2A2F;color:white;border:none;padding:0.5rem 1.1rem;border-radius:3px;font-size:0.85rem;font-weight:500;text-decoration:none">Get started</a>
   </div>
 </nav>
 
@@ -133,8 +134,8 @@ body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--text);
   </div>
 </div>
 
-<div class="app-card" style="border-left-color:#7a7060">
-  <div class="verdict" style="color:#7a7060">Simple tick list</div>
+<div class="app-card" style="border-left-color:#5C6966">
+  <div class="verdict" style="color:#5C6966">Simple tick list</div>
   <h3>Hill Bagging (hill-bagging.co.uk)</h3>
   <p>A long-established web tool covering the major UK hill lists. Lets you tick off hills and export your data. No GPS integration — everything is logged manually. The interface is dated but it works and has been around long enough to have accumulated a lot of user logs.</p>
   <div class="pros-cons">
@@ -175,9 +176,9 @@ body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--text);
   </div>
 </div>
 
-<footer style="background:#1a1916;color:rgba(255,255,255,0.5);padding:2.5rem 5%;font-size:0.82rem">
+<footer style="background:#1E2A2F;color:rgba(255,255,255,0.5);padding:2.5rem 5%;font-size:0.82rem">
   <div style="max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
-    <div style="font-family:'Libre Baskerville',serif;color:rgba(255,255,255,0.7);font-weight:700">Summit</div>
+    <div style="font-family:'Barlow Condensed','Arial Narrow',sans-serif;color:rgba(255,255,255,0.7);font-weight:700">Summit</div>
     <div style="display:flex;gap:1.5rem;flex-wrap:wrap">
       <a href="/" style="color:rgba(255,255,255,0.5);text-decoration:none">App</a>
       <a href="/blog.html" style="color:rgba(255,255,255,0.5);text-decoration:none">Blog</a>

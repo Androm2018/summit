@@ -5,33 +5,33 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Contact & Support — Summit</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --paper:#f4eddf;--canvas:#faf6ee;--forest:#2d5a3d;--text:#1a1916;
-  --muted:#7a7060;--border:#d6cbb8;--earth:#8b4513;--light-muted:#b0a898;
+  --paper:#F2F3EC;--canvas:#FBFBF5;--forest:#2F5E40;--text:#1E2A2F;
+  --muted:#5C6966;--border:#CDD1C4;--earth:#B9692C;--light-muted:#8A9592;
 }
-body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--text);line-height:1.7}
+body{font-family:'Barlow',system-ui,sans-serif;background:var(--paper);color:var(--text);line-height:1.7}
 nav{background:var(--canvas);border-bottom:1px solid var(--border);padding:1rem 5%;display:flex;align-items:center;justify-content:space-between}
-.logo{font-family:'Libre Baskerville',serif;font-size:1.2rem;font-weight:700;color:var(--forest);text-decoration:none;display:flex;align-items:center;gap:0.5rem}
+.logo{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:1.2rem;font-weight:700;color:var(--forest);text-decoration:none;display:flex;align-items:center;gap:0.5rem}
 .back{font-size:0.85rem;color:var(--muted);text-decoration:none}
 .back:hover{color:var(--forest)}
 main{max-width:800px;margin:0 auto;padding:3rem 5% 5rem}
-h1{font-family:'Libre Baskerville',serif;font-size:2rem;font-weight:700;margin-bottom:0.5rem}
+h1{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:2rem;font-weight:700;margin-bottom:0.5rem}
 .sub{font-size:0.95rem;color:var(--muted);margin-bottom:3rem}
 .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:3rem}
 .contact-card{
   background:var(--canvas);border:1px solid var(--border);
-  border-radius:8px;padding:1.5rem;
+  border-radius:3px;padding:1.5rem;
 }
 .contact-card-icon{font-size:1.8rem;margin-bottom:0.75rem}
-.contact-card h2{font-family:'Libre Baskerville',serif;font-size:1rem;font-weight:700;margin-bottom:0.4rem}
+.contact-card h2{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:1rem;font-weight:700;margin-bottom:0.4rem}
 .contact-card p{font-size:0.85rem;color:var(--muted);line-height:1.7;margin-bottom:0.75rem}
 .contact-card a{color:var(--forest);font-weight:500;text-decoration:none}
 .contact-card a:hover{text-decoration:underline}
-.faq-section h2{font-family:'Libre Baskerville',serif;font-size:1.3rem;font-weight:700;margin-bottom:1.5rem}
-.faq{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:0.75rem}
+.faq-section h2{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:1.5rem}
+.faq{border:1px solid var(--border);border-radius:3px;overflow:hidden;margin-bottom:0.75rem}
 .faq-q{
   padding:1rem 1.2rem;font-size:0.9rem;font-weight:500;cursor:pointer;
   display:flex;align-items:center;justify-content:space-between;
@@ -49,15 +49,12 @@ h1{font-family:'Libre Baskerville',serif;font-size:2rem;font-weight:700;margin-b
 a{color:var(--forest)}
 @media(max-width:600px){.contact-grid{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="/summit-theme.css"/>
 </head>
 <body>
 <nav>
   <a href="/" class="logo">
-    <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="32" height="32" rx="16" fill="#f4eddf"/>
-  <polygon points="2.5,25 9.25,17.5 12,19.4 16,9.25 20,19.4 22.75,17.5 29.5,25" fill="#2d5a3d"/>
-  <polygon points="16,9.25 14.9,11.9 17.1,11.9" fill="#f4eddf" opacity="0.6"/>
-</svg>
+    <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><polygon points="16,5 29,27 3,27" fill="none" stroke="#2C6E9C" stroke-width="2.4" stroke-linejoin="round"/><circle cx="16" cy="19.5" r="2.6" fill="#2C6E9C"/></svg>
     Summit
   </a>
   <a href="/" class="back">← Back to Summit</a>
@@ -69,25 +66,21 @@ a{color:var(--forest)}
 
   <div class="contact-grid">
     <div class="contact-card">
-      <div class="contact-card-icon">✉️</div>
       <h2>General Enquiries</h2>
       <p>Questions about the app, your account, or anything else — drop us an email and we'll get back to you within 2 working days.</p>
       <a href="mailto:hello@summitapp.uk">hello@summitapp.uk</a>
     </div>
     <div class="contact-card">
-      <div class="contact-card-icon">🐛</div>
       <h2>Report a Bug</h2>
       <p>Something not working? Tell us what happened, what you expected, and what device/browser you're using. Screenshots help enormously.</p>
       <a href="mailto:bugs@summitapp.uk">bugs@summitapp.uk</a>
     </div>
     <div class="contact-card">
-      <div class="contact-card-icon">💳</div>
       <h2>Billing & Subscriptions</h2>
       <p>Issues with a payment, need to cancel, or want to upgrade? We'll sort it out quickly. Include your Strava display name if possible.</p>
       <a href="mailto:billing@summitapp.uk">billing@summitapp.uk</a>
     </div>
     <div class="contact-card">
-      <div class="contact-card-icon">🤝</div>
       <h2>Partnerships & Press</h2>
       <p>Interested in working with us — sponsorship, hill lists data, club partnerships, or press enquiries? We'd love to hear from you.</p>
       <a href="mailto:hello@summitapp.uk">hello@summitapp.uk</a>
