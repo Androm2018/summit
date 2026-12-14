@@ -1056,6 +1056,13 @@ textarea.form-input{resize:vertical;min-height:80px}
   .nav-link{display:none}
   .l-totals dd{font-size:2.1rem}
 }
+
+.l-notice{display:flex;gap:1rem;align-items:center;justify-content:space-between;max-width:1120px;margin:1.2rem auto 0;
+  padding:.9rem 1.1rem;background:#fff;border:1px solid var(--rule);border-left:4px solid var(--route);}
+.l-notice[hidden]{display:none}
+.l-notice p{color:var(--ink)}
+.l-notice button{background:none;border:0;color:var(--ink-2);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:880px){.l-notice{margin:1rem 5% 0}}
 </style>
 </head>
 <body>
@@ -1077,6 +1084,11 @@ textarea.form-input{resize:vertical;min-height:80px}
       <button class="nav-cta" onclick="connectStrava()">Get started</button>
     </div>
   </nav>
+
+  <div class="l-notice" id="auth-notice" role="alert" hidden>
+    <p id="auth-notice-text"></p>
+    <button type="button" onclick="this.parentElement.hidden=true" aria-label="Dismiss">Dismiss</button>
+  </div>
 
   <header class="l-hero">
     <div class="l-hero-copy">
@@ -2527,7 +2539,7 @@ async function saveAscent() {
 
   // Optimistically update local state
   hill.bagged     = true;
-  hill.date       = date ? new Date(date).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' }) : new Date().toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
+  hill.date       = ascentDate(date || new Date().toISOString().slice(0, 10));
   hill.source     = 'manual';
   hill.companions = companions || null;
   hill.conditions = conditions || null;
@@ -3152,8 +3164,7 @@ function showImportPreview() {
 function formatDateForDisplay(isoDate) {
   if (!isoDate) return '';
   try {
-    const d = new Date(isoDate + 'T12:00:00');
-    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    return ascentDate(isoDate);
   } catch { return isoDate; }
 }
 
@@ -3516,6 +3527,22 @@ async function getValidToken(session) {
 
 // ── SUPABASE PERSISTENCE ──
 
+// Dates are stored as text like "14 Sep 2025". Build them by hand so every
+// browser writes the same thing (Chrome now writes "Sept").
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function ascentDate(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
+  if (m) return `${parseInt(m[3], 10)} ${MONTHS[parseInt(m[2], 10) - 1]} ${m[1]}`;
+  const d = new Date(iso);
+  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+function ascentTime(text) {
+  const m = /^(\d{1,2}) ([A-Za-z]{3})[a-z]* (\d{4})$/.exec((text || '').trim());
+  if (m) return Date.UTC(+m[3], MONTHS.indexOf(m[2][0].toUpperCase() + m[2].slice(1, 3).toLowerCase()), +m[1]);
+  const t = Date.parse(text); return isNaN(t) ? 0 : t;
+}
+
+let LOAD_ERROR = null;
 // Load saved ascents from Supabase and apply to HILLS
 async function loadAscents(session) {
   if (!session?.user_id) return 0;
@@ -3525,8 +3552,10 @@ async function loadAscents(session) {
       `${WORKER}/api/ascents?user_id=${session.user_id}`,
       { headers: { Authorization: `Bearer ${token}` } }
     );
+    if (res.status === 401) { LOAD_ERROR = 'auth'; return 0; }
     const ascents = await res.json();
-    if (!Array.isArray(ascents)) return 0;
+    if (!res.ok || !Array.isArray(ascents)) { LOAD_ERROR = 'server'; return 0; }
+    LOAD_ERROR = null;
 
     // Filter: remove server-deleted AND locally-cached deleted (hillId_date) keys
     const deletedKeys = getDeletedKeys();
@@ -3537,7 +3566,7 @@ async function loadAscents(session) {
     // Apply to HILLS — use most recent non-deleted ascent per hill
     const byHill = {};
     for (const a of ASCENTS) {
-      if (!byHill[a.hill_id] || a.date > byHill[a.hill_id].date) {
+      if (!byHill[a.hill_id] || ascentTime(a.date) > ascentTime(byHill[a.hill_id].date)) {
         byHill[a.hill_id] = a;
       }
     }
@@ -3558,33 +3587,100 @@ async function loadAscents(session) {
     return count;
   } catch (e) {
     console.error('Failed to load ascents', e);
+    LOAD_ERROR = 'server';
     return 0;
   }
 }
 
-// Save a batch of newly detected ascents to Supabase
-async function saveAscents(session, detectedHills) {
-  if (!session?.user_id || !detectedHills.length) return;
+// ── STRAVA SYNC ──
+// One sync engine for both the first-run scan and later re-syncs.
+// Failures are reported, never shown as "up to date". If Strava's rate limit
+// stops a scan, the unscanned walks are kept and the next sync carries on.
+
+const PENDING_KEY = s => `summit_pending_${s.athlete_id}`;
+const UNSAVED_KEY = s => `summit_unsaved_${s.athlete_id}`;
+const SYNCKEY     = s => `summit_last_sync_${s.athlete_id}`;
+
+class SyncError extends Error {
+  constructor(kind, message) { super(message); this.kind = kind; } // kind: rate | auth | network | server
+}
+
+function readJSON(key, fallback) {
+  try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch { return fallback; }
+}
+function writeJSON(key, value) {
   try {
-    const ascents = detectedHills.map(({ hill, activity }) => ({
-      hill_id: hill.id,
-      hill_name: hill.name,
-      hill_lists: hill.lists,
-      height: hill.height,
-      region: hill.region,
-      date: hill.date,
-      source: 'strava',
-      strava_activity_id: String(activity.id),
-    }));
-    await fetch(`${WORKER}/api/ascents`, {
+    if (value == null || (Array.isArray(value) && !value.length)) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(value));
+  } catch {}
+}
+
+// GET through the worker's Strava proxy, turning every kind of failure into a SyncError.
+// Returns null for activities that have no GPS data (Strava answers 404).
+async function stravaGet(path, session) {
+  const token = await getValidToken(session);
+  let res;
+  try {
+    res = await fetch(`${WORKER}${path}`, { headers: { Authorization: `Bearer ${token}` } });
+  } catch {
+    throw new SyncError('network', "Couldn't reach Summit's server");
+  }
+  let data = null;
+  try { data = await res.json(); } catch {}
+  const msg = (data && !Array.isArray(data) && (data.message || data.error)) || '';
+  if (res.status === 429 || /rate limit/i.test(msg)) throw new SyncError('rate', "Strava's rate limit reached");
+  if (res.status === 404 || /record not found|resource not found/i.test(msg)) return null;
+  if (res.status === 401 || res.status === 403 || /authori[sz]ation|invalid|unauthori[sz]ed/i.test(msg)) {
+    throw new SyncError('auth', 'Strava connection needs renewing');
+  }
+  if (!res.ok || (data && !Array.isArray(data) && data.errors)) {
+    throw new SyncError('server', msg || `Strava error ${res.status}`);
+  }
+  return data;
+}
+
+// Save ascents. Returns true only when the server confirms the save.
+// Anything that fails is queued on this device and retried on the next sync.
+async function saveAscents(session, detectedHills) {
+  if (!session?.user_id || !detectedHills.length) return true;
+  const ascents = detectedHills.map(({ hill, activity }) => ({
+    hill_id: hill.id,
+    hill_name: hill.name,
+    hill_lists: hill.lists,
+    height: hill.height,
+    region: hill.region,
+    date: hill.date,
+    source: 'strava',
+    strava_activity_id: String(activity.id),
+  }));
+  return postAscents(session, ascents);
+}
+
+async function postAscents(session, ascents) {
+  try {
+    const token = await getValidToken(session);
+    const res = await fetch(`${WORKER}/api/ascents`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${session.access_token}`,
-      },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify({ user_id: session.user_id, ascents }),
     });
-  } catch (e) { console.error('Failed to save ascents', e); }
+    const out = await res.json().catch(() => ({}));
+    if (res.ok && out.ok !== false) return true;
+  } catch {}
+  const queued = readJSON(UNSAVED_KEY(session), []);
+  const seen = new Set(queued.map(a => `${a.hill_id}_${a.strava_activity_id}`));
+  for (const a of ascents) if (!seen.has(`${a.hill_id}_${a.strava_activity_id}`)) queued.push(a);
+  writeJSON(UNSAVED_KEY(session), queued);
+  return false;
+}
+
+// Retry ascents that couldn't be saved last time.
+async function flushUnsaved(session) {
+  const queued = readJSON(UNSAVED_KEY(session), []);
+  if (!queued.length) return 0;
+  localStorage.removeItem(UNSAVED_KEY(session));
+  const ok = await postAscents(session, queued);
+  return ok ? 0 : queued.length;
 }
 
 // ── SUMMIT DETECTION ──
@@ -3594,127 +3690,168 @@ function haversineMetres(lat1, lng1, lat2, lng2) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
 }
 
-async function detectSummitsInActivity(activity, token) {
-  try {
-    const res = await fetch(`${WORKER}/api/activity/${activity.id}/streams`,
-      { headers: { Authorization: `Bearer ${token}` } });
-    const streams = await res.json();
-    if (!streams.latlng?.data) return [];
-    const pts = streams.latlng.data;
-    const found = [];
-    for (const hill of HILLS) {
-      if (hill.bagged) continue;
-      for (const [lat, lng] of pts) {
-        if (haversineMetres(lat, lng, hill.lat, hill.lng) <= 150) {
-          found.push({ hill, activity });
-          break;
-        }
-      }
-    }
-    return found;
-  } catch { return []; }
+function detectionRadius() {
+  const r = parseInt(getSettings()?.detectionRadius, 10);
+  return r > 0 ? r : 150;
 }
 
-async function syncStrava(session) {
-  if (!session?.access_token) return;
+// Throws SyncError on rate limit / auth / server problems.
+async function detectSummitsInActivity(activity, session) {
+  const streams = await stravaGet(`/api/activity/${activity.id}/streams`, session);
+  const pts = streams?.latlng?.data;
+  if (!pts?.length) return [];
+  const radius = detectionRadius();
+  const found = [];
+  for (const hill of HILLS) {
+    if (hill.bagged) continue;
+    for (const [lat, lng] of pts) {
+      if (haversineMetres(lat, lng, hill.lat, hill.lng) <= radius) {
+        found.push({ hill, activity });
+        break;
+      }
+    }
+  }
+  return found;
+}
+
+// The engine. progress(text, fraction 0–1) reports as it goes.
+async function runSync(session, { full = false, progress = () => {} } = {}) {
+  const result = { detected: 0, scanned: 0, total: 0, remaining: 0, hitLimit: false,
+                   unsaved: 0, stoppedBy: null, incremental: false };
+  result.unsaved = await flushUnsaved(session);
 
   const settings = getSettings();
-  const SYNC_KEY = `summit_last_sync_${session.athlete_id}`;
-  const lastSync = localStorage.getItem(SYNC_KEY);
-  const isIncremental = !!lastSync;
+  const types = settings.includeRuns ? ['Hike','Walk','TrailRun','Run'] : ['Hike','Walk','TrailRun'];
+  const premium = isPremium();
+  const maxActs = premium ? Infinity : FREE_ACTIVITY_LIMIT;
 
-  updateSyncStatus(isIncremental
-    ? `Checking for new activities since ${new Date(parseInt(lastSync)*1000).toLocaleDateString('en-GB')}…`
-    : 'Fetching your full Strava history — this may take a minute…'
-  );
+  if (full) { localStorage.removeItem(SYNCKEY(session)); localStorage.removeItem(PENDING_KEY(session)); }
+  const lastSync = localStorage.getItem(SYNCKEY(session));
+  result.incremental = !!lastSync;
+  const syncStarted = Math.floor(Date.now() / 1000);
 
+  // Walks left over from a scan that was interrupted
+  let queue = readJSON(PENDING_KEY(session), []);
+  const queued = new Set(queue.map(a => String(a.id)));
+
+  // 1. List activities (newest first)
+  progress(lastSync ? 'Checking Strava for new walks…' : 'Fetching your activities from Strava…', 0.05);
+  const listed = [];
   try {
-    const token = await getValidToken(session);
-    const syncStarted = Math.floor(Date.now() / 1000);
-    const premium  = isPremium();
-    const maxActs  = premium ? Infinity : FREE_ACTIVITY_LIMIT;
-    const activityTypes = settings.includeRuns
-      ? ['Hike','Walk','TrailRun','Run']
-      : ['Hike','Walk','TrailRun'];
-
-    let page = 1, all = [], hitLimit = false;
-    while (true) {
-      const afterParam = isIncremental ? `&after=${lastSync}` : '';
-      const res = await fetch(
-        `${WORKER}/api/activities?page=${page}&per_page=100${afterParam}`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      const acts = await res.json();
+    for (let page = 1; ; page++) {
+      const after = lastSync ? `&after=${lastSync}` : '';
+      const acts = await stravaGet(`/api/activities?page=${page}&per_page=100${after}`, session);
       if (!Array.isArray(acts) || !acts.length) break;
-      const hillActs = acts.filter(a =>
-        activityTypes.includes(a.type) || activityTypes.includes(a.sport_type)
-      );
-      all = all.concat(hillActs);
-      if (all.length >= maxActs) { all = all.slice(0, maxActs); hitLimit = true; break; }
-      if (acts.length < 100 || isIncremental) break;
-      page++;
+      for (const a of acts) {
+        if (!(types.includes(a.type) || types.includes(a.sport_type))) continue;
+        if (queued.has(String(a.id))) continue;
+        listed.push({ id: a.id, start_date_local: a.start_date_local });
+      }
+      progress(`Found ${listed.length + queue.length} walks and hikes…`, Math.min(0.05 + page * 0.04, 0.3));
+      if (acts.length < 100 || listed.length >= maxActs) break;
     }
+  } catch (e) {
+    if (!(e instanceof SyncError)) throw e;
+    result.stoppedBy = e.kind;
+    if (!queue.length) return result;   // nothing to scan; keep last sync time so nothing is lost
+  }
+  const listingComplete = !result.stoppedBy;
 
-    if (all.length === 0 && isIncremental) {
-      updateSyncStatus(`Up to date · <a href="#" onclick="resync(true);return false" style="color:var(--forest);text-decoration:underline">Full re-scan</a>`);
-      return;
-    }
+  queue = queue.concat(listed);
+  if (queue.length > maxActs) { queue = queue.slice(0, maxActs); result.hitLimit = true; }
+  result.total = queue.length;
 
-    updateSyncStatus(`Found ${all.length} ${isIncremental ? 'new ' : ''}walks — scanning for summits…`);
-
-    let detected = 0;
-    const newlyDetected = [];
-
-    let actIdx = 0;
-    for (const act of all) {
-      const currentToken = (actIdx > 0 && actIdx % 50 === 0)
-        ? await getValidToken(session)
-        : token;
-      const summits = await detectSummitsInActivity(act, currentToken);
-      actIdx++;
+  // 2. Scan each walk's GPS track
+  const found = [];
+  let i = 0;
+  for (; i < queue.length; i++) {
+    const act = queue[i];
+    try {
+      const summits = await detectSummitsInActivity(act, session);
       for (const { hill, activity } of summits) {
-        const d = new Date(activity.start_date_local);
         hill.bagged = true;
-        hill.date = d.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
+        hill.date   = ascentDate(activity.start_date_local);
         hill.source = 'strava';
-        newlyDetected.push({ hill, activity });
-        detected++;
+        found.push({ hill, activity });
       }
-      if (detected > 0) updateSyncStatus(`Found ${detected} summits so far…`);
+    } catch (e) {
+      if (!(e instanceof SyncError)) throw e;
+      result.stoppedBy = e.kind;
+      break;
     }
+    result.scanned++;
+    if (i % 3 === 0) progress(
+      `${i + 1} of ${queue.length} walks checked · ${found.length} summit${found.length !== 1 ? 's' : ''} found`,
+      0.3 + 0.6 * ((i + 1) / queue.length)
+    );
+  }
 
-    if (newlyDetected.length > 0) {
-      updateSyncStatus(`Saving ${detected} summits…`);
-      await saveAscents(session, newlyDetected);
-      for (const { hill, activity } of newlyDetected) {
-        ASCENTS.unshift({
-          id: 'strava-' + activity.id,
-          user_id: session.user_id,
-          hill_id: hill.id, hill_name: hill.name,
-          hill_lists: hill.lists, height: hill.height, region: hill.region,
-          date: hill.date, source: 'strava',
-          strava_activity_id: String(activity.id),
-          companions: null, conditions: null, notes: null, deleted_at: null,
-        });
-      }
+  // Keep whatever wasn't scanned for next time
+  const leftover = queue.slice(i);
+  writeJSON(PENDING_KEY(session), leftover);
+  result.remaining = leftover.length;
+  if (listingComplete) localStorage.setItem(SYNCKEY(session), String(syncStarted));
+
+  // 3. Save
+  result.detected = found.length;
+  if (found.length) {
+    progress(`Saving ${found.length} summit${found.length !== 1 ? 's' : ''}…`, 0.95);
+    const ok = await saveAscents(session, found);
+    if (!ok) result.unsaved += found.length;
+    for (const { hill, activity } of found) {
+      ASCENTS.unshift({
+        id: 'strava-' + activity.id + '-' + hill.id, user_id: session.user_id,
+        hill_id: hill.id, hill_name: hill.name, hill_lists: hill.lists,
+        height: hill.height, region: hill.region, date: hill.date,
+        source: 'strava', strava_activity_id: String(activity.id),
+        companions: null, conditions: null, notes: null, deleted_at: null,
+      });
     }
+  }
+  progress('Done', 1);
+  return result;
+}
 
-    localStorage.setItem(SYNC_KEY, syncStarted.toString());
+// Plain-English summary of a sync, with the right follow-up link.
+function syncSummary(r) {
+  const link = (label, js) =>
+    ` · <a href="#" onclick="${js};return false" style="color:var(--forest);text-decoration:underline">${label}</a>`;
+  const found = r.detected > 0
+    ? `${r.detected} new summit${r.detected !== 1 ? 's' : ''} found`
+    : null;
 
-    const msg = detected > 0
-      ? `✓ ${detected} new summit${detected > 1 ? 's' : ''} detected`
-      : 'Up to date — no new summits';
+  if (r.stoppedBy === 'auth') return null; // caller shows the reconnect banner
+  if (r.stoppedBy === 'rate') {
+    const head = found ? `${found}. ` : '';
+    return `${head}Strava's rate limit was reached with ${r.remaining} walk${r.remaining !== 1 ? 's' : ''} still to check. Summit will carry on from there next time — try again in 15 minutes${link('Continue now', 'resync()')}`;
+  }
+  if (r.stoppedBy === 'network' || r.stoppedBy === 'server') {
+    return `Sync didn't finish: Summit couldn't get a reply from Strava${found ? ` (${found} so far)` : ''}${link('Try again', 'resync()')}`;
+  }
+  let msg = found || (r.incremental ? 'Up to date — no new walks since your last sync' : 'Strava scanned — no summits found in your walks');
+  if (r.unsaved) msg += `. ${r.unsaved} summit${r.unsaved !== 1 ? 's' : ''} couldn't be saved yet; Summit will retry`;
+  if (r.hitLimit) {
+    return msg + ` · <a href="#" onclick="openPricingModal('full history');return false" style="color:var(--earth);font-weight:500;text-decoration:underline">Unlock full history</a>`;
+  }
+  return msg + link('Full re-scan', 'resync(true)');
+}
 
-    const upgradeNudge = hitLimit
-      ? ` · <a href="#" onclick="openPricingModal('full history');return false" style="color:var(--earth);font-weight:500;text-decoration:underline">⬆ Unlock full history</a>`
-      : ` · <a href="#" onclick="resync(true);return false" style="color:var(--forest);text-decoration:underline">Full re-scan</a>`;
+let syncRunning = false;
 
-    updateSyncStatus(`${msg}${upgradeNudge}`);
+// Dashboard re-sync (incremental, or full when asked)
+async function syncStrava(session, { full = false } = {}) {
+  if (!session?.access_token || syncRunning) return;
+  syncRunning = true;
+  try {
+    const r = await runSync(session, { full, progress: (t) => updateSyncStatus(t) });
+    if (r.stoppedBy === 'auth') showReconnectBanner();
+    else updateSyncStatus(syncSummary(r));
     updateDashboard(); filterHills(); updateRecentAscents(); renderMap(); updateBadges();
-
   } catch (err) {
     console.error(err);
-    updateSyncStatus('Sync failed — try again');
+    updateSyncStatus(`Sync failed${` · <a href="#" onclick="resync();return false" style="color:var(--forest);text-decoration:underline">Try again</a>`}`);
+  } finally {
+    syncRunning = false;
   }
 }
 
@@ -4168,11 +4305,8 @@ function showReconnectBanner() {
 function resync(full = false) {
   const session = getSession();
   if (!session) return;
-  if (full) {
-    localStorage.removeItem(`summit_last_sync_${session.athlete_id}`);
-    toast('Full scan started…');
-  }
-  syncStrava(session);
+  if (full) toast('Full scan started…');
+  syncStrava(session, { full });
 }
 
 // ── INIT ──
@@ -4187,6 +4321,20 @@ async function init() {
   } catch (e) {
     console.error('Failed to load hills.json', e);
     return;
+  }
+
+  // Tell people when a Strava sign-in didn't work, instead of failing silently
+  const authResult = new URLSearchParams(window.location.search).get('auth');
+  const authMessages = {
+    denied:  "Summit wasn't given access to your Strava activities, so it couldn't connect. Try again and allow access to your activities.",
+    error:   "Strava couldn't finish signing you in. Please try again.",
+    dberror: "Summit couldn't save your account just now. Please try again in a few minutes.",
+  };
+  if (authMessages[authResult]) {
+    const box = document.getElementById('auth-notice');
+    document.getElementById('auth-notice-text').textContent = authMessages[authResult];
+    box.hidden = false;
+    history.replaceState(null, '', window.location.pathname);
   }
 
   // Handle ?upgraded=true return from Stripe (check before auth callback)
@@ -4258,6 +4406,10 @@ async function init() {
       if (window.innerWidth <= 900 && !localStorage.getItem('summit_hs_dismissed')) {
         setTimeout(showAddToHomeScreen, 3000);
       }
+    } else if (LOAD_ERROR === 'auth') {
+      showReconnectBanner();
+    } else if (LOAD_ERROR) {
+      updateSyncStatus(`Couldn't load your summits — Summit's server didn't respond · <a href="#" onclick="location.reload();return false" style="color:var(--forest);text-decoration:underline">Try again</a>`);
     } else {
       updateSyncStatus(`No summits yet · <a href="#" onclick="resync();return false" style="color:var(--forest);text-decoration:underline">Sync Strava</a>`);
     }
@@ -4266,91 +4418,24 @@ async function init() {
 
 // First-run sync with progress bar in overlay
 async function syncStravaWithProgress(session) {
-  const settings = getSettings();
-  const SYNC_KEY = `summit_last_sync_${session.athlete_id}`;
-  const activityTypes = settings.includeRuns
-    ? ['Hike','Walk','TrailRun','Run'] : ['Hike','Walk','TrailRun'];
-
+  syncRunning = true;
   try {
-    const token = await getValidToken(session);
-    const syncStarted = Math.floor(Date.now() / 1000);
-    const premium  = isPremium();
-    const maxActs  = premium ? Infinity : FREE_ACTIVITY_LIMIT;
-    let page = 1, all = [];
-
-    updateLoading('Fetching your activities from Strava…', 15);
-    while (true) {
-      const res = await fetch(`${WORKER}/api/activities?page=${page}&per_page=100`,
-        { headers: { Authorization: `Bearer ${token}` } });
-      const acts = await res.json();
-      if (!Array.isArray(acts) || !acts.length) break;
-      const hillActs = acts.filter(a =>
-        activityTypes.includes(a.type) || activityTypes.includes(a.sport_type)
-      );
-      all = all.concat(hillActs);
-      updateLoading(`Found ${all.length} walks & hikes…`, 15 + Math.min(page * 4, 25));
-      if (acts.length < 100) break;
-      if (all.length >= maxActs) {
-        all = all.slice(0, maxActs);
-        break;
-      }
-      page++;
-    }
-
-    if (!premium && all.length >= FREE_ACTIVITY_LIMIT) {
-      updateLoading(`Scanning last ${FREE_ACTIVITY_LIMIT} activities (upgrade for full history)…`, 42);
-    } else {
-      updateLoading(`Scanning ${all.length} activities for summits…`, 42);
-    }
-    let detected = 0;
-    const newlyDetected = [];
-
-    for (let i = 0; i < all.length; i++) {
-      // Re-validate token every 50 activities in case it expires mid-scan
-      const currentToken = (i > 0 && i % 50 === 0)
-        ? await getValidToken(session)
-        : token;
-      const summits = await detectSummitsInActivity(all[i], currentToken);
-      for (const { hill, activity } of summits) {
-        const d = new Date(activity.start_date_local);
-        hill.bagged = true;
-        hill.date   = d.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
-        hill.source = 'strava';
-        newlyDetected.push({ hill, activity }); detected++;
-      }
-      if (i % 4 === 0) updateLoading(
-        `${i+1}/${all.length} checked · ${detected} summit${detected!==1?'s':''} found`,
-        42 + Math.round((i / all.length) * 45)
-      );
-    }
-
-    if (newlyDetected.length > 0) {
-      updateLoading(`Saving ${detected} summits…`, 90);
-      await saveAscents(session, newlyDetected);
-      for (const { hill, activity } of newlyDetected) {
-        ASCENTS.unshift({
-          id: 'strava-' + activity.id, user_id: session.user_id,
-          hill_id: hill.id, hill_name: hill.name, hill_lists: hill.lists,
-          height: hill.height, region: hill.region, date: hill.date,
-          source: 'strava', strava_activity_id: String(activity.id),
-          companions: null, conditions: null, notes: null, deleted_at: null,
-        });
-      }
-    }
-
-    localStorage.setItem(SYNC_KEY, syncStarted.toString());
-    updateLoading(detected > 0 ? `Found ${detected} summit${detected!==1?'s':''}!` : 'Scan complete — no new summits found', 100);
+    const r = await runSync(session, {
+      full: true,
+      progress: (text, frac) => updateLoading(text, Math.round(10 + frac * 88)),
+    });
+    updateLoading(r.detected > 0
+      ? `Found ${r.detected} summit${r.detected !== 1 ? 's' : ''}!`
+      : (r.stoppedBy ? 'Scan paused' : 'Scan complete — no summits found yet'), 100);
     updateDashboard(); filterHills(); updateRecentAscents(); renderMap(); updateBadges();
-
-    const msg = detected > 0
-      ? `✓ ${detected} summits detected`
-      : 'Strava scanned — no matches found';
-    updateSyncStatus(`${msg} · <a href="#" onclick="resync(true);return false" style="color:var(--forest);text-decoration:underline">Re-scan</a>`);
-
+    if (r.stoppedBy === 'auth') showReconnectBanner();
+    else updateSyncStatus(syncSummary(r));
   } catch (err) {
     console.error(err);
     updateLoading('Scan failed — you can retry from the dashboard', 100);
     updateSyncStatus(`Sync failed · <a href="#" onclick="resync();return false" style="color:var(--forest);text-decoration:underline">Try again</a>`);
+  } finally {
+    syncRunning = false;
   }
 }
 

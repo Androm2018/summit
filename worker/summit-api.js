@@ -170,6 +170,40 @@ export default {
         { 'Prefer': 'return=minimal' });
     }
 
+    // Who is calling? The Bearer token must be the Strava access token we
+    // issued to this user. Checked against the database first; if the client
+    // holds a newer token than we stored, confirm it with Strava once.
+    async function authUser() {
+      const token = request.headers.get('Authorization')?.replace(/^Bearer\s+/i, '').trim();
+      if (!token) return null;
+      const r = await sb('GET', `/users?access_token=eq.${encodeURIComponent(token)}&select=id,athlete_id&limit=1`);
+      if (r.ok && r.data?.length) return r.data[0];
+      const ath = await fetch('https://www.strava.com/api/v3/athlete', { headers: { Authorization: `Bearer ${token}` } });
+      if (!ath.ok) return null;
+      const athlete = await ath.json();
+      const user = await getUser(String(athlete.id));
+      if (!user) return null;
+      await sb('PATCH', `/users?id=eq.${user.id}`, { access_token: token }, { 'Prefer': 'return=minimal' });
+      return { id: user.id, athlete_id: user.athlete_id };
+    }
+
+    // Return Strava's answer with its real status, so the app can tell
+    // "no activities" apart from "rate limited" or "token expired".
+    async function stravaPassThrough(res) {
+      let data;
+      try { data = await res.json(); } catch { data = { message: 'Bad response from Strava' }; }
+      const headers = { ...cors, 'Content-Type': 'application/json',
+        'Access-Control-Expose-Headers': 'X-RateLimit-Usage, X-RateLimit-Limit' };
+      for (const h of ['X-RateLimit-Usage', 'X-RateLimit-Limit']) {
+        const v = res.headers.get(h); if (v) headers[h] = v;
+      }
+      return new Response(JSON.stringify(data), { status: res.status, headers });
+    }
+
+    function unauthorised() {
+      return json({ error: 'Unauthorised', code: 'auth' }, 401);
+    }
+
     // ── ROUTES ──
 
     // Health
@@ -211,6 +245,10 @@ export default {
 
         const isNewUser = !(await getUser(String(tokens.athlete?.id)));
         const user = await upsertUser(tokens);
+        if (!user?.id) {
+          console.error('User save failed for athlete', tokens.athlete?.id);
+          return Response.redirect(`${APP_URL}?auth=dberror`, 302);
+        }
 
         // Send welcome email to new users (non-blocking)
         if (isNewUser && tokens.athlete?.email) {
@@ -236,9 +274,7 @@ export default {
         return Response.redirect(redirectUrl.toString(), 302);
       } catch (err) {
         console.error('OAuth error:', err);
-       if (!tokens.access_token) {
-  console.error('EXCHANGE FAIL', tokenRes.status, JSON.stringify(tokens));
-  return Response.redirect(`${APP_URL}?auth=error`, 302);}
+        return Response.redirect(`${APP_URL}?auth=error`, 302);
       }
     }
 
@@ -466,12 +502,13 @@ export default {
     // ── ASCENTS ──
 
     if (url.pathname === '/api/ascents' && request.method === 'POST') {
-      const authHeader = request.headers.get('Authorization');
-      if (!authHeader?.startsWith('Bearer ')) return json({ error: 'Unauthorised' }, 401);
+      const me = await authUser();
+      if (!me) return unauthorised();
 
       const body = await request.json();
-      const { user_id, ascents } = body;
-      if (!user_id || !ascents?.length) return json({ error: 'Missing data' }, 400);
+      const { ascents } = body;
+      const user_id = me.id;
+      if (!ascents?.length) return json({ error: 'Missing data' }, 400);
 
       const rows = ascents.map(a => ({
         user_id,
@@ -488,62 +525,79 @@ export default {
         notes:              a.notes || null,
       }));
 
-      const result = await sb('POST', '/ascents?on_conflict=user_id,hill_id,strava_activity_id', rows, {
-        'Prefer': 'return=representation,resolution=merge-duplicates',
-      });
-      if (!result.ok) console.error('Save ascents failed:', result.status, JSON.stringify(result.data));
-      return json({ saved: rows.length, ok: result.ok });
+      // Never overwrite an ascent that's already saved (it may have notes and
+      // companions added since). Skip anything that matches an existing ascent
+      // by Strava activity, or by hill and date, then insert the rest.
+      const existing = await sb('GET',
+        `/ascents?user_id=eq.${user_id}&select=hill_id,date,strava_activity_id&limit=10000`);
+      if (!existing.ok) return json({ saved: 0, ok: false, error: 'Database unavailable' }, 502);
+      const seen = new Set();
+      for (const e of existing.data) {
+        seen.add(`d:${e.hill_id}|${e.date}`);
+        if (e.strava_activity_id) seen.add(`s:${e.hill_id}|${e.strava_activity_id}`);
+      }
+      const fresh = [];
+      for (const r of rows) {
+        const kd = `d:${r.hill_id}|${r.date}`, ks = r.strava_activity_id ? `s:${r.hill_id}|${r.strava_activity_id}` : null;
+        if (seen.has(kd) || (ks && seen.has(ks))) continue;
+        seen.add(kd); if (ks) seen.add(ks);
+        fresh.push(r);
+      }
+      if (!fresh.length) return json({ saved: 0, skipped: rows.length, ok: true });
+      const result = await sb('POST', '/ascents', fresh, { 'Prefer': 'return=minimal' });
+      if (!result.ok) {
+        console.error('Save ascents failed:', result.status, JSON.stringify(result.data));
+        return json({ saved: 0, ok: false, error: 'Database save failed' }, 502);
+      }
+      return json({ saved: fresh.length, skipped: rows.length - fresh.length, ok: true });
     }
 
     if (url.pathname === '/api/ascents' && request.method === 'GET') {
-      const authHeader = request.headers.get('Authorization');
-      if (!authHeader?.startsWith('Bearer ')) return json({ error: 'Unauthorised' }, 401);
-
-      const userId = url.searchParams.get('user_id');
-      if (!userId) return json({ error: 'Missing user_id' }, 400);
+      const me = await authUser();
+      if (!me) return unauthorised();
 
       const result = await sb('GET',
-        `/ascents?user_id=eq.${userId}&deleted_at=is.null&order=date.desc`
+        `/ascents?user_id=eq.${me.id}&deleted_at=is.null&order=date.desc`
       );
-      return json(result.ok ? result.data : []);
+      if (!result.ok) return json({ error: 'Database unavailable' }, 502);
+      return json(result.data);
     }
 
     if (url.pathname === '/api/ascents/by-hill' && request.method === 'DELETE') {
-      const authHeader = request.headers.get('Authorization');
-      if (!authHeader?.startsWith('Bearer ')) return json({ error: 'Unauthorised' }, 401);
+      const me = await authUser();
+      if (!me) return unauthorised();
       const body = await request.json();
-      const { user_id, hill_id, date } = body;
-      if (!user_id || !hill_id) return json({ error: 'Missing fields' }, 400);
+      const { hill_id, date } = body;
+      const user_id = me.id;
+      if (!hill_id) return json({ error: 'Missing fields' }, 400);
       const filter = `/ascents?user_id=eq.${user_id}&hill_id=eq.${hill_id}${date ? `&date=eq.${date}` : ''}&deleted_at=is.null`;
       const result = await sb('PATCH', filter, { deleted_at: new Date().toISOString() }, { 'Prefer': 'return=minimal' });
       return json({ ok: result.ok });
     }
 
     if (url.pathname.match(/^\/api\/ascents\/[\w-]+$/) && request.method === 'DELETE') {
-      const authHeader = request.headers.get('Authorization');
-      if (!authHeader?.startsWith('Bearer ')) return json({ error: 'Unauthorised' }, 401);
+      const me = await authUser();
+      if (!me) return unauthorised();
       const ascentId = url.pathname.split('/')[3];
-      const result = await sb('PATCH', `/ascents?id=eq.${ascentId}`,
+      const result = await sb('PATCH', `/ascents?id=eq.${encodeURIComponent(ascentId)}&user_id=eq.${me.id}`,
         { deleted_at: new Date().toISOString() }, { 'Prefer': 'return=minimal' });
       return json({ ok: result.ok });
     }
 
     if (url.pathname === '/api/ascents/all' && request.method === 'DELETE') {
-      const authHeader = request.headers.get('Authorization');
-      if (!authHeader?.startsWith('Bearer ')) return json({ error: 'Unauthorised' }, 401);
-      const userId = url.searchParams.get('user_id');
-      if (!userId) return json({ error: 'Missing user_id' }, 400);
-      const result = await sb('PATCH', `/ascents?user_id=eq.${userId}&deleted_at=is.null`,
+      const me = await authUser();
+      if (!me) return unauthorised();
+      const result = await sb('PATCH', `/ascents?user_id=eq.${me.id}&deleted_at=is.null`,
         { deleted_at: new Date().toISOString() }, { 'Prefer': 'return=minimal' });
       return json({ ok: result.ok });
     }
 
     if (url.pathname.match(/^\/api\/ascents\/[\w-]+$/) && request.method === 'PATCH') {
-      const authHeader = request.headers.get('Authorization');
-      if (!authHeader?.startsWith('Bearer ')) return json({ error: 'Unauthorised' }, 401);
+      const me = await authUser();
+      if (!me) return unauthorised();
       const ascentId = url.pathname.split('/')[3];
       const body = await request.json();
-      const result = await sb('PATCH', `/ascents?id=eq.${ascentId}`,
+      const result = await sb('PATCH', `/ascents?id=eq.${encodeURIComponent(ascentId)}&user_id=eq.${me.id}`,
         { companions: body.companions, conditions: body.conditions, notes: body.notes });
       return json({ ok: result.ok });
     }
@@ -561,7 +615,7 @@ export default {
         `https://www.strava.com/api/v3/athlete/activities?page=${page}&per_page=${perPage}${afterParam}`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      return json(await res.json());
+      return stravaPassThrough(res);
     }
 
     if (url.pathname.match(/^\/api\/activity\/\d+\/streams$/)) {
@@ -569,10 +623,10 @@ export default {
       if (!token) return json({ error: 'Unauthorised' }, 401);
       const activityId = url.pathname.split('/')[3];
       const res = await fetch(
-        `https://www.strava.com/api/v3/activities/${activityId}/streams?keys=latlng,altitude&key_by_type=true`,
+        `https://www.strava.com/api/v3/activities/${activityId}/streams?keys=latlng&key_by_type=true`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      return json(await res.json());
+      return stravaPassThrough(res);
     }
 
     // ── LEADERBOARD ──
@@ -618,11 +672,10 @@ export default {
 
     // Get followers/following for a user
     if (url.pathname === '/api/follows' && request.method === 'GET') {
-      const authHeader = request.headers.get('Authorization');
-      if (!authHeader?.startsWith('Bearer ')) return json({ error: 'Unauthorised' }, 401);
-      const userId = url.searchParams.get('user_id');
+      const me = await authUser();
+      if (!me) return unauthorised();
+      const userId = me.id;
       const type   = url.searchParams.get('type') || 'following'; // 'following' or 'followers'
-      if (!userId) return json({ error: 'Missing user_id' }, 400);
 
       const filter = type === 'followers'
         ? `/follows?following_id=eq.${userId}&select=follower_id,users!follower_id(id,name,athlete_id)`
@@ -634,11 +687,12 @@ export default {
 
     // Follow a user
     if (url.pathname === '/api/follows' && request.method === 'POST') {
-      const authHeader = request.headers.get('Authorization');
-      if (!authHeader?.startsWith('Bearer ')) return json({ error: 'Unauthorised' }, 401);
+      const me = await authUser();
+      if (!me) return unauthorised();
       const body = await request.json();
-      const { follower_id, following_id } = body;
-      if (!follower_id || !following_id) return json({ error: 'Missing fields' }, 400);
+      const { following_id } = body;
+      const follower_id = me.id;
+      if (!following_id) return json({ error: 'Missing fields' }, 400);
       if (follower_id === following_id) return json({ error: 'Cannot follow yourself' }, 400);
 
       const result = await sb('POST', '/follows', { follower_id, following_id }, {
@@ -649,12 +703,13 @@ export default {
 
     // Unfollow a user
     if (url.pathname === '/api/follows' && request.method === 'DELETE') {
-      const authHeader = request.headers.get('Authorization');
-      if (!authHeader?.startsWith('Bearer ')) return json({ error: 'Unauthorised' }, 401);
+      const me = await authUser();
+      if (!me) return unauthorised();
       const body = await request.json();
-      const { follower_id, following_id } = body;
+      const { following_id } = body;
+      if (!following_id) return json({ error: 'Missing fields' }, 400);
       const result = await sb('DELETE',
-        `/follows?follower_id=eq.${follower_id}&following_id=eq.${following_id}`
+        `/follows?follower_id=eq.${me.id}&following_id=eq.${encodeURIComponent(following_id)}`
       );
       return json({ ok: result.ok });
     }
@@ -678,11 +733,11 @@ export default {
 
     // Update public profile visibility
     if (url.pathname === '/api/user/profile' && request.method === 'POST') {
-      const authHeader = request.headers.get('Authorization');
-      if (!authHeader?.startsWith('Bearer ')) return json({ error: 'Unauthorised' }, 401);
+      const me = await authUser();
+      if (!me) return unauthorised();
       const body = await request.json();
-      const { user_id, public_profile } = body;
-      if (!user_id) return json({ error: 'Missing user_id' }, 400);
+      const { public_profile } = body;
+      const user_id = me.id;
       const result = await sb('PATCH', `/users?id=eq.${user_id}`,
         { public_profile: !!public_profile }, { 'Prefer': 'return=minimal' });
       return json({ ok: result.ok });
@@ -690,11 +745,12 @@ export default {
 
     // Update username
     if (url.pathname === '/api/user/username' && request.method === 'POST') {
-      const authHeader = request.headers.get('Authorization');
-      if (!authHeader?.startsWith('Bearer ')) return json({ error: 'Unauthorised' }, 401);
+      const me = await authUser();
+      if (!me) return unauthorised();
       const body = await request.json();
-      const { user_id, username } = body;
-      if (!user_id || !username) return json({ error: 'Missing fields' }, 400);
+      const { username } = body;
+      const user_id = me.id;
+      if (!username) return json({ error: 'Missing fields' }, 400);
 
       // Validate — alphanumeric + underscores, 3-20 chars
       if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
