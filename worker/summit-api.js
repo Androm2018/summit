@@ -200,6 +200,22 @@ export default {
       return new Response(JSON.stringify(data), { status: res.status, headers });
     }
 
+    // Ascent dates are stored as text like "14 Sep 2025". Accept ISO
+    // ("2025-09-14") or that text from any client, and always store the text.
+    const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    function normDate(d) {
+      if (d == null || d === '') return null;
+      const s = String(d).trim();
+      let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+      if (m) return `${parseInt(m[3], 10)} ${MONTHS[parseInt(m[2], 10) - 1]} ${m[1]}`;
+      m = /^(\d{1,2}) ([A-Za-z]{3})[A-Za-z]* (\d{4})$/.exec(s);
+      if (m) {
+        const mon = m[2][0].toUpperCase() + m[2].slice(1, 3).toLowerCase();
+        if (MONTHS.includes(mon)) return `${parseInt(m[1], 10)} ${mon} ${m[3]}`;
+      }
+      return s;
+    }
+
     function unauthorised() {
       return json({ error: 'Unauthorised', code: 'auth' }, 401);
     }
@@ -280,7 +296,7 @@ export default {
 
     if (url.pathname === '/auth/strava/refresh' && request.method === 'POST') {
       const body = await request.json();
-      const { refresh_token, athlete_id } = body;
+      const { refresh_token } = body;
       if (!refresh_token) return json({ error: 'No refresh token' }, 400);
 
       try {
@@ -297,13 +313,14 @@ export default {
         const tokens = await tokenRes.json();
         if (!tokens.access_token) return json({ error: 'Refresh failed' }, 401);
 
-        if (athlete_id) {
-          await sb('PATCH', `/users?athlete_id=eq.${athlete_id}`, {
-            access_token:  tokens.access_token,
-            refresh_token: tokens.refresh_token,
-            expires_at:    tokens.expires_at,
-          });
-        }
+        // Update only the account that owns this refresh token. Never trust
+        // an athlete ID sent by the browser: that let one user attach their
+        // login to someone else's account.
+        await sb('PATCH', `/users?refresh_token=eq.${encodeURIComponent(refresh_token)}`, {
+          access_token:  tokens.access_token,
+          refresh_token: tokens.refresh_token,
+          expires_at:    tokens.expires_at,
+        }, { 'Prefer': 'return=minimal' });
 
         return json({
           access_token:  tokens.access_token,
@@ -315,12 +332,28 @@ export default {
       }
     }
 
+    // Disconnect: revoke Summit's access at Strava. This frees the athlete
+    // place in Strava's per-app cap. The logbook stays in the database.
+    if (url.pathname === '/auth/strava/deauthorize' && request.method === 'POST') {
+      const token = request.headers.get('Authorization')?.replace(/^Bearer\s+/i, '').trim();
+      if (!token) return unauthorised();
+      const me = await authUser();
+      const res = await fetch('https://www.strava.com/oauth/deauthorize', {
+        method: 'POST', headers: { Authorization: `Bearer ${token}` },
+      });
+      if (me) {
+        await sb('PATCH', `/users?id=eq.${me.id}`,
+          { access_token: null, refresh_token: null, expires_at: null }, { 'Prefer': 'return=minimal' });
+      }
+      return json({ ok: res.ok });
+    }
+
     // ── USER ──
 
     if (url.pathname === '/api/user' && request.method === 'GET') {
-      const athleteId = url.searchParams.get('athlete_id');
-      if (!athleteId) return json({ error: 'Missing athlete_id' }, 400);
-      const user = await getUser(athleteId);
+      const me = await authUser();
+      if (!me) return unauthorised();
+      const user = await getUserById(me.id);
       if (!user) return json({ error: 'User not found' }, 404);
       return json({
         user_id:        user.id,
@@ -366,7 +399,7 @@ export default {
 
       const sessionParams = {
         mode:               isLifetime ? 'payment' : 'subscription',
-        success_url:        `${APP_URL}?upgraded=true&plan=${plan}`,
+        success_url:        `${APP_URL}?upgraded=true&plan=${plan}&session_id={CHECKOUT_SESSION_ID}`,
         cancel_url:         `${APP_URL}?upgraded=false`,
         'line_items[0][price]':    priceId,
         'line_items[0][quantity]': '1',
@@ -406,6 +439,32 @@ export default {
         premium_type:  user?.premium_type || null,
         premium_until: user?.premium_until || null,
       });
+    }
+
+    // Confirm a payment straight with Stripe when someone returns from checkout,
+    // so Premium never depends on the webhook arriving in time, and can never
+    // be granted by visiting the return link without paying.
+    if (url.pathname === '/api/stripe/confirm' && request.method === 'POST') {
+      const me = await authUser();
+      if (!me) return unauthorised();
+      const { session_id } = await request.json().catch(() => ({}));
+      if (!session_id || !/^cs_[A-Za-z0-9_]+$/.test(session_id)) return json({ error: 'Missing session' }, 400);
+      const cs = await stripe('GET', `/checkout/sessions/${session_id}`);
+      if (!cs.ok) return json({ premium: false, error: 'Unknown checkout session' }, 404);
+      const s0 = cs.data;
+      if (s0.metadata?.user_id !== me.id) return json({ premium: false, error: 'Checkout belongs to another account' }, 403);
+      const paid = s0.payment_status === 'paid' || s0.payment_status === 'no_payment_required';
+      if (!paid || s0.status !== 'complete') return json({ premium: false, pending: true });
+      const plan = s0.metadata?.plan || 'monthly';
+      const premiumData = {
+        premium:                true,
+        premium_type:           plan,
+        stripe_customer_id:     s0.customer || null,
+        stripe_subscription_id: s0.subscription || null,
+      };
+      if (plan === 'lifetime') premiumData.premium_until = null;
+      await setPremium(me.id, premiumData);
+      return json({ premium: true, premium_type: plan });
     }
 
     // Grant complimentary access (admin use — requires admin secret)
@@ -517,7 +576,7 @@ export default {
         hill_lists:         a.hill_lists,
         height:             a.height,
         region:             a.region,
-        date:               a.date,
+        date:               normDate(a.date),
         source:             a.source || 'manual',
         strava_activity_id: a.strava_activity_id || null,
         companions:         a.companions || null,
@@ -533,7 +592,7 @@ export default {
       if (!existing.ok) return json({ saved: 0, ok: false, error: 'Database unavailable' }, 502);
       const seen = new Set();
       for (const e of existing.data) {
-        seen.add(`d:${e.hill_id}|${e.date}`);
+        seen.add(`d:${e.hill_id}|${normDate(e.date)}`);
         if (e.strava_activity_id) seen.add(`s:${e.hill_id}|${e.strava_activity_id}`);
       }
       const fresh = [];
@@ -567,10 +626,11 @@ export default {
       const me = await authUser();
       if (!me) return unauthorised();
       const body = await request.json();
-      const { hill_id, date } = body;
+      const { hill_id } = body;
+      const date = normDate(body.date);
       const user_id = me.id;
       if (!hill_id) return json({ error: 'Missing fields' }, 400);
-      const filter = `/ascents?user_id=eq.${user_id}&hill_id=eq.${hill_id}${date ? `&date=eq.${date}` : ''}&deleted_at=is.null`;
+      const filter = `/ascents?user_id=eq.${user_id}&hill_id=eq.${parseInt(hill_id, 10)}${date ? `&date=eq.${encodeURIComponent(date)}` : ''}&deleted_at=is.null`;
       const result = await sb('PATCH', filter, { deleted_at: new Date().toISOString() }, { 'Prefer': 'return=minimal' });
       return json({ ok: result.ok });
     }
@@ -637,7 +697,7 @@ export default {
 
       // Global leaderboard
       const globalResult = await sb('GET',
-        `/leaderboard_munros?limit=50`,
+        `/leaderboard_munros?select=id,display_name,total_count,munro_count&limit=50`,
         null, { 'Accept': 'application/json' }
       );
       const global = globalResult.ok ? globalResult.data : [];
@@ -657,7 +717,7 @@ export default {
         // Fetch each user's leaderboard row individually and combine
         // (Supabase REST or= filter needs specific syntax)
         const friendRows = await Promise.all(
-          allIds.map(id => sb('GET', `/leaderboard_munros?id=eq.${id}`, null, { 'Accept': 'application/json' })
+          allIds.map(id => sb('GET', `/leaderboard_munros?id=eq.${encodeURIComponent(id)}&select=id,display_name,total_count,munro_count`, null, { 'Accept': 'application/json' })
             .then(r => r.ok && r.data?.length ? r.data[0] : null)
             .catch(() => null)
           )
@@ -678,8 +738,8 @@ export default {
       const type   = url.searchParams.get('type') || 'following'; // 'following' or 'followers'
 
       const filter = type === 'followers'
-        ? `/follows?following_id=eq.${userId}&select=follower_id,users!follower_id(id,name,athlete_id)`
-        : `/follows?follower_id=eq.${userId}&select=following_id,users!following_id(id,name,athlete_id)`;
+        ? `/follows?following_id=eq.${userId}&select=follower_id,user:users!follower_id(id,name,username)`
+        : `/follows?follower_id=eq.${userId}&select=following_id,user:users!following_id(id,name,username)`;
 
       const result = await sb('GET', filter);
       return json(result.ok ? result.data : []);
@@ -716,14 +776,17 @@ export default {
 
     // Search users by name (for follow)
     if (url.pathname === '/api/users/search' && request.method === 'GET') {
-      const q = url.searchParams.get('q')?.trim();
-      if (!q || q.length < 2) return json([]);
+      // Letters, numbers, spaces, apostrophes, hyphens and underscores only,
+      // so the text can't change the database query.
+      const q = (url.searchParams.get('q') || '').replace(/[^\p{L}\p{N} '_-]/gu, '').trim();
+      if (q.length < 2) return json([]);
+      const pat = encodeURIComponent(`*${q}*`);
       const result = await sb('GET',
-        `/users?name=ilike.*${encodeURIComponent(q)}*&public_profile=eq.true&select=id,name,username,athlete_id&limit=10`
+        `/users?or=(name.ilike.${pat},username.ilike.${pat})&public_profile=eq.true&select=id,name,username&limit=10`
       );
-      // Add display_name to each result
+      // Only what the search box needs: no Strava athlete IDs
       const data = (result.ok ? result.data : []).map(u => ({
-        ...u,
+        id: u.id,
         display_name: u.username || u.name,
       }));
       return json(data);
@@ -772,7 +835,8 @@ export default {
     if (url.pathname === '/api/user/username/check' && request.method === 'GET') {
       const username = url.searchParams.get('username');
       const userId   = url.searchParams.get('user_id');
-      if (!username) return json({ available: false });
+      if (!username || !/^[a-zA-Z0-9_]{3,20}$/.test(username)) return json({ available: false });
+      if (userId && !/^[0-9a-f-]{36}$/i.test(userId)) return json({ available: false });
       const result = await sb('GET',
         `/users?username=eq.${username}${userId ? `&id=neq.${userId}` : ''}&limit=1`
       );

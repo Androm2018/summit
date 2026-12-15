@@ -2128,8 +2128,10 @@ function updateDashboard() {
     const now = new Date();
     const thisMonth = bagged.filter(h => {
       if (!h.date) return false;
-      const d = new Date(h.date);
-      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+      const t = ascentTime(h.date);
+      if (!t) return false;
+      const d = new Date(t);
+      return d.getUTCMonth() === now.getMonth() && d.getUTCFullYear() === now.getFullYear();
     }).length;
     changeEl.textContent = thisMonth > 0 ? `↑ +${thisMonth} this month` : '';
     changeEl.style.visibility = thisMonth > 0 ? 'visible' : 'hidden';
@@ -2423,7 +2425,7 @@ function openHill(id) {
 
   // Ascents panel — show ALL ascents for this hill
   const hillAscents = ASCENTS.filter(a => a.hill_id === h.id && !a.deleted_at)
-    .sort((a, b) => b.date > a.date ? 1 : -1);
+    .sort((a, b) => ascentTime(b.date) - ascentTime(a.date));
 
   const ascentTitle = document.getElementById('detail-ascents-title');
   const ascentList  = document.getElementById('detail-ascents-list');
@@ -2433,14 +2435,14 @@ function openHill(id) {
       ascentList.innerHTML = hillAscents.map(a => {
         const sourceIcon = a.source === 'strava' ? '⚡ Auto-detected from Strava' : '✎ Manually logged';
         return `<div class="ascent-item">
-          <button class="ascent-delete" onclick="deleteAscent('${a.id}', ${h.id})" title="Delete this ascent">✕</button>
+          <button class="ascent-delete" data-ascent="${esc(a.id)}" onclick="deleteAscent(this.dataset.ascent, ${h.id})" title="Delete this ascent">✕</button>
           <div class="ascent-date">
-            ↑ ${a.date || 'Date unknown'}
+            ↑ ${esc(a.date) || 'Date unknown'}
             ${a.source === 'strava' ? '<span class="strava-pill">⚡ Strava</span>' : ''}
           </div>
-          <div class="ascent-companions">With: <span>${a.companions || 'Solo'}</span></div>
-          ${a.conditions ? `<div class="ascent-notes" style="font-style:normal;color:var(--text-mid)">Conditions: ${a.conditions}</div>` : ''}
-          ${a.notes      ? `<div class="ascent-notes">"${a.notes}"</div>` : ''}
+          <div class="ascent-companions">With: <span>${esc(a.companions) || 'Solo'}</span></div>
+          ${a.conditions ? `<div class="ascent-notes" style="font-style:normal;color:var(--text-mid)">Conditions: ${esc(a.conditions)}</div>` : ''}
+          ${a.notes      ? `<div class="ascent-notes">"${esc(a.notes)}"</div>` : ''}
           <div class="ascent-source-tag">${sourceIcon}</div>
         </div>`;
       }).join('');
@@ -2453,8 +2455,42 @@ function openHill(id) {
   showPage('hill');
 }
 
+// ── HILL MATCHING ──
+// 92 hill names are shared by more than one hill (there are six Beinn Deargs),
+// so a hill is always chosen by its id. A name is only accepted when exactly
+// one hill fits it.
+let selectedHillId = null;
+
+function hillKeys(h) {
+  const full = h.name.toLowerCase().trim();
+  const bare = full.replace(/\s*\[.*?\]\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  const alts = [...full.matchAll(/\[(.*?)\]/g)].map(m => m[1].trim());
+  return [full, bare, ...alts];
+}
+
+// Returns { hill } for one clear match, { count } when several hills share
+// the name, or {} when nothing matches.
+function matchHillName(raw) {
+  const q = String(raw || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  if (!q) return {};
+  const exact = HILLS.filter(h => hillKeys(h).includes(q));
+  if (exact.length === 1) return { hill: exact[0] };
+  if (exact.length > 1)  return { count: exact.length };
+  if (q.length < 4) return {};
+  const partial = HILLS.filter(h => hillKeys(h).some(k => k.includes(q)));
+  if (partial.length === 1) return { hill: partial[0] };
+  if (partial.length > 1)  return { count: partial.length, partial: true };
+  return {};
+}
+
+function hillLabel(h) {
+  const lists = h.lists.map(l => LIST_META[l]?.name || l).join(', ');
+  return `${h.height}m · ${h.region} · ${lists}`;
+}
+
 // ── AUTOCOMPLETE ──
 function hillAutocomplete(val) {
+  selectedHillId = null;
   const box = document.getElementById('hill-suggestions');
   if (!val || val.length < 2) { box.style.display = 'none'; return; }
   const q = val.toLowerCase();
@@ -2462,22 +2498,29 @@ function hillAutocomplete(val) {
   if (!matches.length) { box.style.display = 'none'; return; }
   box.innerHTML = matches.map(h => {
     const lists = h.lists.map(l => LIST_META[l]?.name || l).join(', ');
-    return `<div class="suggestion" onclick="selectHill('${h.name.replace(/'/g,"\\'")}')">
-      <div><div>${h.name}</div><div class="suggestion-lists">${lists}</div></div>
+    return `<div class="suggestion" onclick="selectHillById(${h.id})">
+      <div><div>${esc(h.name)}</div><div class="suggestion-lists">${esc(h.region)} · ${esc(lists)}</div></div>
       <div class="suggestion-height">${h.height}m</div>
     </div>`;
   }).join('');
   box.style.display = 'block';
 }
 
+function selectHillById(id) {
+  const hill = HILLS.find(h => h.id === id);
+  if (!hill) return;
+  selectedHillId = hill.id;
+  document.getElementById('log-hill').value = hill.name;
+  document.getElementById('hill-suggestions').style.display = 'none';
+  document.getElementById('modal-hill-sub').textContent = hillLabel(hill);
+}
+
+// Kept for older callers that pass a name
 function selectHill(name) {
+  const m = matchHillName(name);
+  if (m.hill) return selectHillById(m.hill.id);
   document.getElementById('log-hill').value = name;
   document.getElementById('hill-suggestions').style.display = 'none';
-  const hill = HILLS.find(h => h.name === name);
-  if (hill) {
-    const lists = hill.lists.map(l => LIST_META[l]?.name || l).join(', ');
-    document.getElementById('modal-hill-sub').textContent = `${hill.height}m · ${hill.region} · ${lists}`;
-  }
 }
 
 document.addEventListener('click', e => {
@@ -2496,9 +2539,12 @@ function openLogModal(hillName) {
   document.getElementById('log-notes').value = '';
   const box = document.getElementById('hill-suggestions');
   if (box) box.style.display = 'none';
-  const name = hillName || currentHill?.name || '';
-  document.getElementById('log-hill').value = name;
-  if (name) selectHill(name);
+  selectedHillId = null;
+  document.getElementById('log-hill').value = '';
+  // Pre-fill only when logging from a hill's own page
+  const onHillPage = document.getElementById('page-hill')?.classList.contains('active');
+  if (hillName) selectHill(hillName);
+  else if (onHillPage && currentHill) selectHillById(currentHill.id);
   else document.getElementById('modal-hill-sub').textContent = 'Start typing to search all 2,548 hills';
 }
 function closeModal() {
@@ -2522,10 +2568,17 @@ async function saveAscent() {
   const conditions = document.getElementById('log-conditions').value.trim();
   const notes    = document.getElementById('log-notes').value.trim();
 
-  // Find the hill in our dataset
-  const hill = HILLS.find(h => h.name.toLowerCase() === hillName.toLowerCase())
-            || HILLS.find(h => h.name.toLowerCase().includes(hillName.toLowerCase()));
-
+  // Find the hill: the one picked from the list, or the only hill with this name
+  let hill = selectedHillId ? HILLS.find(h => h.id === selectedHillId && h.name === hillName) : null;
+  if (!hill) {
+    const m = matchHillName(hillName);
+    if (m.count) {
+      toast(`${m.count} hills match "${hillName}" — pick the right one from the list`);
+      hillAutocomplete(hillName);
+      return;
+    }
+    hill = m.hill;
+  }
   if (!hill) {
     toast('Hill not found — check spelling');
     return;
@@ -2537,9 +2590,11 @@ async function saveAscent() {
 
   const session = getSession();
 
+  const dateText = ascentDate(date || new Date().toISOString().slice(0, 10));
+
   // Optimistically update local state
   hill.bagged     = true;
-  hill.date       = ascentDate(date || new Date().toISOString().slice(0, 10));
+  if (!hill.date || ascentTime(dateText) >= ascentTime(hill.date)) hill.date = dateText;
   hill.source     = 'manual';
   hill.companions = companions || null;
   hill.conditions = conditions || null;
@@ -2554,7 +2609,7 @@ async function saveAscent() {
     hill_lists:   hill.lists,
     height:       hill.height,
     region:       hill.region,
-    date:         date || new Date().toISOString().split('T')[0],
+    date:         dateText,
     source:       'manual',
     companions:   companions || null,
     conditions:   conditions || null,
@@ -2587,7 +2642,7 @@ async function saveAscent() {
             hill_lists: hill.lists,
             height:     hill.height,
             region:     hill.region,
-            date:       date || new Date().toISOString().split('T')[0],
+            date:       dateText,
             source:     'manual',
             companions,
             conditions,
@@ -2882,7 +2937,7 @@ async function deleteAscent(ascentId, hillId) {
       hill.bagged=false; hill.date=null; hill.source=null;
       hill.companions=null; hill.conditions=null; hill.notes=null;
     } else {
-      const latest = remaining.sort((a,b) => b.date > a.date ? 1 : -1)[0];
+      const latest = remaining.sort((a,b) => ascentTime(b.date) - ascentTime(a.date))[0];
       hill.date=latest.date; hill.source=latest.source;
       hill.companions=latest.companions; hill.conditions=latest.conditions; hill.notes=latest.notes;
     }
@@ -2893,8 +2948,16 @@ async function deleteAscent(ascentId, hillId) {
   toast('Ascent deleted');
 }
 
-function disconnectStrava() {
-  if (!confirm('Disconnect Strava? Your logged ascents will be kept.')) return;
+async function disconnectStrava() {
+  if (!confirm('Disconnect Strava? Summit will lose access to your Strava activities. Your logbook is kept, and you can reconnect any time.')) return;
+  const session = getSession();
+  try {
+    const token = await getValidToken(session);
+    // Revoke Summit's access at Strava, which also frees a place in Strava's limit
+    await fetch(`${WORKER}/auth/strava/deauthorize`, {
+      method: 'POST', headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch (e) { /* still sign out on this device */ }
   localStorage.removeItem(SESSION_KEY);
   location.reload();
 }
@@ -3085,11 +3148,9 @@ function parseAndPreviewImport(rows) {
       }
     }
 
-    // Fuzzy match against HILLS — try exact first, then case-insensitive, then partial
-    const nameLower = rawName.toLowerCase();
-    let matched = HILLS.find(h => h.name.toLowerCase() === nameLower)
-               || HILLS.find(h => h.name.toLowerCase().includes(nameLower))
-               || HILLS.find(h => nameLower.includes(h.name.toLowerCase()));
+    // Match by name, but only when exactly one hill fits
+    const m = matchHillName(rawName);
+    const matched = m.hill || null;
 
     return {
       rawName,
@@ -3098,6 +3159,7 @@ function parseAndPreviewImport(rows) {
       conditions: colIdx.conditions >= 0 ? String(row[colIdx.conditions] || '').trim() : '',
       notes:      colIdx.notes     >= 0 ? String(row[colIdx.notes]      || '').trim() : '',
       matched,
+      ambiguous: m.count || 0,
       skip: false,
     };
   });
@@ -3109,10 +3171,10 @@ function showImportPreview() {
   const matched   = importPreviewData.filter(r => r.matched);
   const unmatched = importPreviewData.filter(r => !r.matched);
   const existing  = matched.filter(r => {
-    const key = `${r.matched.id}_${r.dateStr}`;
     const deletedKeys = getDeletedKeys();
-    return ASCENTS.some(a => a.hill_id === r.matched.id && a.date === r.dateStr && !a.deleted_at)
-        && !deletedKeys.has(key);
+    const d = r.dateStr ? ascentDate(r.dateStr) : null;
+    return ASCENTS.some(a => a.hill_id === r.matched.id && a.date === d && !a.deleted_at)
+        && !deletedKeys.has(`${r.matched.id}_${d}`);
   });
 
   // Summary bar
@@ -3141,17 +3203,19 @@ function showImportPreview() {
         <div style="flex:1;min-width:0">
           <div style="font-size:0.875rem;font-weight:500;color:var(--text)">${r.matched.name}</div>
           <div style="font-size:0.72rem;color:var(--light-muted);margin-top:0.15rem">${r.matched.height}m · ${lists}</div>
-          ${r.dateStr ? `<div style="font-size:0.72rem;color:var(--forest);margin-top:0.15rem">${formatDateForDisplay(r.dateStr)}${r.companions ? ' · with ' + r.companions : ''}</div>` : '<div style="font-size:0.72rem;color:var(--light-muted);margin-top:0.15rem">No date</div>'}
-          ${r.notes ? `<div style="font-size:0.72rem;color:var(--muted);font-style:italic;margin-top:0.15rem">"${r.notes.substring(0,80)}${r.notes.length>80?'…':''}"</div>` : ''}
+          ${r.dateStr ? `<div style="font-size:0.72rem;color:var(--forest);margin-top:0.15rem">${esc(formatDateForDisplay(r.dateStr))}${r.companions ? ' · with ' + esc(r.companions) : ''}</div>` : '<div style="font-size:0.72rem;color:var(--light-muted);margin-top:0.15rem">No date</div>'}
+          ${r.notes ? `<div style="font-size:0.72rem;color:var(--muted);font-style:italic;margin-top:0.15rem">"${esc(r.notes.substring(0,80))}${r.notes.length>80?'…':''}"</div>` : ''}
         </div>
-        ${r.rawName.toLowerCase() !== r.matched.name.toLowerCase() ? `<div style="font-size:0.68rem;color:var(--light-muted);flex-shrink:0">matched from "${r.rawName}"</div>` : ''}
+        ${r.rawName.toLowerCase() !== r.matched.name.toLowerCase() ? `<div style="font-size:0.68rem;color:var(--light-muted);flex-shrink:0">matched from "${esc(r.rawName)}"</div>` : ''}
       </div>`;
     } else {
       return `<div style="display:flex;align-items:center;gap:0.75rem;padding:0.8rem 1rem;border-bottom:1px solid var(--border-lt);opacity:0.6">
         <div style="width:18px;height:18px;border-radius:50%;background:var(--paper-mid);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.7rem;color:var(--light-muted)">?</div>
         <div>
-          <div style="font-size:0.875rem;color:var(--muted)">${r.rawName}</div>
-          <div style="font-size:0.72rem;color:var(--light-muted);margin-top:0.1rem">Hill not found in database — will be skipped</div>
+          <div style="font-size:0.875rem;color:var(--muted)">${esc(r.rawName)}</div>
+          <div style="font-size:0.72rem;color:var(--light-muted);margin-top:0.1rem">${r.ambiguous
+            ? `${r.ambiguous} hills have this name — will be skipped. Log it by hand and pick the right one from the list.`
+            : 'Hill not found in database — will be skipped'}</div>
         </div>
       </div>`;
     }
@@ -3196,7 +3260,7 @@ async function confirmImport() {
       hill_lists: r.matched.lists,
       height:     r.matched.height,
       region:     r.matched.region,
-      date:       r.dateStr || null,
+      date:       r.dateStr ? ascentDate(r.dateStr) : null,
       source:     'import',
       companions: r.companions || null,
       conditions: r.conditions || null,
@@ -3219,7 +3283,7 @@ async function confirmImport() {
         : null;
 
       h.bagged = true;
-      if (!h.date || (displayDate && displayDate > h.date)) {
+      if (!h.date || (displayDate && ascentTime(displayDate) > ascentTime(h.date))) {
         h.date       = displayDate;
         h.source     = 'import';
         h.companions = r.companions || null;
@@ -3233,7 +3297,7 @@ async function confirmImport() {
         hill_id:    h.id,    hill_name:  h.name,
         hill_lists: h.lists, height:     h.height,
         region:     h.region,
-        date:       r.dateStr || null,
+        date:       displayDate,
         source:     'import',
         companions: r.companions || null,
         conditions: r.conditions || null,
@@ -3251,6 +3315,14 @@ async function confirmImport() {
     btn.textContent = 'Import matched ascents'; btn.disabled = false;
     toast('Import failed — please try again');
   }
+}
+
+// ── ESCAPING ──
+// Anything that came from a person (names, notes, file contents) goes through
+// esc() before it is put into HTML, so it can never run as code.
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c =>
+    ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 }
 
 // ── CONSTANTS ──
@@ -3433,58 +3505,62 @@ async function startCheckout() {
   }
 }
 
-// Handle return from Stripe (?upgraded=true or ?upgraded=false)
+// Handle return from Stripe (?upgraded=true or ?upgraded=false).
+// Premium is only switched on when Stripe confirms the payment for this
+// account; the return link on its own grants nothing.
 async function handleUpgradeReturn() {
   const params = new URLSearchParams(window.location.search);
   const upgraded = params.get('upgraded');
-
   if (!upgraded) return false;
 
   // Clean URL immediately
   history.replaceState(null, '', window.location.pathname);
 
-  // ── Payment cancelled ──
   if (upgraded === 'false') {
     updateSyncStatus(`Upgrade cancelled · <a href="#" onclick="openPricingModal();return false" style="color:var(--forest);text-decoration:underline">View plans</a>`);
     toast('No problem — you can upgrade any time from the sidebar');
     return false;
   }
 
-  const plan = params.get('plan') || 'premium';
   const session = getSession();
   if (!session?.user_id) return false;
+  const checkoutId = params.get('session_id');
 
-  // Poll premium status — webhook may take a moment to fire
-  // Retry up to 6 times with 1.5s between attempts (~9s total window)
-  let granted = false;
+  const grant = (type) => {
+    session.premium = true;
+    session.premium_type = type || params.get('plan') || 'monthly';
+    saveSession(session);
+    applyPremiumUI(true);
+    const labels = { monthly: 'Monthly', annual: 'Annual', lifetime: 'Lifetime' };
+    toast(`🎉 Welcome to Summit ${labels[session.premium_type] || 'Premium'}! All lists now unlocked.`);
+  };
+
+  // 1. Ask the server to check the payment with Stripe directly
+  if (checkoutId) {
+    try {
+      const token = await getValidToken(session);
+      const res = await fetch(`${WORKER}/api/stripe/confirm`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ session_id: checkoutId }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (data.premium) { grant(data.premium_type); return true; }
+    } catch (e) { /* fall back to polling */ }
+  }
+
+  // 2. Otherwise wait briefly for Stripe's notification to arrive
   for (let attempt = 0; attempt < 6; attempt++) {
     if (attempt > 0) await new Promise(r => setTimeout(r, 1500));
     try {
       const res  = await fetch(`${WORKER}/api/stripe/status?user_id=${session.user_id}`);
       const data = await res.json();
-      if (data.premium) {
-        session.premium      = true;
-        session.premium_type = data.premium_type || plan;
-        saveSession(session);
-        applyPremiumUI(true);
-        granted = true;
-        break;
-      }
-    } catch (e) { /* network error — keep retrying */ }
+      if (data.premium) { grant(data.premium_type); return true; }
+    } catch (e) { /* keep trying */ }
   }
 
-  // If still not confirmed after retries, grant optimistically
-  // (Stripe payment succeeded, webhook will eventually fire)
-  if (!granted) {
-    session.premium      = true;
-    session.premium_type = plan;
-    saveSession(session);
-    applyPremiumUI(true);
-  }
-
-  const planLabels = { monthly: 'Monthly', annual: 'Annual', lifetime: 'Lifetime' };
-  toast(`🎉 Welcome to Summit ${planLabels[plan] || 'Premium'}! All lists now unlocked.`);
-  return true;
+  updateSyncStatus('Payment not confirmed yet — Premium switches on as soon as Stripe confirms it. If it hasn\'t after a few minutes, email billing@summitapp.uk');
+  return false;
 }
 
 function updateSyncStatus(msg) {
@@ -3504,7 +3580,6 @@ async function getValidToken(session) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           refresh_token: session.refresh_token,
-          athlete_id:    session.athlete_id,
         }),
       });
       if (res.ok) {
@@ -3643,13 +3718,13 @@ async function stravaGet(path, session) {
 // Anything that fails is queued on this device and retried on the next sync.
 async function saveAscents(session, detectedHills) {
   if (!session?.user_id || !detectedHills.length) return true;
-  const ascents = detectedHills.map(({ hill, activity }) => ({
+  const ascents = detectedHills.map(({ hill, activity, date }) => ({
     hill_id: hill.id,
     hill_name: hill.name,
     hill_lists: hill.lists,
     height: hill.height,
     region: hill.region,
-    date: hill.date,
+    date: date || ascentDate(activity.start_date_local),
     source: 'strava',
     strava_activity_id: String(activity.id),
   }));
@@ -3684,6 +3759,13 @@ async function flushUnsaved(session) {
 }
 
 // ── SUMMIT DETECTION ──
+// Strava's app-wide limit is about 1,000 reads a day, shared by every user.
+// The activity list already includes a rough outline of each route
+// (summary_polyline), so Summit checks that first and only downloads the
+// full GPS track for walks that pass near a hill.
+
+const OUTLINE_TOLERANCE_M = 400;  // the outline is simplified, so allow extra room
+
 function haversineMetres(lat1, lng1, lat2, lng2) {
   const R = 6371000, dLat = (lat2-lat1)*Math.PI/180, dLng = (lng2-lng1)*Math.PI/180;
   const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
@@ -3695,15 +3777,98 @@ function detectionRadius() {
   return r > 0 ? r : 150;
 }
 
+// Google encoded polyline → [[lat, lng], ...]
+function decodePolyline(str) {
+  const pts = [];
+  let i = 0, lat = 0, lng = 0;
+  while (str && i < str.length) {
+    for (const axis of [0, 1]) {
+      let shift = 0, result = 0, b;
+      do { b = str.charCodeAt(i++) - 63; result |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20 && i <= str.length);
+      const d = (result & 1) ? ~(result >> 1) : (result >> 1);
+      if (axis === 0) lat += d; else lng += d;
+    }
+    pts.push([lat / 1e5, lng / 1e5]);
+  }
+  return pts;
+}
+
+// Hills in a 0.1° grid, so only nearby hills are ever compared
+let HILL_GRID = null;
+function hillGrid() {
+  if (HILL_GRID) return HILL_GRID;
+  HILL_GRID = new Map();
+  for (const h of HILLS) {
+    const k = `${Math.floor(h.lat * 10)}|${Math.floor(h.lng * 10)}`;
+    if (!HILL_GRID.has(k)) HILL_GRID.set(k, []);
+    HILL_GRID.get(k).push(h);
+  }
+  return HILL_GRID;
+}
+function hillsInBox(minLat, maxLat, minLng, maxLng) {
+  const g = hillGrid(), out = [];
+  for (let a = Math.floor(minLat * 10); a <= Math.floor(maxLat * 10); a++) {
+    for (let b = Math.floor(minLng * 10); b <= Math.floor(maxLng * 10); b++) {
+      const cell = g.get(`${a}|${b}`);
+      if (cell) for (const h of cell) {
+        if (h.lat >= minLat && h.lat <= maxLat && h.lng >= minLng && h.lng <= maxLng) out.push(h);
+      }
+    }
+  }
+  return out;
+}
+function boxAround(pts, metres) {
+  let minLat = 90, maxLat = -90, minLng = 180, maxLng = -180;
+  for (const [la, lo] of pts) {
+    if (la < minLat) minLat = la; if (la > maxLat) maxLat = la;
+    if (lo < minLng) minLng = lo; if (lo > maxLng) maxLng = lo;
+  }
+  const dLat = metres / 111320;
+  const dLng = metres / (111320 * Math.cos(((minLat + maxLat) / 2) * Math.PI / 180));
+  return [minLat - dLat, maxLat + dLat, minLng - dLng, maxLng + dLng];
+}
+
+// Shortest distance in metres from a hill to a line of points (flat-earth
+// approximation, accurate to a few metres at these distances)
+function distanceToLine(h, pts) {
+  const kx = 111320 * Math.cos(h.lat * Math.PI / 180), ky = 111320;
+  let best = Infinity;
+  for (let i = 0; i < pts.length; i++) {
+    const ax = (pts[i][1] - h.lng) * kx, ay = (pts[i][0] - h.lat) * ky;
+    if (i === 0 || pts.length === 1) { best = Math.min(best, Math.hypot(ax, ay)); if (pts.length === 1) break; continue; }
+    const bx = (pts[i-1][1] - h.lng) * kx, by = (pts[i-1][0] - h.lat) * ky;
+    const dx = ax - bx, dy = ay - by, len2 = dx*dx + dy*dy;
+    const t = len2 ? Math.max(0, Math.min(1, -(bx*dx + by*dy) / len2)) : 0;
+    best = Math.min(best, Math.hypot(bx + t*dx, by + t*dy));
+  }
+  return best;
+}
+
+// From the route outline: ids of hills the walk may have reached.
+// Returns null when there is no outline (then the full track is checked).
+function candidateHills(activity) {
+  const poly = activity.map?.summary_polyline;
+  if (!poly) return null;
+  const pts = decodePolyline(poly);
+  if (!pts.length) return [];
+  const reach = detectionRadius() + OUTLINE_TOLERANCE_M;
+  const [a, b, c, d] = boxAround(pts, reach);
+  return hillsInBox(a, b, c, d).filter(h => distanceToLine(h, pts) <= reach).map(h => h.id);
+}
+
+// Download the full GPS track and return every hill within the detection
+// radius, already-climbed hills included, so repeat ascents are logged.
 // Throws SyncError on rate limit / auth / server problems.
 async function detectSummitsInActivity(activity, session) {
   const streams = await stravaGet(`/api/activity/${activity.id}/streams`, session);
   const pts = streams?.latlng?.data;
   if (!pts?.length) return [];
   const radius = detectionRadius();
+  const pool = Array.isArray(activity.cand)
+    ? activity.cand.map(id => HILLS.find(h => h.id === id)).filter(Boolean)
+    : hillsInBox(...boxAround(pts, radius));
   const found = [];
-  for (const hill of HILLS) {
-    if (hill.bagged) continue;
+  for (const hill of pool) {
     for (const [lat, lng] of pts) {
       if (haversineMetres(lat, lng, hill.lat, hill.lng) <= radius) {
         found.push({ hill, activity });
@@ -3717,7 +3882,7 @@ async function detectSummitsInActivity(activity, session) {
 // The engine. progress(text, fraction 0–1) reports as it goes.
 async function runSync(session, { full = false, progress = () => {} } = {}) {
   const result = { detected: 0, scanned: 0, total: 0, remaining: 0, hitLimit: false,
-                   unsaved: 0, stoppedBy: null, incremental: false };
+                   unsaved: 0, stoppedBy: null, incremental: false, walks: 0, skipped: 0 };
   result.unsaved = await flushUnsaved(session);
 
   const settings = getSettings();
@@ -3734,21 +3899,28 @@ async function runSync(session, { full = false, progress = () => {} } = {}) {
   let queue = readJSON(PENDING_KEY(session), []);
   const queued = new Set(queue.map(a => String(a.id)));
 
-  // 1. List activities (newest first)
+  // 1. List activities (newest first) and sort out, from the route outline,
+  //    which walks need their full GPS track checked
   progress(lastSync ? 'Checking Strava for new walks…' : 'Fetching your activities from Strava…', 0.05);
   const listed = [];
+  let walks = 0;
   try {
     for (let page = 1; ; page++) {
       const after = lastSync ? `&after=${lastSync}` : '';
       const acts = await stravaGet(`/api/activities?page=${page}&per_page=100${after}`, session);
       if (!Array.isArray(acts) || !acts.length) break;
       for (const a of acts) {
+        if (walks >= maxActs) { result.hitLimit = true; break; }
         if (!(types.includes(a.type) || types.includes(a.sport_type))) continue;
         if (queued.has(String(a.id))) continue;
-        listed.push({ id: a.id, start_date_local: a.start_date_local });
+        walks++;
+        const cand = candidateHills(a);
+        if (Array.isArray(cand) && !cand.length) { result.skipped++; continue; } // nowhere near a hill
+        if (cand === null && a.map && !a.map.summary_polyline) { result.skipped++; continue; } // no GPS at all
+        listed.push({ id: a.id, start_date_local: a.start_date_local, ...(cand ? { cand } : {}) });
       }
-      progress(`Found ${listed.length + queue.length} walks and hikes…`, Math.min(0.05 + page * 0.04, 0.3));
-      if (acts.length < 100 || listed.length >= maxActs) break;
+      progress(`Found ${walks} walks · ${listed.length + queue.length} pass near a hill…`, Math.min(0.05 + page * 0.04, 0.3));
+      if (result.hitLimit || acts.length < 100) break;
     }
   } catch (e) {
     if (!(e instanceof SyncError)) throw e;
@@ -3756,23 +3928,28 @@ async function runSync(session, { full = false, progress = () => {} } = {}) {
     if (!queue.length) return result;   // nothing to scan; keep last sync time so nothing is lost
   }
   const listingComplete = !result.stoppedBy;
+  result.walks = walks;
 
   queue = queue.concat(listed);
-  if (queue.length > maxActs) { queue = queue.slice(0, maxActs); result.hitLimit = true; }
   result.total = queue.length;
 
-  // 2. Scan each walk's GPS track
+  // 2. Check the full GPS track of each walk that passed near a hill
   const found = [];
+  const have = new Set(ASCENTS.filter(a => !a.deleted_at).flatMap(a =>
+    [`d:${a.hill_id}|${a.date}`, a.strava_activity_id ? `s:${a.hill_id}|${a.strava_activity_id}` : null].filter(Boolean)));
   let i = 0;
   for (; i < queue.length; i++) {
     const act = queue[i];
     try {
       const summits = await detectSummitsInActivity(act, session);
       for (const { hill, activity } of summits) {
+        const date = ascentDate(activity.start_date_local);
+        const kd = `d:${hill.id}|${date}`, ks = `s:${hill.id}|${activity.id}`;
+        if (have.has(kd) || have.has(ks)) continue;   // already in the logbook
+        have.add(kd); have.add(ks);
         hill.bagged = true;
-        hill.date   = ascentDate(activity.start_date_local);
-        hill.source = 'strava';
-        found.push({ hill, activity });
+        if (!hill.date || ascentTime(date) > ascentTime(hill.date)) { hill.date = date; hill.source = 'strava'; }
+        found.push({ hill, activity, date });
       }
     } catch (e) {
       if (!(e instanceof SyncError)) throw e;
@@ -3781,12 +3958,12 @@ async function runSync(session, { full = false, progress = () => {} } = {}) {
     }
     result.scanned++;
     if (i % 3 === 0) progress(
-      `${i + 1} of ${queue.length} walks checked · ${found.length} summit${found.length !== 1 ? 's' : ''} found`,
+      `${i + 1} of ${queue.length} walks near a hill checked · ${found.length} summit${found.length !== 1 ? 's' : ''} found`,
       0.3 + 0.6 * ((i + 1) / queue.length)
     );
   }
 
-  // Keep whatever wasn't scanned for next time
+  // Keep whatever wasn't checked for next time
   const leftover = queue.slice(i);
   writeJSON(PENDING_KEY(session), leftover);
   result.remaining = leftover.length;
@@ -3798,11 +3975,11 @@ async function runSync(session, { full = false, progress = () => {} } = {}) {
     progress(`Saving ${found.length} summit${found.length !== 1 ? 's' : ''}…`, 0.95);
     const ok = await saveAscents(session, found);
     if (!ok) result.unsaved += found.length;
-    for (const { hill, activity } of found) {
+    for (const { hill, activity, date } of found) {
       ASCENTS.unshift({
         id: 'strava-' + activity.id + '-' + hill.id, user_id: session.user_id,
         hill_id: hill.id, hill_name: hill.name, hill_lists: hill.lists,
-        height: hill.height, region: hill.region, date: hill.date,
+        height: hill.height, region: hill.region, date,
         source: 'strava', strava_activity_id: String(activity.id),
         companions: null, conditions: null, notes: null, deleted_at: null,
       });
@@ -3828,7 +4005,7 @@ function syncSummary(r) {
   if (r.stoppedBy === 'network' || r.stoppedBy === 'server') {
     return `Sync didn't finish: Summit couldn't get a reply from Strava${found ? ` (${found} so far)` : ''}${link('Try again', 'resync()')}`;
   }
-  let msg = found || (r.incremental ? 'Up to date — no new walks since your last sync' : 'Strava scanned — no summits found in your walks');
+  let msg = found || (r.incremental ? 'Up to date — no new summits since your last sync' : 'Strava scanned — no summits found in your walks');
   if (r.unsaved) msg += `. ${r.unsaved} summit${r.unsaved !== 1 ? 's' : ''} couldn't be saved yet; Summit will retry`;
   if (r.hitLimit) {
     return msg + ` · <a href="#" onclick="openPricingModal('full history');return false" style="color:var(--earth);font-weight:500;text-decoration:underline">Unlock full history</a>`;
@@ -3862,10 +4039,7 @@ function updateRecentAscents() {
 
   const recent = HILLS
     .filter(h => h.bagged && h.date)
-    .sort((a, b) => {
-      // Sort by date string — works with "11 Oct 2025" format
-      return new Date(b.date) - new Date(a.date);
-    })
+    .sort((a, b) => ascentTime(b.date) - ascentTime(a.date))
     .slice(0, 5);
 
   if (!recent.length) {
@@ -3889,7 +4063,7 @@ function updateRecentAscents() {
           ${h.name}
           ${h.source === 'strava' ? '<span class="strava-pill">⚡ Strava</span>' : ''}
         </div>
-        <div class="activity-meta">${h.date}${h.companions ? ' · with ' + h.companions : ''}</div>
+        <div class="activity-meta">${esc(h.date)}${h.companions ? ' · with ' + esc(h.companions) : ''}</div>
       </div>
       <div class="activity-ht">${h.height}m</div>
     </div>`).join('');
@@ -4126,8 +4300,8 @@ function renderLeaderboard() {
   container.innerHTML = data.map((u, i) => {
     const rank     = i + 1;
     const isYou    = u.id === myId;
-    const initials = (u.display_name || u.name || '?').split(' ').map(p => p[0]).join('').toUpperCase().slice(0,2);
-    const displayName = u.display_name || u.name || 'Hillwalker';
+    const initials = esc((u.display_name || u.name || '?').split(' ').map(p => p[0]).join('').toUpperCase().slice(0,2));
+    const displayName = esc(u.display_name || u.name || 'Hillwalker');
     const rankStr  = rank <= 3 ? medals[rank-1] : `${rank}`;
 
     return `<div class="lb-row" ${isYou ? 'style="background:rgba(139,69,19,0.04)"' : ''}>
@@ -4138,9 +4312,9 @@ function renderLeaderboard() {
         ${isYou ? '<span class="lb-you-tag">You</span>' : ''}
       </div>
       <div style="text-align:right;flex-shrink:0">
-        <div class="lb-count">${u.total_count}</div>
+        <div class="lb-count">${Number(u.total_count) || 0}</div>
         <div class="lb-count-label">hills</div>
-        ${u.munro_count > 0 ? `<div class="lb-count-label" style="color:var(--forest)">${u.munro_count} Munros</div>` : ''}
+        ${u.munro_count > 0 ? `<div class="lb-count-label" style="color:var(--forest)">${Number(u.munro_count)} Munros</div>` : ''}
       </div>
     </div>`;
   }).join('');
@@ -4174,14 +4348,15 @@ async function loadFollowing() {
     }
 
     container.innerHTML = data.map(f => {
-      const user = f['users!following_id'] || {};
-      const initials = (user.name||'?').split(' ').map(p=>p[0]).join('').toUpperCase().slice(0,2);
+      const user = f.user || f['users!following_id'] || {};
+      const name = user.username || user.name || 'Hillwalker';
+      const initials = name.split(' ').map(p=>p[0]).join('').toUpperCase().slice(0,2);
       return `<div class="follow-row">
         <div style="display:flex;align-items:center;gap:0.6rem">
-          <div class="lb-avatar" style="width:28px;height:28px;font-size:0.65rem">${initials}</div>
-          <span>${user.name || 'Unknown'}</span>
+          <div class="lb-avatar" style="width:28px;height:28px;font-size:0.65rem">${esc(initials)}</div>
+          <span>${esc(name)}</span>
         </div>
-        <button class="follow-btn following" onclick="unfollowUser('${f.following_id}', this)">Following</button>
+        <button class="follow-btn following" data-user="${esc(f.following_id)}" onclick="unfollowUser(this.dataset.user, this)">Following</button>
       </div>`;
     }).join('');
   } catch (e) { console.error('Load following failed', e); }
@@ -4206,9 +4381,10 @@ function searchUsers(val) {
           const isFollowing = followingIds.has(u.id);
           const displayName = u.display_name || u.name || 'Hillwalker';
           return `<div class="follow-row" style="border-bottom:1px solid var(--border-lt)">
-            <span style="font-size:0.85rem">${displayName}</span>
+            <span style="font-size:0.85rem">${esc(displayName)}</span>
             <button class="follow-btn ${isFollowing ? 'following' : ''}"
-              onclick="toggleFollow('${u.id}', '${displayName}', this)">
+              data-user="${esc(u.id)}" data-name="${esc(displayName)}"
+              onclick="toggleFollow(this.dataset.user, this.dataset.name, this)">
               ${isFollowing ? 'Following' : '+ Follow'}
             </button>
           </div>`;
@@ -4236,7 +4412,7 @@ async function toggleFollow(userId, userName, btn) {
       await fetch(`${WORKER}/api/follows`, {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ follower_id: session.user_id, following_id: userId }),
+        body: JSON.stringify({ following_id: userId }),
       });
       followingIds.delete(userId);
       btn.textContent = '+ Follow';
@@ -4246,7 +4422,7 @@ async function toggleFollow(userId, userName, btn) {
       await fetch(`${WORKER}/api/follows`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ follower_id: session.user_id, following_id: userId }),
+        body: JSON.stringify({ following_id: userId }),
       });
       followingIds.add(userId);
       btn.textContent = 'Following';
@@ -4346,7 +4522,8 @@ async function init() {
 
   if (!session.user_id || session.user_id === 'undefined' || session.user_id === 'null') {
     try {
-      const res = await fetch(`${WORKER}/api/user?athlete_id=${session.athlete_id}`);
+      const token = await getValidToken(session);
+      const res = await fetch(`${WORKER}/api/user`, { headers: { Authorization: `Bearer ${token}` } });
       if (res.ok) {
         const data = await res.json();
         session.user_id      = data.user_id;
@@ -4364,10 +4541,19 @@ async function init() {
   applySession(session);
 
   if (fresh) {
-    showLoading('Scanning your hill history…', 'Checking your Strava activities against 2,548 hills');
     enterApp();
-    await syncStravaWithProgress(session);
-    hideLoading();
+    // Load anything already saved (manual logs, notes, earlier scans) first
+    updateSyncStatus('Loading your summits…');
+    await loadAscents(session);
+    updateDashboard(); filterHills(); updateRecentAscents(); renderMap(); updateBadges();
+    if (localStorage.getItem(SYNCKEY(session))) {
+      // Reconnecting on a device that has synced before: only look for new walks
+      await syncStrava(session);
+    } else {
+      showLoading('Scanning your hill history…', 'Checking your Strava activities against 2,548 hills');
+      await syncStravaWithProgress(session);
+      hideLoading();
+    }
   } else {
     enterApp();
 
@@ -4385,11 +4571,12 @@ async function init() {
           const changed = data.premium !== session.premium ||
                           data.premium_type !== session.premium_type;
           if (changed) {
+            const wasPremium = session.premium;
             session.premium      = data.premium || false;
             session.premium_type = data.premium_type || null;
             saveSession(session);
             applyPremiumUI(session.premium);
-            if (data.premium && !session.premium) {
+            if (data.premium && !wasPremium) {
               toast('🎉 Premium unlocked! All lists now available.');
             }
           }
@@ -4421,7 +4608,6 @@ async function syncStravaWithProgress(session) {
   syncRunning = true;
   try {
     const r = await runSync(session, {
-      full: true,
       progress: (text, frac) => updateLoading(text, Math.round(10 + frac * 88)),
     });
     updateLoading(r.detected > 0
