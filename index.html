@@ -3351,7 +3351,7 @@ function connectStrava(force = false) {
       redirect_uri: `${WORKER}/auth/strava/callback`,
       response_type: 'code',
       scope: 'activity:read_all',
-      approval_prompt: 'force',
+      approval_prompt: 'auto',
     });
     window.location.href = `https://www.strava.com/oauth/authorize?${params}`;
     return;
@@ -3722,7 +3722,11 @@ async function stravaGet(path, session) {
   const msg = (data && !Array.isArray(data) && (data.message || data.error)) || '';
   if (res.status === 429 || /rate limit/i.test(msg)) throw new SyncError('rate', "Strava's rate limit reached");
   if (res.status === 404 || /record not found|resource not found/i.test(msg)) return null;
-  if (res.status === 401 || res.status === 403 || /authori[sz]ation|invalid|unauthori[sz]ed/i.test(msg)) {
+  if (res.status === 403 || /limit of connected athletes|athlete.*limit/i.test(msg)) {
+    LAST_STRAVA_ERROR = { status: res.status, message: msg || 'Forbidden', field: '', code: '', resource: '', path: path.split('?')[0] };
+    throw new SyncError('limit', "Strava's athlete limit for Summit is full");
+  }
+  if (res.status === 401 || /authori[sz]ation|invalid|unauthori[sz]ed/i.test(msg)) {
     const e0 = (data && Array.isArray(data.errors) && data.errors[0]) || {};
     LAST_STRAVA_ERROR = {
       status: res.status,
@@ -4022,6 +4026,10 @@ function syncSummary(r) {
     : null;
 
   if (r.stoppedBy === 'auth') return null; // caller shows the reconnect banner
+  if (r.stoppedBy === 'limit') {
+    const e = LAST_STRAVA_ERROR;
+    return `Strava is refusing Summit's requests because Summit is over its limit of connected athletes${e ? ` (Strava said: "${esc(e.message)}", HTTP ${e.status})` : ''}. Reconnecting won't fix this: Strava needs to raise Summit's limit.${found ? ` ${found} before it stopped.` : ''}`;
+  }
   if (r.stoppedBy === 'rate') {
     const head = found ? `${found}. ` : '';
     return `${head}Strava's rate limit was reached with ${r.remaining} walk${r.remaining !== 1 ? 's' : ''} still to check. Summit will carry on from there next time — try again in 15 minutes${link('Continue now', 'resync()')}`;
@@ -4510,7 +4518,7 @@ function showReconnectBanner() {
   if (missingPermission) {
     updateSyncStatus(`Summit can't see your activities, because the permission to view them wasn't granted.${said} ${link('Reconnect and allow access to your activities')}`);
   } else if (recent) {
-    updateSyncStatus(`Strava refused access again straight after reconnecting.${said} On strava.com, open Settings → My Apps → Summit, click Revoke Access, then ${link('connect again')}. If it still happens, email bugs@summitapp.uk with this message.`);
+    updateSyncStatus(`Strava refused access again straight after reconnecting.${said} Reconnecting again won't help yet. Please email bugs@summitapp.uk with this message.`);
   } else {
     updateSyncStatus(`Your Strava connection needs renewing.${said} ${link('Reconnect Strava')}`);
   }
