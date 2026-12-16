@@ -3340,7 +3340,22 @@ let selectedPlan = 'annual'; // default selected plan
 function getSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch { return null; } }
 function saveSession(d) { localStorage.setItem(SESSION_KEY, JSON.stringify(d)); }
 
-function connectStrava() {
+// force = show Strava's permission screen even if Summit was approved
+// before, so missing permissions can be put right.
+const STRAVA_CLIENT_ID = '223073';
+function connectStrava(force = false) {
+  if (force) {
+    try { localStorage.setItem('summit_reconnect_at', String(Date.now())); } catch (e) {}
+    const params = new URLSearchParams({
+      client_id: STRAVA_CLIENT_ID,
+      redirect_uri: `${WORKER}/auth/strava/callback`,
+      response_type: 'code',
+      scope: 'activity:read_all',
+      approval_prompt: 'force',
+    });
+    window.location.href = `https://www.strava.com/oauth/authorize?${params}`;
+    return;
+  }
   window.location.href = `${WORKER}/auth/strava/connect`;
 }
 
@@ -3676,6 +3691,8 @@ const PENDING_KEY = s => `summit_pending_${s.athlete_id}`;
 const UNSAVED_KEY = s => `summit_unsaved_${s.athlete_id}`;
 const SYNCKEY     = s => `summit_last_sync_${s.athlete_id}`;
 
+let LAST_STRAVA_ERROR = null;
+
 class SyncError extends Error {
   constructor(kind, message) { super(message); this.kind = kind; } // kind: rate | auth | network | server
 }
@@ -3706,6 +3723,13 @@ async function stravaGet(path, session) {
   if (res.status === 429 || /rate limit/i.test(msg)) throw new SyncError('rate', "Strava's rate limit reached");
   if (res.status === 404 || /record not found|resource not found/i.test(msg)) return null;
   if (res.status === 401 || res.status === 403 || /authori[sz]ation|invalid|unauthori[sz]ed/i.test(msg)) {
+    const e0 = (data && Array.isArray(data.errors) && data.errors[0]) || {};
+    LAST_STRAVA_ERROR = {
+      status: res.status,
+      message: msg || 'no message',
+      field: e0.field || '', code: e0.code || '', resource: e0.resource || '',
+      path: path.split('?')[0],
+    };
     throw new SyncError('auth', 'Strava connection needs renewing');
   }
   if (!res.ok || (data && !Array.isArray(data) && data.errors)) {
@@ -4473,8 +4497,23 @@ function hideLoading() {
   setTimeout(() => { o.style.display = 'none'; }, 450);
 }
 
+// Say what Strava actually refused, and never offer a reconnect that just
+// loops: a second refusal within minutes gets instructions instead.
 function showReconnectBanner() {
-  updateSyncStatus(`Session needs refresh · <a href="#" onclick="connectStrava();return false" style="color:var(--forest);font-weight:500;text-decoration:underline">Reconnect Strava</a>`);
+  const e = LAST_STRAVA_ERROR;
+  const said = e ? ` Strava said: "${esc(e.message)}${e.field ? ` (${esc(e.field)} ${esc(e.code)})` : ''}", HTTP ${e.status} on ${esc(e.path)}.` : '';
+  const link = (label) => `<a href="#" onclick="connectStrava(true);return false" style="color:var(--forest);font-weight:500;text-decoration:underline">${label}</a>`;
+  let recent = false;
+  try { recent = Date.now() - Number(localStorage.getItem('summit_reconnect_at') || 0) < 3 * 60 * 1000; } catch (x) {}
+  const missingPermission = e && /read_permission/i.test(e.field || '');
+
+  if (missingPermission) {
+    updateSyncStatus(`Summit can't see your activities, because the permission to view them wasn't granted.${said} ${link('Reconnect and allow access to your activities')}`);
+  } else if (recent) {
+    updateSyncStatus(`Strava refused access again straight after reconnecting.${said} On strava.com, open Settings → My Apps → Summit, click Revoke Access, then ${link('connect again')}. If it still happens, email bugs@summitapp.uk with this message.`);
+  } else {
+    updateSyncStatus(`Your Strava connection needs renewing.${said} ${link('Reconnect Strava')}`);
+  }
 }
 
 // resync(true) = full history, resync() = incremental
