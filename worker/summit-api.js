@@ -489,6 +489,90 @@ export default {
       return json({ ok: true, user_id: user.id, name: user.name });
     }
 
+    // ── STRAVA WEBHOOK ──
+    // Strava's API terms require Summit to know when someone revokes access.
+    // Strava calls this URL with events; it never signs them, so a revocation
+    // is only acted on after Strava itself confirms the athlete's login no
+    // longer works. Forged events therefore change nothing.
+
+    async function webhookVerifyToken() {
+      const data = new TextEncoder().encode(`${env.STRAVA_CLIENT_SECRET}:summit-webhook`);
+      const digest = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+    }
+
+    // Strava checks the callback URL when the subscription is created
+    if (url.pathname === '/webhooks/strava' && request.method === 'GET') {
+      const mode = url.searchParams.get('hub.mode');
+      const token = url.searchParams.get('hub.verify_token');
+      const challenge = url.searchParams.get('hub.challenge');
+      if (mode === 'subscribe' && challenge && token === await webhookVerifyToken()) {
+        return new Response(JSON.stringify({ 'hub.challenge': challenge }), {
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response('Forbidden', { status: 403 });
+    }
+
+    // Revocation: confirm it with Strava, then stop using the login.
+    // Deleting the athlete's Strava data (required within 30 days) is a
+    // separate, deliberate step.
+    async function handleRevocation(athleteId) {
+      const user = await getUser(String(athleteId));
+      if (!user?.refresh_token) return 'no stored login';
+      const res = await fetch(STRAVA_TOKEN_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          client_id:     env.STRAVA_CLIENT_ID,
+          client_secret: env.STRAVA_CLIENT_SECRET,
+          refresh_token: user.refresh_token,
+          grant_type:    'refresh_token',
+        }),
+      });
+      const tokens = await res.json().catch(() => ({}));
+      if (res.ok && tokens.access_token) {
+        // Login still works, so the event was not a real revocation
+        await sb('PATCH', `/users?id=eq.${user.id}`, {
+          access_token: tokens.access_token, refresh_token: tokens.refresh_token, expires_at: tokens.expires_at,
+        }, { 'Prefer': 'return=minimal' });
+        return 'not revoked';
+      }
+      await sb('PATCH', `/users?id=eq.${user.id}`,
+        { access_token: null, refresh_token: null, expires_at: null }, { 'Prefer': 'return=minimal' });
+      console.log(`Strava access revoked by athlete ${athleteId}; stored login removed`);
+      return 'revoked';
+    }
+
+    if (url.pathname === '/webhooks/strava' && request.method === 'POST') {
+      const event = await request.json().catch(() => null);
+      // Strava expects a 200 within 2 seconds, so do the work afterwards
+      if (event?.object_type === 'athlete' && event?.updates?.authorized === 'false' && event.owner_id) {
+        ctx.waitUntil(handleRevocation(event.owner_id).catch(e => console.error('Revocation check failed', e)));
+      }
+      return new Response('OK', { status: 200 });
+    }
+
+    // Creates Summit's webhook subscription at Strava if it doesn't exist yet.
+    // Safe for anyone to call: it can only ever point Strava at this worker.
+    if (url.pathname === '/webhooks/strava/ensure' && request.method === 'POST') {
+      const auth = `client_id=${encodeURIComponent(env.STRAVA_CLIENT_ID)}&client_secret=${encodeURIComponent(env.STRAVA_CLIENT_SECRET)}`;
+      const list = await fetch(`https://www.strava.com/api/v3/push_subscriptions?${auth}`);
+      const subs = await list.json().catch(() => []);
+      const callback = `${WORKER_URL}/webhooks/strava`;
+      if (Array.isArray(subs) && subs.some(s => s.callback_url === callback)) {
+        return json({ ok: true, status: 'already subscribed' });
+      }
+      const form = new URLSearchParams({
+        client_id: env.STRAVA_CLIENT_ID, client_secret: env.STRAVA_CLIENT_SECRET,
+        callback_url: callback, verify_token: await webhookVerifyToken(),
+      });
+      const res = await fetch('https://www.strava.com/api/v3/push_subscriptions', { method: 'POST', body: form });
+      const out = await res.json().catch(() => ({}));
+      return json({ ok: res.ok, status: res.ok ? 'subscribed' : 'failed', id: out.id || null,
+        error: res.ok ? null : (out.message || out.errors || `HTTP ${res.status}`) }, res.ok ? 200 : 502);
+    }
+
     // ── STRIPE WEBHOOK ──
     if (url.pathname === '/webhooks/stripe' && request.method === 'POST') {
       const sig  = request.headers.get('stripe-signature');
