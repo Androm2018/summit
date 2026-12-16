@@ -913,6 +913,27 @@ textarea.form-input{resize:vertical;min-height:80px}
   box-shadow:none;letter-spacing:0}
 #landing .strava-btn:hover{transform:none;box-shadow:none;background:#e04400}
 .l-note{font-size:.9rem;color:var(--ink-3);max-width:30em}
+.l-wait{background:#FBFBF5;border:1px solid var(--rule);border-left:4px solid var(--contour);padding:1.1rem 1.2rem 1rem;max-width:34rem;width:100%}
+.l-wait-head{font-family:var(--disp);font-weight:700;font-size:1.3rem;color:var(--ink);line-height:1.1;margin-bottom:.35rem}
+.l-wait-text{font-size:.95rem;color:var(--ink-2);margin-bottom:.8rem}
+.l-wait-label{display:block;font-size:.85rem;font-weight:600;color:var(--ink);margin-bottom:.3rem}
+.l-wait-row{display:flex;gap:.5rem;flex-wrap:wrap}
+.l-wait-row input{flex:1 1 14rem;min-width:0;font:inherit;font-size:1rem;padding:.7rem .8rem;border:1px solid #9aa39d;border-radius:3px;background:#fff;color:var(--ink)}
+.l-wait-row input:focus{outline:2px solid var(--loch);outline-offset:1px}
+.l-wait-btn{font-family:var(--text-f);font-weight:600;font-size:1rem;background:var(--ink);color:#fff;border:0;border-radius:3px;padding:.7rem 1.1rem;cursor:pointer}
+.l-wait-btn:hover{background:#000}
+.l-wait-btn:focus-visible,.strava-official:focus-visible{outline:2px solid var(--loch);outline-offset:2px}
+.l-wait-btn[disabled]{opacity:.6;cursor:wait}
+.l-wait-msg{font-size:.9rem;margin-top:.5rem;min-height:1.2em;color:var(--ink-2)}
+.l-wait-msg.ok{color:var(--wood);font-weight:600}
+.l-wait-msg.err{color:#a3241f}
+.l-try{font-size:.95rem;color:var(--ink-2)}
+.l-try a{color:var(--loch);font-weight:600}
+.l-signin{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;font-size:.9rem;color:var(--ink-3)}
+.strava-official{background:none;border:0;padding:0;cursor:pointer;line-height:0;border-radius:4px}
+.strava-official img{height:48px;width:auto;display:block}
+.l-powered{margin-top:1rem;display:block}
+.l-powered img{height:22px;width:auto;display:block}
 
 /* the map sheet — the one memorable thing */
 .l-map{margin:0;position:relative}
@@ -1064,6 +1085,7 @@ textarea.form-input{resize:vertical;min-height:80px}
 .l-notice button{background:none;border:0;color:var(--ink-2);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:880px){.l-notice{margin:1rem 5% 0}}
 </style>
+<script defer src="/analytics.js"></script>
 </head>
 <body>
 
@@ -1081,7 +1103,7 @@ textarea.form-input{resize:vertical;min-height:80px}
     <div class="nav-links">
       <a href="#pricing" class="nav-link">Pricing</a>
       <a href="/blog.html" class="nav-link">Guides</a>
-      <button class="nav-cta" onclick="connectStrava()">Get started</button>
+      <button class="nav-cta" onclick="getStarted()">Get started</button>
     </div>
   </nav>
 
@@ -1094,12 +1116,24 @@ textarea.form-input{resize:vertical;min-height:80px}
     <div class="l-hero-copy">
       <h1 class="l-h1">Every hill you’ve climbed is already in your Strava.</h1>
       <p class="l-lede">Summit reads your GPS tracks, finds each Munro, Corbett, Wainwright and Marilyn you’ve stood on, and puts them in a logbook. Then you add who you were with and what the day was like.</p>
-      <div class="l-actions">
-        <button class="strava-btn" onclick="connectStrava()">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169"/></svg>
-          Connect with Strava
-        </button>
-        <p class="l-note">Free for Munros, for good. Read-only access: nothing is ever posted to your Strava.</p>
+      <div class="l-actions" id="waitlist">
+        <form class="l-wait" onsubmit="joinWaitlist(event)" novalidate>
+          <p class="l-wait-head">Strava connections are full for now</p>
+          <p class="l-wait-text">Strava limits how many people a new app can connect, and Summit has reached it. We’ve asked Strava for more room. Leave your email and we’ll tell you the day you can connect.</p>
+          <label for="wait-email" class="l-wait-label">Email address</label>
+          <div class="l-wait-row">
+            <input id="wait-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com"/>
+            <button type="submit" class="l-wait-btn">Join the waitlist</button>
+          </div>
+          <p class="l-wait-msg" id="wait-msg" role="status" aria-live="polite"></p>
+        </form>
+        <p class="l-try">While you wait: <a href="/gpx.html">check a GPX file for hills</a> or <a href="/demo.html">browse an example logbook</a>.</p>
+        <div class="l-signin">
+          <span>Already on Summit?</span>
+          <button type="button" class="strava-official" onclick="connectStrava()" aria-label="Connect with Strava">
+            <img src="/img/strava/btn_strava_connectwith_orange.svg" alt="Connect with Strava" width="193" height="48"/>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -1249,7 +1283,7 @@ textarea.form-input{resize:vertical;min-height:80px}
             <li class="l-no">Last 50 activities only</li>
             <li class="l-no">Other lists locked</li>
           </ul>
-          <button onclick="connectStrava()" class="l-plan-btn">Get started free</button>
+          <button onclick="getStarted()" class="l-plan-btn">Get started free</button>
         </div>
 
         <div class="l-plan l-plan-main">
@@ -1264,7 +1298,7 @@ textarea.form-input{resize:vertical;min-height:80px}
             <li>Badges and awards</li>
             <li>Priority support</li>
           </ul>
-          <button onclick="connectStrava()" class="l-plan-btn">Start free, upgrade in the app</button>
+          <button onclick="getStarted()" class="l-plan-btn">Start free, upgrade in the app</button>
         </div>
 
         <div class="l-plan">
@@ -1278,11 +1312,11 @@ textarea.form-input{resize:vertical;min-height:80px}
             <li>Badges and awards</li>
             <li>14-day money-back guarantee</li>
           </ul>
-          <button onclick="connectStrava()" class="l-plan-btn">Start free, upgrade in the app</button>
+          <button onclick="getStarted()" class="l-plan-btn">Start free, upgrade in the app</button>
         </div>
       </div>
 
-      <p class="l-lifetime">Rather pay once? <a href="#" onclick="connectStrava();return false">Lifetime access is £100.</a></p>
+      <p class="l-lifetime">Rather pay once? <a href="#" onclick="getStarted();return false">Lifetime access is £100.</a></p>
       <p class="l-fine">Payments are handled securely by Stripe, with a 14-day money-back guarantee. <a href="/terms.html">Terms</a>, <a href="/privacy.html">Privacy</a> and <a href="/contact.html">Contact</a>.</p>
     </div>
   </section>
@@ -1312,6 +1346,7 @@ textarea.form-input{resize:vertical;min-height:80px}
         <p class="l-footer-name">Summit</p>
         <p>A logbook for Munros, Corbetts, Grahams, Wainwrights and Marilyns. Made in Scotland by a hillwalker.</p>
         <p class="l-footer-small">© 2026 Summit</p>
+        <a class="l-powered" href="https://www.strava.com" target="_blank" rel="noopener"><img src="/img/strava/api_logo_pwrdBy_strava_horiz_white.svg" alt="Powered by Strava" width="216" height="22"/></a>
       </div>
       <nav aria-label="Hill lists">
         <h3>Hill lists</h3>
@@ -1320,6 +1355,9 @@ textarea.form-input{resize:vertical;min-height:80px}
         <a href="/wainwright-tracker.html">Wainwright tracker</a>
         <a href="/marilyn-tracker.html">Marilyn tracker</a>
         <a href="/hill-bagging-app.html">Hill bagging app</a>
+        <a href="/hills/">Every hill, A to Z</a>
+        <a href="/gpx.html">Check a GPX file</a>
+        <a href="/demo.html">Example logbook</a>
       </nav>
       <nav aria-label="Help and legal">
         <h3>Help</h3>
@@ -3343,6 +3381,50 @@ function saveSession(d) { localStorage.setItem(SESSION_KEY, JSON.stringify(d)); 
 // force = show Strava's permission screen even if Summit was approved
 // before, so missing permissions can be put right.
 const STRAVA_CLIENT_ID = '223073';
+// While Strava's athlete cap is full, new visitors join a waitlist.
+// Set to false once Strava raises the limit.
+const WAITLIST_MODE = true;
+const SUPABASE_URL = 'https://trifbexfthiqlfpvxggr.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_iYbYI0RmWQqe1laaLbsu3A_0x_8sE04';
+
+function getStarted() {
+  if (!WAITLIST_MODE) return connectStrava();
+  const box = document.getElementById('waitlist');
+  box?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(() => document.getElementById('wait-email')?.focus({ preventScroll: true }), 400);
+}
+
+async function joinWaitlist(e) {
+  e.preventDefault();
+  const form = e.target, input = form.querySelector('input'), btn = form.querySelector('button');
+  const msg = document.getElementById('wait-msg');
+  const email = input.value.trim().toLowerCase();
+  msg.className = 'l-wait-msg';
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 254) {
+    msg.textContent = 'Enter an email address like name@example.com.';
+    msg.classList.add('err'); input.focus(); return;
+  }
+  btn.disabled = true; msg.textContent = 'Adding you…';
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/waitlist`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+                 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ email }),
+    });
+    if (res.ok || res.status === 409) {
+      msg.textContent = res.status === 409 ? 'You’re already on the list. We’ll email you when you can connect.'
+                                            : 'You’re on the list. We’ll email you when you can connect.';
+      msg.classList.add('ok'); input.value = '';
+    } else {
+      msg.textContent = 'That didn’t go through. Try again, or email hello@summitapp.uk.';
+      msg.classList.add('err');
+    }
+  } catch {
+    msg.textContent = 'No connection. Check you’re online and try again.';
+    msg.classList.add('err');
+  } finally { btn.disabled = false; }
+}
 function connectStrava(force = false) {
   if (force) {
     try { localStorage.setItem('summit_reconnect_at', String(Date.now())); } catch (e) {}

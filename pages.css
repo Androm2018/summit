@@ -1,0 +1,99 @@
+/* Shared styles for the GPX checker, the example logbook and the hill pages.
+   Same "Landranger" palette as the landing page. */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --map:#F2F3EC;--paper:#FBFBF5;--ink:#1E2A2F;--ink-2:#47555A;--ink-3:#6E7A7D;
+  --contour:#B9692C;--loch:#2C6E9C;--loch-lt:#BFD6E3;--route:#A3246A;--wood:#3D6A47;--rule:#CDD1C4;
+  --disp:'Barlow Condensed','Arial Narrow',sans-serif;--text-f:'Barlow',system-ui,sans-serif;
+}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--text-f);font-size:1.0625rem;line-height:1.6;background:var(--map);color:var(--ink);font-feature-settings:"lnum"}
+a{color:var(--loch)}
+:focus-visible{outline:3px solid var(--loch);outline-offset:3px}
+
+.p-nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 5%;background:var(--paper);border-bottom:1px solid var(--rule)}
+.p-logo{display:flex;align-items:center;gap:.5rem;font-family:var(--disp);font-weight:700;font-size:1.55rem;color:var(--ink);text-decoration:none}
+.p-nav-links{display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap}
+.p-nav-links a{color:var(--ink);text-decoration:none;font-size:.98rem;opacity:.85}
+.p-nav-links a:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
+.p-nav-links .p-cta{background:var(--ink);color:#fff;opacity:1;padding:.5rem 1rem;border-radius:3px;font-weight:600}
+.p-nav-links .p-cta:hover{background:#000;text-decoration:none}
+
+.p-main{max-width:960px;margin:0 auto;padding:clamp(2rem,5vw,3.5rem) 5% 4rem}
+.p-narrow{max-width:760px}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.5rem,5.2vw,4rem);line-height:.98;margin-bottom:1rem;text-wrap:balance}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(1.6rem,2.8vw,2.1rem);line-height:1.05;margin:2.4rem 0 .8rem}
+h3{font-family:var(--disp);font-weight:600;font-size:1.3rem;line-height:1.2}
+.p-lede{font-size:clamp(1.05rem,1.4vw,1.2rem);color:var(--ink-2);max-width:38em;margin-bottom:1.6rem}
+.p-main p{max-width:42em}
+.p-muted{color:var(--ink-3);font-size:.95rem}
+
+.p-btn{display:inline-block;font:600 1rem var(--text-f);background:var(--ink);color:#fff;border:0;border-radius:3px;padding:.7rem 1.15rem;cursor:pointer;text-decoration:none}
+.p-btn:hover{background:#000}
+.p-btn-quiet{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.p-btn-quiet:hover{background:var(--ink);color:#fff}
+.p-btn[disabled]{opacity:.55;cursor:not-allowed}
+
+/* stat strip */
+.p-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);margin:1.5rem 0}
+.p-stat{padding:.9rem .2rem}
+.p-stat b{display:block;font-family:var(--disp);font-size:2.3rem;line-height:1;font-weight:700}
+.p-stat span{font-size:.92rem;color:var(--ink-2)}
+
+/* list badges */
+.p-tags{display:flex;gap:.35rem;flex-wrap:wrap}
+.p-tag{font-size:.8rem;font-weight:600;padding:.08rem .45rem;border:1px solid currentColor;border-radius:2px;color:var(--ink-2);white-space:nowrap}
+.p-tag.M{color:var(--loch)}.p-tag.C{color:var(--wood)}.p-tag.G{color:var(--contour)}.p-tag.W{color:var(--route)}
+
+/* logbook table */
+.p-log{width:100%;border-collapse:collapse;font-size:1rem}
+.p-log th{text-align:left;font-size:.85rem;font-weight:600;color:var(--ink-3);padding:.4rem .5rem;border-bottom:2px solid var(--ink)}
+.p-log td{padding:.65rem .5rem;border-bottom:1px solid var(--rule);vertical-align:top}
+.p-log td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.p-log th.num{text-align:right}
+.p-log .p-hill{font-weight:600}
+.p-log .p-region{display:block;font-size:.85rem;color:var(--ink-3)}
+@media (max-width:560px){.p-log .hide-sm{display:none}}
+
+/* progress bars */
+.p-bars{display:grid;gap:.75rem;margin:1rem 0}
+.p-bar-label{display:flex;justify-content:space-between;font-size:.95rem;margin-bottom:.25rem}
+.p-bar{height:8px;background:var(--paper);border:1px solid var(--rule)}
+.p-bar i{display:block;height:100%;background:var(--loch)}
+
+/* drop zone */
+.p-drop{display:block;border:2px dashed #9aa39d;background:var(--paper);padding:2rem 1.2rem;text-align:center;cursor:pointer;border-radius:3px}
+.p-drop.over{border-color:var(--loch);background:#eef4f7}
+.p-drop strong{display:block;font-family:var(--disp);font-size:1.5rem;margin-bottom:.2rem}
+.p-drop input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.p-drop:focus-within{outline:3px solid var(--loch);outline-offset:3px}
+.p-note{background:var(--paper);border:1px solid var(--rule);border-left:4px solid var(--contour);padding:.9rem 1.1rem;margin:1.2rem 0;font-size:.98rem}
+.p-msg{min-height:1.4em;margin:.8rem 0;font-size:.98rem}
+.p-msg.err{color:#a3241f}
+.p-msg.ok{color:var(--wood);font-weight:600}
+
+/* hill page */
+.p-crumbs{font-size:.92rem;color:var(--ink-3);margin-bottom:1rem}
+.p-crumbs a{color:var(--ink-2)}
+.p-facts{display:grid;grid-template-columns:max-content 1fr;gap:.45rem 1.4rem;margin:1.2rem 0;font-size:1rem}
+.p-facts dt{color:var(--ink-3)}
+.p-facts dd{font-weight:500}
+.p-near{list-style:none;columns:2 16rem;column-gap:2rem}
+.p-near li{padding:.4rem 0;border-bottom:1px solid var(--rule);break-inside:avoid;display:flex;justify-content:space-between;gap:1rem}
+.p-near li span{color:var(--ink-3);font-size:.92rem;white-space:nowrap}
+.p-cta-box{background:var(--ink);color:#fff;padding:1.4rem 1.5rem;margin:2.5rem 0 0}
+.p-cta-box h2{margin:0 0 .4rem;color:#fff}
+.p-cta-box p{color:#d5dad6;margin-bottom:1rem}
+.p-cta-box .p-btn{background:#fff;color:var(--ink)}
+.p-cta-box a.p-link{color:#cfe1ec;margin-left:1rem}
+.p-az{columns:3 14rem;column-gap:2rem;list-style:none;font-size:.98rem}
+.p-az li{break-inside:avoid;padding:.15rem 0}
+.p-az li span{color:var(--ink-3);font-size:.85rem}
+
+.p-foot{background:var(--ink);color:#c9cfcb;padding:2rem 5%;font-size:.92rem}
+.p-foot-inner{max-width:960px;margin:0 auto;display:flex;gap:1.5rem 2.5rem;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.p-foot a{color:#fff}
+.p-foot nav{display:flex;gap:1.2rem;flex-wrap:wrap}
+.p-powered img{height:22px;width:auto;display:block}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Example hill-bagging logbook — Summit</title>
+<meta name="description" content="See what a Summit logbook looks like: 40 ascents of Munros, Corbetts, Grahams and Marilyns, found automatically from Strava GPS tracks."/>
+<link rel="canonical" href="https://summitapp.uk/demo.html"/>
+<link rel="icon" href="/favicon-32.png" sizes="32x32"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<meta property="og:title" content="An example Summit logbook"/>
+<meta property="og:description" content="40 hill ascents, found automatically from Strava GPS tracks."/>
+<meta property="og:image" content="https://summitapp.uk/summit-og-1200x630.png"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/pages.css"/>
+<script defer src="/analytics.js"></script>
+<style>
+.d-day{margin-top:1.8rem}
+.d-day h3{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;border-bottom:2px solid var(--ink);padding-bottom:.3rem;margin-bottom:.2rem}
+.d-day h3 span{font-family:var(--text-f);font-size:.92rem;font-weight:500;color:var(--ink-3)}
+.d-filter{display:flex;gap:.5rem;flex-wrap:wrap;margin:1.2rem 0 0}
+.d-filter button{font:500 .95rem var(--text-f);background:var(--paper);border:1px solid var(--rule);color:var(--ink);padding:.35rem .75rem;border-radius:3px;cursor:pointer}
+.d-filter button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+</style>
+</head>
+<body>
+<nav class="p-nav">
+  <a href="/" class="p-logo">
+    <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><polygon points="16,5 29,27 3,27" fill="none" stroke="#2C6E9C" stroke-width="2.4" stroke-linejoin="round"/><circle cx="16" cy="19.5" r="2.6" fill="#2C6E9C"/></svg>
+    Summit
+  </a>
+  <div class="p-nav-links">
+    <a href="/gpx.html">Check a GPX file</a>
+    <a href="/hills/">All hills</a>
+    <a href="/#waitlist" class="p-cta">Join the waitlist</a>
+  </div>
+</nav>
+
+<main class="p-main">
+  <h1>An example logbook</h1>
+  <p class="p-lede">This is a real Summit logbook, read-only. Every ascent was found automatically from Strava GPS tracks, with no typing. Yours would look the same, with your own notes and companions on each day.</p>
+
+  <div class="p-stats" id="stats"></div>
+
+  <h2>Progress by list</h2>
+  <div class="p-bars" id="bars"></div>
+
+  <h2>Hill days</h2>
+  <div class="d-filter" role="group" aria-label="Show ascents from">
+    <button type="button" data-list="all" aria-pressed="true">All hills</button>
+    <button type="button" data-list="M" aria-pressed="false">Munros</button>
+    <button type="button" data-list="C" aria-pressed="false">Corbetts</button>
+    <button type="button" data-list="G" aria-pressed="false">Grahams</button>
+    <button type="button" data-list="Ma" aria-pressed="false">Marilyns</button>
+  </div>
+  <div id="days"></div>
+
+  <div class="p-cta-box">
+    <h2>Start your own</h2>
+    <p>Summit reads your Strava history and builds this for you. Connections are full while Strava reviews our request for more, so join the waitlist and we’ll email you when there’s room.</p>
+    <a class="p-btn" href="/#waitlist">Join the waitlist</a><a class="p-link" href="/gpx.html">Or check a GPX file now</a>
+  </div>
+</main>
+
+<footer class="p-foot">
+  <div class="p-foot-inner">
+    <nav aria-label="Footer">
+      <a href="/">Home</a><a href="/hills/">All hills</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a>
+    </nav>
+    <a class="p-powered" href="https://www.strava.com" target="_blank" rel="noopener"><img src="/img/strava/api_logo_pwrdBy_strava_horiz_white.svg" alt="Powered by Strava" width="216" height="22"/></a>
+  </div>
+</footer>
+
+<script>
+const LIST_NAMES = { M: 'Munro', MT: 'Munro Top', C: 'Corbett', G: 'Graham', D: 'Donald', W: 'Wainwright', Ma: 'Marilyn' };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function slug(h) { return h.name.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') + '-' + h.id; }
+let LOG = [];
+
+function render(filter) {
+  const days = new Map();
+  for (const e of LOG) {
+    if (filter !== 'all' && !e.hill.lists.includes(filter)) continue;
+    if (!days.has(e.date)) days.set(e.date, []);
+    days.get(e.date).push(e.hill);
+  }
+  const html = [...days.entries()].sort((a, b) => Date.parse(b[0]) - Date.parse(a[0])).map(([date, hills]) => {
+    hills.sort((a, b) => b.height - a.height);
+    const region = hills[0].region.replace(/^\w+:\s*/, '');
+    return `<section class="d-day"><h3>${esc(date)} <span>${esc(region)}</span></h3>
+      <table class="p-log"><tbody>${hills.map(h => `<tr><td><a class="p-hill" href="/hills/${slug(h)}.html">${esc(h.name)}</a></td>
+        <td class="hide-sm"><div class="p-tags">${h.lists.filter(l => LIST_NAMES[l]).map(l => `<span class="p-tag ${l}">${LIST_NAMES[l]}</span>`).join('')}</div></td>
+        <td class="num">${Math.round(h.height)} m</td></tr>`).join('')}</tbody></table></section>`;
+  }).join('');
+  document.getElementById('days').innerHTML = html || '<p class="p-muted" style="margin-top:1rem">No ascents on this list yet.</p>';
+}
+
+Promise.all([fetch('/hills.json').then(r => r.json()), fetch('/demo-logbook.json').then(r => r.json())]).then(([hills, log]) => {
+  const byId = new Map(hills.map(h => [h.id, h]));
+  LOG = log.filter(e => byId.has(e.hill_id)).map(e => ({ ...e, hill: byId.get(e.hill_id) }));
+  const distinct = new Map(LOG.map(e => [e.hill.id, e.hill]));
+  const count = l => [...distinct.values()].filter(h => h.lists.includes(l)).length;
+  const total = l => hills.filter(h => h.lists.includes(l)).length;
+  const highest = [...distinct.values()].sort((a, b) => b.height - a.height)[0];
+  const daysOut = new Set(LOG.map(e => e.date)).size;
+  document.getElementById('stats').innerHTML = [
+    [distinct.size, 'hills climbed'], [count('M'), 'Munros'], [daysOut, 'days on the hill'],
+    [`${Math.round(highest.height)} m`, `highest: ${esc(highest.name)}`]
+  ].map(([n, l]) => `<div class="p-stat"><b>${n}</b><span>${l}</span></div>`).join('');
+  document.getElementById('bars').innerHTML = ['M', 'C', 'G', 'D', 'Ma'].map(l => {
+    const c = count(l), t = total(l);
+    return `<div><div class="p-bar-label"><span>${LIST_NAMES[l]}s</span><span>${c} of ${t}</span></div>
+      <div class="p-bar" role="img" aria-label="${c} of ${t} ${LIST_NAMES[l]}s"><i style="width:${Math.max(c / t * 100, c ? 1 : 0).toFixed(1)}%"></i></div></div>`;
+  }).join('');
+  render('all');
+}).catch(() => { document.getElementById('days').innerHTML = '<p class="p-msg err">Couldn’t load the logbook. Reload the page to try again.</p>'; });
+
+document.querySelectorAll('.d-filter button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.d-filter button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  render(b.dataset.list);
+}));
+</script>
+</body>
+</html>
