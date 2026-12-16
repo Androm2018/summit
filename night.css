@@ -1,0 +1,110 @@
+/* Night mode. Active when <html data-theme="night">; the light theme is untouched.
+   Palette: deep slate ground, glowing contour orange, loch blue. */
+
+html[data-theme="night"]{
+  color-scheme:dark;
+  /* app + landing page (index.html) */
+  --paper:#0E1517;--paper-mid:#142023;--paper-dark:#1A2A2E;--canvas:#142023;
+  --forest:#4F9467;--forest-deep:#0A1113;--moss:#5E9B70;--sage:#7FBF8E;--sage-lt:#3E6A4E;
+  --earth:#F0A35E;--contour:#F0A35E;--contour-lt:rgba(240,163,94,.35);
+  --text:#E9EEEA;--text-mid:#C3CFD1;--muted:#9AABAE;--light-muted:#7D8F93;
+  --border:#2A4047;--border-lt:#223439;
+  --water:#6FB3DE;--water-lt:rgba(111,179,222,.14);--path:#F08A4B;
+  --bagged-bg:rgba(127,191,142,.1);
+  --shadow-sm:0 1px 4px rgba(0,0,0,.4);--shadow-md:0 4px 16px rgba(0,0,0,.45);--shadow-lg:0 8px 32px rgba(0,0,0,.5);
+  /* summit-theme.css + pages.css */
+  --map:#0E1517;--paper:#0E1517;--ink:#E9EEEA;--ink-2:#B7C6C9;--ink-3:#8DA0A4;
+  --loch:#6FB3DE;--loch-lt:#1D3A4A;--route:#D77AA6;--wood:#7FBF8E;--rule:#2A4047;
+}
+html[data-theme="night"] #landing{
+  --map:#0E1517;--map-2:#142023;--ink:#E9EEEA;--ink-2:#B7C6C9;--ink-3:#8DA0A4;
+  --contour:#F0A35E;--contour-lt:rgba(240,163,94,.35);--loch:#6FB3DE;--loch-lt:#1D3A4A;
+  --route:#D77AA6;--wood:#7FBF8E;--rule:#2A4047;
+}
+html[data-theme="night"] body{background:#0E1517;color:#E9EEEA}
+
+/* surfaces that were hard-coded light */
+html[data-theme="night"] #landing .landing-nav,
+html[data-theme="night"] nav[style*="position"],html[data-theme="night"] body > nav{background:rgba(14,21,23,.9)!important}
+html[data-theme="night"] .l-wait,html[data-theme="night"] .l-plans,html[data-theme="night"] .l-sheet,
+html[data-theme="night"] .stats-row,html[data-theme="night"] .p-nav,html[data-theme="night"] .p-drop,
+html[data-theme="night"] .p-note,html[data-theme="night"] .p-bar{background:#142023!important}
+html[data-theme="night"] .l-sheet{box-shadow:0 18px 40px -20px rgba(0,0,0,.7)}
+html[data-theme="night"] input,html[data-theme="night"] textarea,html[data-theme="night"] select{
+  background:#0E1517;color:#E9EEEA;border-color:#3A555D}
+html[data-theme="night"] input::placeholder,html[data-theme="night"] textarea::placeholder{color:#7D8F93}
+html[data-theme="night"] .l-wait-btn,html[data-theme="night"] .p-btn,
+html[data-theme="night"] .nav-cta,html[data-theme="night"] .p-nav-links .p-cta{background:#F0A35E!important;color:#1A1208!important}
+html[data-theme="night"] .l-wait-btn:hover,html[data-theme="night"] .p-btn:hover,
+html[data-theme="night"] .nav-cta:hover,html[data-theme="night"] .p-nav-links .p-cta:hover{background:#F6B77B!important}
+html[data-theme="night"] .p-btn-quiet{background:transparent!important;color:#E9EEEA!important;border-color:#E9EEEA}
+html[data-theme="night"] .l-wait-msg.err,html[data-theme="night"] .p-msg.err{color:#F28B82}
+html[data-theme="night"] .p-cta-box,html[data-theme="night"] .p-foot{background:#0A1113}
+html[data-theme="night"] .p-cta-box .p-btn{background:#E9EEEA!important;color:#0E1517!important}
+html[data-theme="night"] .p-drop.over{background:#1D3A4A!important}
+html[data-theme="night"] .p-tag.G{color:#F0A35E}
+html[data-theme="night"] .l-plan-main .l-plan-btn{background:#E9EEEA;border-color:#E9EEEA;color:#0E1517}
+html[data-theme="night"] .cta-btn,html[data-theme="night"] .cta-box a{background:#E9EEEA!important;color:#0E1517!important}
+
+/* white cards and panels inside the app */
+html[data-theme="night"] [style*="background:white"],html[data-theme="night"] [style*="background: white"],
+html[data-theme="night"] [style*="background:#fff"],html[data-theme="night"] [style*="background: #fff"]{background:#142023!important}
+
+/* map tiles: darkened so the map sits in the night palette */
+html[data-theme="night"] .leaflet-tile-pane{filter:brightness(.62) invert(1) contrast(1.15) hue-rotate(190deg) saturate(.55) brightness(.92)}
+html[data-theme="night"] .leaflet-container{background:#0E1517}
+html[data-theme="night"] .leaflet-popup-content-wrapper,html[data-theme="night"] .leaflet-popup-tip{background:#142023;color:#E9EEEA}
+html[data-theme="night"] .leaflet-control-zoom a,html[data-theme="night"] .leaflet-bar a{background:#142023;color:#E9EEEA;border-color:#2A4047}
+
+/* the Strava mark: use the white version on dark ground */
+html[data-theme="night"] img[src*="pwrdBy_strava_horiz_light"]{content:url(/img/strava/api_logo_pwrdBy_strava_horiz_white.svg)}
+
+/* the toggle */
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:999px;
+  border:1px solid var(--rule,#CDD1C4);background:transparent;color:inherit;cursor:pointer;padding:0;flex:none}
+.theme-toggle svg{width:18px;height:18px}
+.theme-toggle:hover{border-color:currentColor}
+.theme-toggle:focus-visible{outline:3px solid #6FB3DE;outline-offset:2px}
+.theme-toggle.floating{position:fixed;right:16px;bottom:16px;z-index:9999;background:#F2F3EC;color:#1E2A2F;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+html[data-theme="night"] .theme-toggle.floating{background:#142023;color:#E9EEEA}
+html[data-theme="night"] .theme-toggle{border-color:#3A555D}
+body:has(#landing.view.active) .theme-toggle.floating{display:none}
+
+/* landing page sections that sit on the dark ink colour in day mode */
+html[data-theme="night"] .l-how,html[data-theme="night"] .l-plan-main,html[data-theme="night"] .l-footer,
+html[data-theme="night"] .skip-link{background:#0A1113}
+html[data-theme="night"] .l-plan-main{box-shadow:0 0 0 1px #2A4047}
+html[data-theme="night"] .l-plan-btn:hover{background:#E9EEEA;color:#0E1517}
+/* hero map */
+html[data-theme="night"] .m-paper{fill:#142023}
+html[data-theme="night"] .m-grid path{stroke-opacity:.12}
+html[data-theme="night"] .m-tri{fill:#142023}
+html[data-theme="night"] .m-start{fill:#0E1517}
+html[data-theme="night"] .l-entry,html[data-theme="night"] .l-notice{background:#142023}
+
+/* content pages (summit-theme.css) */
+html[data-theme="night"] .cta-section,html[data-theme="night"] .cta-box,html[data-theme="night"] .blog-hero,
+html[data-theme="night"] .article-header,html[data-theme="night"] footer{background:#0A1113!important}
+html[data-theme="night"] .cta-section,html[data-theme="night"] .blog-hero,html[data-theme="night"] .article-header{border-bottom:1px solid #1E2E32}
+html[data-theme="night"] footer{border-top:1px solid #1E2E32}
+html[data-theme="night"] .about-card p,html[data-theme="night"] .contact-card p,html[data-theme="night"] .faq-a,
+html[data-theme="night"] .article-body p,html[data-theme="night"] .article-body li{color:#C3CFD1!important}
+html[data-theme="night"] .kicker{color:#9AABAE}
+html[data-theme="night"] main p{color:#C3CFD1}
+html[data-theme="night"] body > nav a[style*="#1E2A2F"]{color:#E9EEEA!important}
+html[data-theme="night"] body > nav a[style*="#5C6966"]{color:#B7C6C9!important}
+html[data-theme="night"] [style*="border-bottom:1px solid #CDD1C4"]{border-bottom-color:#2A4047!important}
+html[data-theme="night"] .strava-btn{background:#FC4C02;color:#fff}
+
+/* example logbook filter */
+html[data-theme="night"] .d-filter button{background:#142023;border-color:#2A4047;color:#E9EEEA}
+html[data-theme="night"] .d-filter button[aria-pressed="true"]{background:#E9EEEA;border-color:#E9EEEA;color:#0E1517}
+
+/* green buttons: dark lettering keeps them readable on the brighter night green */
+html[data-theme="night"] .btn-forest,html[data-theme="night"] .btn-modal-primary,html[data-theme="night"] .plan-badge,
+html[data-theme="night"] .empty-state-btn,html[data-theme="night"] .log-full-btn,html[data-theme="night"] .ftog-btn.active,
+html[data-theme="night"] .follow-btn:hover,html[data-theme="night"] .lb-avatar{color:#0A1113!important}
+html[data-theme="night"] .strava-btn{color:#fff;background:#E04400}
+html[data-theme="night"] .strava-pill,html[data-theme="night"] .strava-connected{color:#FF8A57!important}
+html[data-theme="night"] .leaflet-control-attribution{background:rgba(14,21,23,.8)!important;color:#9AABAE}
+html[data-theme="night"] .leaflet-control-attribution a{color:#6FB3DE}
