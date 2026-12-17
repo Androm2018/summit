@@ -97,3 +97,6 @@ h3{font-family:var(--disp);font-weight:600;font-size:1.3rem;line-height:1.2}
 .p-powered img{height:22px;width:auto;display:block}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* photo banner at the top of a page */
+.p-banner{width:100%;height:clamp(180px,26vw,320px);object-fit:cover;display:block;border-radius:6px;margin-bottom:1.8rem;background:var(--paper)}

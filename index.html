@@ -19,13 +19,13 @@
 <meta property="og:description" content="Connect Strava and Summit automatically detects every summit you've climbed. Free for Munros. Premium unlocks all 8 lists."/>
 <meta property="og:url" content="https://summitapp.uk"/>
 <meta property="og:type" content="website"/>
-<meta property="og:image" content="https://summitapp.uk/summit-og-1200x630.png"/>
+<meta property="og:image" content="https://summitapp.uk/summit-og-1200x630.jpg"/>
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Summit — Track Every British Hill"/>
 <meta name="twitter:description" content="Auto-detect your Munros, Corbetts, Wainwrights and Marilyns from Strava. Free for Munros."/>
-<meta name="twitter:image" content="https://summitapp.uk/summit-og-1200x630.png"/>
+<meta name="twitter:image" content="https://summitapp.uk/summit-og-1200x630.jpg"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
@@ -912,6 +912,13 @@ textarea.form-input{resize:vertical;min-height:80px}
 #landing .strava-btn{border-radius:3px;padding:.95rem 1.6rem;font-family:var(--text-f);font-size:1.02rem;
   box-shadow:none;letter-spacing:0}
 #landing .strava-btn:hover{transform:none;box-shadow:none;background:#e04400}
+.l-photos{padding:clamp(3rem,7vw,5.5rem) 5%}
+.l-photos .l-h2{color:var(--ink)}
+.l-photos-sub{color:var(--ink-2);font-size:1.1rem;max-width:36em;margin-bottom:1.8rem}
+.l-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.l-photo-grid img{width:100%;height:100%;aspect-ratio:3/4;object-fit:cover;display:block;border-radius:6px;background:var(--map-2)}
+.l-photo-grid .l-ph-wide{grid-column:1/-1;aspect-ratio:21/9;object-position:50% 45%}
+@media (max-width:700px){.l-photo-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.l-photo-grid img{aspect-ratio:4/5}.l-photo-grid .l-ph-wide{aspect-ratio:4/3}.l-photo-grid img:last-child{grid-column:1/-1;aspect-ratio:4/3}}
 .l-note{font-size:.9rem;color:var(--ink-3);max-width:30em}
 .l-wait{background:#FBFBF5;border:1px solid var(--rule);border-left:4px solid var(--contour);padding:1.1rem 1.2rem 1rem;max-width:34rem;width:100%}
 .l-wait-head{font-family:var(--disp);font-weight:700;font-size:1.3rem;color:var(--ink);line-height:1.1;margin-bottom:.35rem}
@@ -1240,6 +1247,19 @@ textarea.form-input{resize:vertical;min-height:80px}
           <dd>Already keep a list in Excel? Fill in our template and upload it. You can export everything again whenever you like.</dd>
         </div>
       </dl>
+    </div>
+  </section>
+
+  <section class="l-photos" aria-labelledby="photos-h">
+    <div class="l-wrap">
+      <h2 class="l-h2" id="photos-h">The days you’ll want to remember</h2>
+      <p class="l-photos-sub">A tick list forgets the fogbow, the cloud sitting in the glen and the walk out at sunset. A logbook keeps the day.</p>
+      <div class="l-photo-grid">
+        <img class="l-ph-wide" src="/img/photos/fogbow-1800.webp" srcset="/img/photos/fogbow-1000.webp 1000w, /img/photos/fogbow-1800.webp 1800w" sizes="(max-width:1120px) 100vw, 1120px" width="1800" height="1350" loading="lazy" decoding="async" alt="A fogbow arching over a misty summit ridge, with a walker’s shadow on the path"/>
+        <img src="/img/photos/inversion-1000.webp" srcset="/img/photos/inversion-600.webp 600w, /img/photos/inversion-1000.webp 1000w" sizes="(max-width:700px) 100vw, 370px" width="1000" height="1333" loading="lazy" decoding="async" alt="Cloud pouring over a rocky hill under a deep blue sky, a lone walker on the grassy ridge below"/>
+        <img src="/img/photos/sunset-river-1000.webp" srcset="/img/photos/sunset-river-600.webp 600w, /img/photos/sunset-river-1000.webp 1000w" sizes="(max-width:700px) 100vw, 370px" width="1000" height="1333" loading="lazy" decoding="async" alt="A pink sunset over a grassy hill, with a rocky burn and larch trees in the foreground"/>
+        <img src="/img/photos/green-valley-1000.webp" srcset="/img/photos/green-valley-600.webp 600w, /img/photos/green-valley-1000.webp 1000w" sizes="(max-width:700px) 100vw, 370px" width="1000" height="1333" loading="lazy" decoding="async" alt="Steep bright-green hillsides falling into a deep gorge, with a path climbing beside it"/>
+      </div>
     </div>
   </section>
 

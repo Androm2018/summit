@@ -130,7 +130,7 @@ def page(title, desc, canonical, body, extra_head=""):
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
 <meta property="og:title" content="{esc(title)}"/>
 <meta property="og:description" content="{esc(desc)}"/>
-<meta property="og:image" content="{SITE}/summit-og-1200x630.png"/>
+<meta property="og:image" content="{SITE}/summit-og-1200x630.jpg"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/pages.css"/>
@@ -273,6 +273,7 @@ def index_page(hills):
         sections.append(f'<h2 id="l-{l}">{l}</h2>\n<ul class="p-az">{items}</ul>')
     counts = {l: sum(1 for h in hills if l in h["lists"]) for l in LIST_ORDER}
     body = f"""<main class="p-main">
+  <img class="p-banner" src="/img/photos/sunset-river-1000.webp" srcset="/img/photos/sunset-river-600.webp 600w, /img/photos/sunset-river-1000.webp 1000w" sizes="(max-width:960px) 100vw, 960px" width="1000" height="1333" style="object-position:50% 38%" alt="" decoding="async"/>
   <h1>Every hill, A to Z</h1>
   <p class="p-lede">{len(hills):,} hills across Scotland, England, Wales, Ireland and the Isle of Man: {counts['M']} Munros, {counts['C']} Corbetts, {counts['G']} Grahams, {counts['D']} Donalds, {counts['W']} Wainwrights and {counts['Ma']:,} Marilyns.</p>
   <p class="p-muted" style="margin-bottom:1rem">Jump to: {jump}</p>
