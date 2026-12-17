@@ -1,3 +1,4 @@
+/* Shared across every page: night mode, the theme switch, and phone layout fixes. */
 /* Night mode. Active when <html data-theme="night">; the light theme is untouched.
    Palette: deep slate ground, glowing contour orange, loch blue. */
 
@@ -108,3 +109,24 @@ html[data-theme="night"] .strava-btn{color:#fff;background:#E04400}
 html[data-theme="night"] .strava-pill,html[data-theme="night"] .strava-connected{color:#FF8A57!important}
 html[data-theme="night"] .leaflet-control-attribution{background:rgba(14,21,23,.8)!important;color:#9AABAE}
 html[data-theme="night"] .leaflet-control-attribution a{color:#6FB3DE}
+
+/* ---------- phone layout ---------- */
+@media (max-width:600px){
+  /* top bars: one row — logo, theme switch, main button. Other links live in the footer. */
+  .p-nav{flex-wrap:nowrap;padding:.7rem 4%}
+  .p-nav-links{flex-wrap:nowrap;gap:.6rem}
+  .p-nav-links a:not(.p-cta){display:none}
+  .p-nav-links .p-cta{white-space:nowrap;padding:.6rem .9rem}
+  body > nav:not(.p-nav){flex-wrap:nowrap}
+  body > nav:not(.p-nav) .nav-links{gap:.6rem;flex-wrap:nowrap}
+  body > nav:not(.p-nav) .nav-links a{display:none}
+  body > nav .nav-cta,body > nav a[style*="background"]{white-space:nowrap}
+  body > nav:not(.p-nav) > div:last-child > a:not([style*="background"]){display:none!important}
+  /* in the app, sit above the bottom tab bar */
+  .theme-toggle.floating{bottom:calc(84px + env(safe-area-inset-bottom))}
+  /* footer and small links: comfortable to tap */
+  .p-foot nav a,footer a,.l-footer a{display:inline-block;padding:.55rem 0;min-height:44px;box-sizing:border-box}
+  .p-foot nav{column-gap:1.4rem;row-gap:0}
+  .d-filter button{min-height:44px}
+  .p-crumbs a{display:inline-block;padding:.5rem 0}
+}

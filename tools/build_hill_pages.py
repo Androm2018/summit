@@ -135,7 +135,7 @@ def page(title, desc, canonical, body, extra_head=""):
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/pages.css"/>
 <script defer src="/analytics.js"></script>
-<link rel="stylesheet" href="/night.css"/>
+<link rel="stylesheet" href="/site.css"/>
 <script src="/theme.js"></script>
 {extra_head}</head>
 <body>
