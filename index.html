@@ -861,6 +861,14 @@ textarea.form-input{resize:vertical;min-height:80px}
   .stat-value{font-size:1.6rem}
   .stat-card{padding:0.9rem}
   .munro-table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:600px){
+  .munro-table th:nth-child(3),.munro-table td.mregion{display:none}
+  .munro-table td,.munro-table th{padding:.65rem .55rem}
+  .munro-table td.mdate,.munro-table td.mheight{white-space:nowrap;font-size:.8rem}
+  #add-to-home-banner{padding:.45rem .5rem .45rem .9rem!important}
+  #add-to-home-banner .hs-sub,#add-to-home-banner > span:first-child{display:none}
+  body.hs-banner-open .main-content{padding-bottom:150px}
+}
   .page-header{flex-direction:column;align-items:flex-start;gap:0.6rem}
   .page-header .btn-forest{align-self:flex-start;font-size:0.82rem;padding:0.5rem 0.9rem}
   .modal{padding:1.2rem;margin:0.5rem}
@@ -1899,10 +1907,10 @@ textarea.form-input{resize:vertical;min-height:80px}
   <span style="font-size:1.4rem">🏔</span>
   <div style="flex:1">
     <div style="font-size:0.85rem;font-weight:600">Add Summit to your home screen</div>
-    <div style="font-size:0.72rem;opacity:0.8;margin-top:0.1rem">Works like a native app · no App Store needed</div>
+    <div class="hs-sub" style="font-size:0.72rem;opacity:0.8;margin-top:0.1rem">Works like a native app · no App Store needed</div>
   </div>
   <button onclick="triggerInstall()" style="background:white;color:var(--forest);border:none;padding:0.4rem 0.8rem;border-radius:5px;font-size:0.78rem;font-weight:600;cursor:pointer;font-family:'Barlow',system-ui,sans-serif;flex-shrink:0">Add</button>
-  <button onclick="dismissHomeScreenPrompt()" style="background:none;border:none;color:rgba(255,255,255,0.7);font-size:1.1rem;cursor:pointer;padding:0 0.2rem;flex-shrink:0">✕</button>
+  <button onclick="dismissHomeScreenPrompt()" aria-label="Don’t show this again" style="background:none;border:none;color:rgba(255,255,255,0.85);font-size:1.1rem;cursor:pointer;min-width:44px;min-height:44px;flex-shrink:0">✕</button>
 </div>
 
 <!-- FIRST-RUN LOADING OVERLAY -->
@@ -2885,14 +2893,33 @@ window.addEventListener('beforeinstallprompt', e => {
   deferredInstallPrompt = e;
 });
 
+// The home-screen prompt: shown once, never over content, and gone on its own after 12 seconds.
+// If it times out unanswered it comes back at most once a fortnight; the ✕ hides it for good.
+let hsTimer = null;
 function showAddToHomeScreen() {
   const banner = document.getElementById('add-to-home-banner');
-  if (banner) banner.style.display = 'flex';
+  if (!banner) return;
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const snoozed = Number(localStorage.getItem('summit_hs_snooze') || 0) > Date.now();
+  if (standalone || snoozed || localStorage.getItem('summit_hs_dismissed')) return;
+  banner.style.display = 'flex';
+  document.body.classList.add('hs-banner-open');
+  clearTimeout(hsTimer);
+  hsTimer = setTimeout(() => {
+    hideHomeScreenBanner();
+    localStorage.setItem('summit_hs_snooze', String(Date.now() + 14 * 864e5));
+  }, 12000);
+}
+
+function hideHomeScreenBanner() {
+  const banner = document.getElementById('add-to-home-banner');
+  if (banner) banner.style.display = 'none';
+  document.body.classList.remove('hs-banner-open');
+  clearTimeout(hsTimer);
 }
 
 function dismissHomeScreenPrompt() {
-  const banner = document.getElementById('add-to-home-banner');
-  if (banner) banner.style.display = 'none';
+  hideHomeScreenBanner();
   localStorage.setItem('summit_hs_dismissed', '1');
 }
 

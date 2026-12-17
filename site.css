@@ -124,6 +124,7 @@ html[data-theme="night"] .leaflet-control-attribution a{color:#6FB3DE}
   body > nav:not(.p-nav) > div:last-child > a:not([style*="background"]){display:none!important}
   /* in the app, sit above the bottom tab bar */
   .theme-toggle.floating{bottom:calc(84px + env(safe-area-inset-bottom))}
+  body.hs-banner-open .theme-toggle.floating{bottom:calc(150px + env(safe-area-inset-bottom))}
   /* footer and small links: comfortable to tap */
   .p-foot nav a,footer a,.l-footer a{display:inline-block;padding:.55rem 0;min-height:44px;box-sizing:border-box}
   .p-foot nav{column-gap:1.4rem;row-gap:0}
