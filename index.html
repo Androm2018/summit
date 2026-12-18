@@ -3,8 +3,11 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>Summit — Track Every British Hill</title>
-<meta name="description" content="Automatically track your Munros, Corbetts, Wainwrights and Marilyns from Strava GPS. The hill bagging app built for British hillwalkers."/>
+<title>Summit — Hill Bagging App That Finds Your Munros in Strava</title>
+<meta name="description" content="Connect Strava and Summit finds every Munro, Corbett, Wainwright and Marilyn you’ve climbed from your whole GPS history. Free for Munros, or check a GPX file now."/>
+<link rel="canonical" href="https://summitapp.uk/"/>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Summit", "url": "https://summitapp.uk/", "description": "Hill-bagging logbook that finds Munros, Corbetts, Wainwrights and Marilyns in your Strava GPS history."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Summit", "url": "https://summitapp.uk/", "applicationCategory": "SportsApplication", "operatingSystem": "Web, iOS, Android (browser)", "browserRequirements": "Requires a modern web browser", "description": "Connect Strava and Summit checks every GPS track against 2,548 British and Irish hill summits, logging each Munro, Corbett, Graham, Donald, Wainwright and Marilyn you have climbed.", "image": "https://summitapp.uk/summit-og-1200x630.jpg", "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "GBP"}, {"@type": "Offer", "name": "Premium (annual)", "price": "25", "priceCurrency": "GBP"}]}</script>
 <!-- Favicons -->
 <link rel="manifest" href="/manifest.json"/>
 <meta name="theme-color" content="#1E2A2F"/>
@@ -15,15 +18,15 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/summit-logo-192.png"/>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
 <!-- Social share preview -->
-<meta property="og:title" content="Summit — Track Every British Hill"/>
-<meta property="og:description" content="Connect Strava and Summit automatically detects every summit you've climbed. Free for Munros. Premium unlocks all 8 lists."/>
-<meta property="og:url" content="https://summitapp.uk"/>
+<meta property="og:title" content="Summit — every hill you’ve climbed, found in your Strava"/>
+<meta property="og:description" content="Connect Strava and Summit automatically detects every summit you've climbed. Free for Munros. Premium unlocks all 7 hill lists."/>
+<meta property="og:url" content="https://summitapp.uk/"/>
 <meta property="og:type" content="website"/>
 <meta property="og:image" content="https://summitapp.uk/summit-og-1200x630.jpg"/>
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
 <meta name="twitter:card" content="summary_large_image"/>
-<meta name="twitter:title" content="Summit — Track Every British Hill"/>
+<meta name="twitter:title" content="Summit — every hill you’ve climbed, found in your Strava"/>
 <meta name="twitter:description" content="Auto-detect your Munros, Corbetts, Wainwrights and Marilyns from Strava. Free for Munros."/>
 <meta name="twitter:image" content="https://summitapp.uk/summit-og-1200x630.jpg"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -1223,7 +1226,7 @@ textarea.form-input{resize:vertical;min-height:80px}
   </header>
 
   <section class="l-lists" aria-label="Hill lists covered">
-    <p><strong>2,548 hills across 8 lists</strong>, from the Database of British and Irish Hills: Munros, Corbetts, Grahams, Wainwrights, Marilyns and more.</p>
+    <p><strong>2,548 hills across 7 lists</strong>, from the Database of British and Irish Hills: Munros, Corbetts, Grahams, Wainwrights, Marilyns and more.</p>
   </section>
 
   <section class="l-features">
@@ -1299,7 +1302,7 @@ textarea.form-input{resize:vertical;min-height:80px}
   <section id="pricing" class="l-pricing">
     <div class="l-wrap">
       <h2 class="l-h2">Free for Munros. £25 a year for every list.</h2>
-      <p class="l-sub">Upgrading unlocks all 8 lists, your complete Strava history and the full leaderboard.</p>
+      <p class="l-sub">Upgrading unlocks all 7 lists, your complete Strava history and the full leaderboard.</p>
 
       <div class="l-plans">
         <div class="l-plan">
@@ -1322,7 +1325,7 @@ textarea.form-input{resize:vertical;min-height:80px}
           <p class="l-price">£25</p>
           <p class="l-per">a year, 31% less than monthly</p>
           <ul>
-            <li>All 8 hill lists</li>
+            <li>All 7 hill lists</li>
             <li>Full Strava history</li>
             <li>Excel import</li>
             <li>Badges and awards</li>
@@ -1336,7 +1339,7 @@ textarea.form-input{resize:vertical;min-height:80px}
           <p class="l-price">£3</p>
           <p class="l-per">a month, cancel any time</p>
           <ul>
-            <li>All 8 hill lists</li>
+            <li>All 7 hill lists</li>
             <li>Full Strava history</li>
             <li>Excel import</li>
             <li>Badges and awards</li>
@@ -1714,7 +1717,7 @@ textarea.form-input{resize:vertical;min-height:80px}
                     <div style="font-size:0.75rem;color:var(--muted);margin-top:0.15rem" id="strava-conn-sub">Summits detected from your activities</div>
                   </div>
                 </div>
-                <p style="font-size:0.82rem;color:var(--muted);line-height:1.7;margin-bottom:1rem">Summit scans your GPS tracks and detects summits within 100m of known hill coordinates.</p>
+                <p style="font-size:0.82rem;color:var(--muted);line-height:1.7;margin-bottom:1rem">Summit scans your GPS tracks and logs a summit when your track passes within the detection radius of it (150 m unless you change it below).</p>
                 <button class="btn-outline" style="width:100%;margin-bottom:0.6rem" onclick="resync()">↻ Re-sync Strava history</button>
                 <button class="btn-outline" style="width:100%;color:var(--path)" onclick="disconnectStrava()">Disconnect Strava</button>
               </div>
@@ -1741,7 +1744,7 @@ textarea.form-input{resize:vertical;min-height:80px}
           <div id="settings-upgrade-banner" class="card" style="margin-bottom:1.2rem;background:linear-gradient(135deg,rgba(45,90,61,0.06),rgba(45,90,61,0.02));border:1.5px solid rgba(45,90,61,0.2)">
             <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
               <div>
-                <div style="font-size:0.9rem;font-weight:600;color:var(--forest);margin-bottom:0.25rem">⛰ Unlock all 8 lists</div>
+                <div style="font-size:0.9rem;font-weight:600;color:var(--forest);margin-bottom:0.25rem">⛰ Unlock all 7 lists</div>
                 <div style="font-size:0.78rem;color:var(--muted)">Corbetts, Grahams, Wainwrights, Marilyns & more · from £3/month</div>
               </div>
               <button class="btn-forest" onclick="openPricingModal('settings')" style="white-space:nowrap;flex-shrink:0;font-size:0.82rem;padding:0.5rem 1rem">Upgrade</button>
@@ -1965,7 +1968,7 @@ textarea.form-input{resize:vertical;min-height:80px}
     <div style="background:var(--paper-mid);border-radius:6px;padding:1rem 1.2rem;margin-bottom:1.2rem;font-size:0.82rem">
       <div style="font-weight:500;color:var(--text);margin-bottom:0.6rem">Premium includes:</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.3rem 1rem;color:var(--muted)">
-        <div>✓ All 8 hill lists</div>
+        <div>✓ All 7 hill lists</div>
         <div>✓ Full Strava history</div>
         <div>✓ Excel import</div>
         <div>✓ Badges & awards</div>

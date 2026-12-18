@@ -9,6 +9,7 @@ import math
 import os
 import re
 import unicodedata
+import datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://summitapp.uk"
@@ -296,10 +297,11 @@ def sitemap(hills):
         ("/blog/munro-vs-corbett.html", "0.8", "monthly"),
         ("/blog/how-many-munros-have-i-climbed.html", "0.8", "monthly"),
     ]
-    rows = [f"  <url><loc>{SITE}{p}</loc><priority>{pr}</priority><changefreq>{cf}</changefreq></url>" for p, pr, cf in base]
+    today = datetime.date.today().isoformat()
+    rows = [f"  <url><loc>{SITE}{p}</loc><lastmod>{today}</lastmod><priority>{pr}</priority><changefreq>{cf}</changefreq></url>" for p, pr, cf in base]
     for h in sorted(hills, key=slug):
         pr = "0.6" if any(l in h["lists"] for l in ("M", "C", "W")) else "0.4"
-        rows.append(f"  <url><loc>{SITE}/hills/{slug(h)}.html</loc><priority>{pr}</priority><changefreq>yearly</changefreq></url>")
+        rows.append(f"  <url><loc>{SITE}/hills/{slug(h)}.html</loc><lastmod>{today}</lastmod><priority>{pr}</priority><changefreq>yearly</changefreq></url>")
     return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(rows) + "\n</urlset>\n"
 
 
