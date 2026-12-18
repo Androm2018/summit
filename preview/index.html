@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="robots" content="noindex, nofollow"/>
+<title>Summit — preview: photo-led home page</title>
+<meta name="theme-color" content="#FAFAF7"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet"/>
+<link rel="icon" href="/favicon-32.png"/>
+<style>
+:root{
+  --paper:#FAFAF7; --ink:#14191A; --ink-2:#4A5457; --rule:#D9DBD3;
+  --band:#C8611F;          /* contour orange: used as a block, with ink text */
+  --band-ink:#1A0E05;
+  --loch:#2C6E9C;
+  --display:'Barlow Condensed','Arial Narrow',sans-serif;
+  --text:'Barlow',system-ui,sans-serif;
+  --serif:'Newsreader',Georgia,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{overflow-x:clip;background:var(--paper);color:var(--ink);font-family:var(--text);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+img{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--loch);outline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Preview ribbon */
+.ribbon{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:50;background:var(--ink);color:#fff;font-size:12px;padding:6px 12px;border-radius:999px;white-space:nowrap}
+.ribbon a{color:#fff}
+
+/* Nav: tiny type, like a journal */
+.nav{position:fixed;inset:0 0 auto 0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:16px clamp(16px,3vw,32px);font-size:13px;background:linear-gradient(var(--paper) 55%,rgba(250,250,247,0))}
+.nav .brand{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:600;letter-spacing:.01em}
+.nav ul{display:flex;gap:22px;list-style:none;align-items:center}
+.nav ul a{text-decoration:none;color:var(--ink-2)}
+.nav ul a:hover{color:var(--ink)}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 18px;border-radius:999px;background:var(--ink);color:#fff!important;text-decoration:none;font-weight:500;font-size:14px;border:0;cursor:pointer;font-family:inherit}
+.pill:hover{background:#000}
+.pill.ghost{background:#ECEDE7;color:var(--ink)!important}
+@media (max-width:640px){.nav ul li.hide-s{display:none}}
+
+/* HERO — headline with summit tickets and photos drifting around it */
+.hero{position:relative;height:100svh;min-height:620px;display:grid;place-items:center;text-align:center;overflow:hidden}
+.hero h1{position:relative;z-index:2;font-family:var(--display);font-weight:700;font-size:clamp(44px,7.4vw,104px);line-height:.95;letter-spacing:-.01em;max-width:11ch;margin:0 auto}
+.hero p.lede{position:relative;z-index:2;max-width:34ch;margin:18px auto 0;color:var(--ink-2);font-size:clamp(16px,1.4vw,18px)}
+.hero form{position:relative;z-index:2;display:flex;gap:8px;justify-content:center;margin:28px auto 0;max-width:440px;padding:6px;background:#fff;border:1px solid var(--rule);border-radius:999px;box-shadow:0 1px 2px rgba(20,25,26,.04),0 8px 24px rgba(20,25,26,.06)}
+.hero input{flex:1;min-width:0;border:0;background:none;font:inherit;padding:0 14px;outline:none}
+.hero .note{position:relative;z-index:2;font-size:13px;color:var(--ink-2);margin-top:12px}
+.drift{position:absolute;inset:0;z-index:1;pointer-events:none}
+.float{position:absolute;will-change:transform;animation:bob var(--d,14s) ease-in-out infinite alternate;animation-delay:var(--delay,0s)}
+.float .inner{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.ticket{background:#fff;border:1px solid var(--rule);border-radius:10px;padding:9px 12px 10px;text-align:left;box-shadow:0 10px 30px rgba(20,25,26,.08);min-width:132px}
+.ticket b{display:block;font-family:var(--display);font-size:19px;line-height:1.05;letter-spacing:.01em}
+.ticket span{display:block;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.ticket i{display:inline-block;width:8px;height:8px;border:1.5px solid var(--loch);border-radius:50%;margin-right:5px;vertical-align:1px}
+.tile{width:var(--w,120px);aspect-ratio:3/4;border-radius:10px;overflow:hidden;box-shadow:0 12px 32px rgba(20,25,26,.14)}
+.tile img{width:100%;height:100%;object-fit:cover}
+@keyframes bob{from{transform:translate3d(0,-10px,0) rotate(var(--r,0deg))}to{transform:translate3d(0,12px,0) rotate(calc(var(--r,0deg) * -1))}}
+.scrollcue{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:2;font-size:12px;color:var(--ink-2);text-decoration:none}
+@media (max-width:640px){
+  .float.s-hide{display:none}
+  .hero{min-height:780px;padding:150px 16px 150px}
+  .drift .float .inner{scale:.78}
+  .float.m1{left:2%!important;top:9%!important}
+  .float.m2{right:3%!important;left:auto!important;top:7%!important}
+  .float.m3{right:3%!important;left:auto!important;top:auto!important;bottom:5%}
+  .float.m4{left:5%!important;top:auto!important;bottom:4%}
+  .tile{--w:84px!important}
+  .scrollcue{display:none}
+}
+
+/* WORDMARK + photo + band (Benvenusa move) */
+.mark{padding:clamp(40px,8vw,90px) 0 0}
+.wordmark{font-family:var(--display);font-weight:700;line-height:.78;letter-spacing:-.02em;font-size:31vw;text-align:center;white-space:nowrap;margin:0 -1vw;user-select:none}
+.wordmark span{display:inline-block;transform:translateY(40%);opacity:0;transition:transform 1s cubic-bezier(.2,.7,.2,1),opacity 1s}
+.wordmark.in span{transform:none;opacity:1}
+.wordmark span:nth-child(2){transition-delay:.05s}.wordmark span:nth-child(3){transition-delay:.1s}.wordmark span:nth-child(4){transition-delay:.15s}.wordmark span:nth-child(5){transition-delay:.2s}.wordmark span:nth-child(6){transition-delay:.25s}
+.wide{position:relative;height:clamp(320px,62vw,760px);overflow:hidden}
+.wide img{width:100%;height:120%;object-fit:cover;filter:grayscale(1) contrast(1.05);transition:filter 1.6s ease;will-change:transform}
+.wide.in img{filter:grayscale(0)}
+.band{background:var(--band);color:var(--band-ink);padding:clamp(28px,5vw,56px) clamp(16px,4vw,48px);text-align:center}
+.band p.small{font-size:13px;letter-spacing:.06em;text-transform:uppercase;max-width:60ch;margin:0 auto 22px}
+.band ul{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 28px;font-family:var(--serif);font-size:clamp(22px,3vw,38px);line-height:1.25;max-width:1100px;margin:0 auto}
+.band li small{font-family:var(--text);font-size:.42em;letter-spacing:.04em;vertical-align:.5em;margin-left:4px;font-variant-numeric:tabular-nums}
+
+/* Statement */
+.statement{padding:clamp(70px,12vw,150px) clamp(16px,6vw,80px);text-align:center}
+.statement h2{font-family:var(--serif);font-weight:400;font-size:clamp(30px,4.6vw,64px);line-height:1.08;max-width:20ch;margin:0 auto}
+.statement p{max-width:46ch;margin:22px auto 0;color:var(--ink-2)}
+
+/* Journal grid (Visual Journal move) */
+.journal{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(10px,1.4vw,18px);padding:0 clamp(12px,2vw,24px) clamp(60px,10vw,120px)}
+.shot{grid-column:span 6;opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.shot.in{opacity:1;transform:none}
+.shot figure{overflow:hidden;background:#E9EAE3}
+.shot img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.shot:hover img{transform:scale(1.03)}
+.shot figcaption{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--ink-2);padding:8px 2px 0}
+.shot figcaption b{color:var(--ink);font-weight:500}
+.s-tall figure{aspect-ratio:3/4}.s-wide figure{aspect-ratio:4/3}
+.s-a{grid-column:1/8}.s-b{grid-column:8/13;align-self:end}.s-c{grid-column:2/7}.s-d{grid-column:7/13;margin-top:18%}
+.mapcard figure{background:#F2F3EC;display:grid;place-items:center}
+@media (max-width:760px){.s-a,.s-b,.s-c,.s-d{grid-column:1/-1;margin-top:0}}
+
+/* Marquee of real hill names */
+.marquee{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);overflow:hidden;padding:18px 0}
+.marquee .track{display:flex;gap:40px;width:max-content;animation:slide 60s linear infinite;font-family:var(--serif);font-size:clamp(20px,2.4vw,30px);white-space:nowrap}
+.marquee .track span em{font-style:normal;font-family:var(--text);font-size:.5em;color:var(--ink-2);margin-left:6px;font-variant-numeric:tabular-nums}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* How it works: hairline cards that scroll sideways */
+.how{padding:clamp(70px,10vw,130px) 0}
+.how h2,.price h2{font-family:var(--display);font-weight:700;font-size:clamp(34px,4.6vw,60px);line-height:1;padding:0 clamp(16px,4vw,48px);margin-bottom:28px}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(280px,1fr);overflow-x:auto;scroll-snap-type:x mandatory;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.step{scroll-snap-align:start;border-right:1px solid var(--rule);padding:26px clamp(16px,2.4vw,32px) 30px;min-height:330px;display:flex;flex-direction:column}
+.step .n{font-family:var(--serif);font-size:15px;color:var(--ink-2)}
+.step h3{font-family:var(--serif);font-weight:400;font-size:clamp(24px,2.4vw,32px);line-height:1.1;margin:8px 0 10px}
+.step p{color:var(--ink-2);max-width:34ch}
+.step .vis{margin-top:auto;padding-top:22px}
+
+/* Pricing — calm, three columns */
+.price{padding:0 0 clamp(70px,10vw,130px)}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.plan{padding:28px clamp(16px,2.4vw,32px);border-right:1px solid var(--rule)}
+.plan:last-child{border-right:0}
+.plan .amt{font-family:var(--display);font-weight:700;font-size:56px;line-height:1;font-variant-numeric:tabular-nums}
+.plan .per{color:var(--ink-2);font-size:14px}
+.plan.best{background:#fff}
+.plan .tag{font-size:12px;display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:2px 9px;margin-bottom:12px}
+.price .free{padding:18px clamp(16px,4vw,48px) 0;color:var(--ink-2);font-size:14px}
+@media (max-width:760px){.plans{grid-template-columns:1fr}.plan{border-right:0;border-bottom:1px solid var(--rule)}.plan:last-child{border-bottom:0}}
+
+/* Footer: one big line */
+.foot{padding:clamp(60px,9vw,110px) clamp(16px,4vw,48px) 80px;display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:end;border-top:1px solid var(--rule)}
+.foot h2{font-family:var(--display);font-weight:700;font-size:clamp(44px,6vw,88px);line-height:.95}
+.foot .links{display:grid;grid-template-columns:repeat(2,auto);gap:8px 40px;justify-content:end;font-size:14px}
+.foot .links a{text-decoration:none;color:var(--ink-2)}
+.foot .links a:hover{color:var(--ink)}
+.foot .cta{display:flex;gap:8px;margin-top:22px}
+@media (max-width:760px){.foot{grid-template-columns:1fr}.foot .links{justify-content:start}}
+
+@media (prefers-reduced-motion:reduce){
+  .float,.marquee .track{animation:none}
+  .wordmark span,.shot{transition:none;transform:none;opacity:1}
+  .wide img{transition:none}
+}
+</style>
+</head>
+<body>
+<a class="sr-only" href="#main">Skip to content</a>
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 21.5 20h-19Z" fill="none" stroke="#2C6E9C" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="14.5" r="1.9" fill="#2C6E9C"/></svg>Summit</a>
+  <ul>
+    <li class="hide-s"><a href="/hills/">Hills</a></li>
+    <li class="hide-s"><a href="/demo.html">Example logbook</a></li>
+    <li class="hide-s"><a href="#pricing">Pricing</a></li>
+    <li><a class="pill" href="/#waitlist">Get started</a></li>
+  </ul>
+</nav>
+
+<main id="main">
+<section class="hero" aria-labelledby="h1">
+  <div class="drift" aria-hidden="true" id="drift">
+    <div class="float m1" style="left:7%;top:20%;--d:13s;--r:-3deg" data-depth="18"><div class="inner ticket"><b>Ben Nevis</b><span><i></i>1,345 m · 14 Jun 2025</span></div></div>
+    <div class="float m4" style="left:14%;top:58%;--d:16s;--r:4deg;--delay:-4s" data-depth="30"><div class="inner tile" style="--w:128px"><img src="/img/photos/inversion-600.webp" alt=""/></div></div>
+    <div class="float s-hide" style="left:3%;top:80%;--d:12s;--r:2deg;--delay:-2s" data-depth="12"><div class="inner ticket"><b>Catbells</b><span><i></i>451 m · Wainwright</span></div></div>
+    <div class="float m2" style="right:8%;top:16%;--d:15s;--r:5deg;--delay:-6s" data-depth="26"><div class="inner tile" style="--w:112px"><img src="/img/photos/sunset-river-600.webp" alt=""/></div></div>
+    <div class="float m3" style="right:5%;top:52%;--d:14s;--r:-4deg;--delay:-3s" data-depth="16"><div class="inner ticket"><b>Schiehallion</b><span><i></i>1,083 m · 2 Mar 2024</span></div></div>
+    <div class="float s-hide" style="right:16%;top:76%;--d:17s;--r:3deg;--delay:-8s" data-depth="34"><div class="inner tile" style="--w:140px"><img src="/img/photos/green-valley-600.webp" alt=""/></div></div>
+    <div class="float s-hide" style="left:27%;top:9%;--d:18s;--r:2deg;--delay:-5s" data-depth="10"><div class="inner ticket"><b>Tryfan</b><span><i></i>917 m · Hewitt</span></div></div>
+    <div class="float s-hide" style="right:9%;top:84%;--d:13s;--r:-2deg;--delay:-1s" data-depth="14"><div class="inner ticket"><b>Ben Lomond</b><span><i></i>974 m · 9 Aug 2023</span></div></div>
+  </div>
+  <div>
+    <h1 id="h1">Every hill you’ve climbed is already in your Strava.</h1>
+    <p class="lede">Summit reads your GPS tracks and finds every Munro, Corbett, Wainwright and Marilyn you’ve stood on.</p>
+    <form action="/#waitlist" onsubmit="event.preventDefault();location.href='/#waitlist'">
+      <label class="sr-only" for="em">Email address</label>
+      <input id="em" type="email" name="email" autocomplete="email" placeholder="you@example.com" spellcheck="false"/>
+      <button class="pill" type="submit">Join the waitlist</button>
+    </form>
+    <p class="note">Strava connections are full for now. We’ll email you the day you can connect.</p>
+  </div>
+  <a class="scrollcue" href="#lists">Scroll ↓</a>
+</section>
+
+<section class="mark" id="lists" aria-label="Lists Summit tracks">
+  <div class="wordmark" aria-hidden="true" id="wm"><span>S</span><span>U</span><span>M</span><span>M</span><span>I</span><span>T</span></div>
+  <div class="wide" id="wide"><img src="/img/photos/fogbow-1800.webp" alt="A fogbow over a ridge above the cloud" width="1800" height="1350" loading="lazy"/></div>
+  <div class="band">
+    <p class="small">3,396 hills on 13 lists, from Scotland to the Lake District, Wales and Ireland</p>
+    <ul>
+      <li>Munros<small>282</small></li><li>Corbetts<small>222</small></li><li>Grahams<small>231</small></li><li>Donalds<small>89</small></li>
+      <li>Wainwrights<small>214</small></li><li>Hewitts<small>523</small></li><li>Nuttalls<small>442</small></li><li>Marilyns<small>2,009</small></li>
+    </ul>
+  </div>
+</section>
+
+<section class="statement">
+  <h2>A logbook for the days you want to remember.</h2>
+  <p>Each summit gets a page: who you were with, what the weather did, and the track that got you there.</p>
+</section>
+
+<section class="journal" aria-label="Days on the hill">
+  <div class="shot s-a s-wide"><figure><img src="/img/photos/fogbow-1000.webp" alt="Fogbow on the ridge" width="1000" height="750" loading="lazy"/></figure><figcaption><span><b>Fogbow</b> on the ridge</span><span>Sep 2025</span></figcaption></div>
+  <div class="shot s-b s-tall"><figure><img src="/img/photos/inversion-1000.webp" alt="Cloud inversion seen from a summit" width="1000" height="1333" loading="lazy"/></figure><figcaption><span><b>Inversion</b>, first light</span><span>Nov 2024</span></figcaption></div>
+  <div class="shot s-c s-tall"><figure><img src="/img/photos/sunset-river-1000.webp" alt="Sunset over a river below the hills" width="1000" height="1333" loading="lazy"/></figure><figcaption><span><b>Walk out</b> at sunset</span><span>Jul 2025</span></figcaption></div>
+  <div class="shot s-d s-tall"><figure><img src="/img/photos/green-valley-1000.webp" alt="A green glen between steep hills" width="1000" height="1333" loading="lazy"/></figure><figcaption><span><b>The glen</b> on the way up</span><span>May 2025</span></figcaption></div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="track" id="track"></div></div>
+
+<section class="how" aria-labelledby="how-h">
+  <h2 id="how-h">How it works</h2>
+  <div class="rail" tabindex="0" aria-label="Steps, scroll sideways">
+    <article class="step"><span class="n">1</span><h3>Connect Strava</h3><p>One tap. Summit only reads your activities. It never posts.</p>
+      <div class="vis"><svg viewBox="0 0 220 70" width="220" height="70" aria-hidden="true"><rect x="1" y="1" width="218" height="68" rx="34" fill="none" stroke="#D9DBD3"/><circle cx="35" cy="35" r="20" fill="#14191A"/><path d="M29 35l5 5 9-10" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/><text x="66" y="40" font-family="Barlow" font-size="15" fill="#14191A">Connected</text></svg></div></article>
+    <article class="step"><span class="n">2</span><h3>Every summit, found</h3><p>Your whole history is checked against 3,396 hills. A walk counts when your track passes within 150 m of the top.</p>
+      <div class="vis"><svg viewBox="0 0 220 90" width="220" height="90" aria-hidden="true"><g fill="none" stroke="#C8611F" stroke-opacity=".55"><ellipse cx="150" cy="45" rx="60" ry="38"/><ellipse cx="150" cy="45" rx="40" ry="25"/><ellipse cx="150" cy="45" rx="20" ry="12"/></g><path d="M8 82C50 70 80 74 110 60S140 47 150 45" stroke="#A3246A" stroke-width="3" fill="none"/><path d="M150 37l7 12h-14z" fill="none" stroke="#2C6E9C" stroke-width="2"/></svg></div></article>
+    <article class="step"><span class="n">3</span><h3>Add the story</h3><p>Who came, what the weather did, a note for later. It becomes your logbook.</p>
+      <div class="vis"><svg viewBox="0 0 220 70" width="220" height="70" aria-hidden="true"><rect x="1" y="1" width="218" height="68" rx="8" fill="#fff" stroke="#D9DBD3"/><text x="14" y="28" font-family="Newsreader" font-size="16" fill="#14191A">Schiehallion</text><text x="14" y="50" font-family="Barlow" font-size="12" fill="#4A5457">with Sam · clear, cold, worth it</text></svg></div></article>
+    <article class="step"><span class="n">4</span><h3>Your year, told back</h3><p>Every January: your hills, your highest day and the height you climbed, ready to share.</p>
+      <div class="vis"><svg viewBox="0 0 220 70" width="220" height="70" aria-hidden="true"><text x="0" y="50" font-family="Barlow Condensed" font-weight="700" font-size="48" fill="#14191A">24,810 m</text></svg></div></article>
+  </div>
+</section>
+
+<section class="price" id="pricing" aria-labelledby="p-h">
+  <h2 id="p-h">Free for Munros. £1 for the rest.</h2>
+  <div class="plans">
+    <div class="plan"><div class="amt">£1</div><div class="per">a month · cancel any time</div></div>
+    <div class="plan best"><span class="tag">Best value</span><div class="amt">£9.99</div><div class="per">a year · all 13 lists</div></div>
+    <div class="plan"><div class="amt">£95</div><div class="per">once · yours for good</div></div>
+  </div>
+  <p class="free">Your whole Strava history and every Munro are free. 10% of revenue goes to Scottish Wildlife Trust and Scottish Mountain Rescue.</p>
+</section>
+</main>
+
+<footer class="foot">
+  <div>
+    <h2>Start your logbook.</h2>
+    <div class="cta"><a class="pill" href="/#waitlist">Join the waitlist</a><a class="pill ghost" href="/demo.html">See an example</a></div>
+  </div>
+  <div class="links">
+    <a href="/hills/">All hills</a><a href="/blog.html">Guides</a>
+    <a href="/gpx.html">Import Strava archive</a><a href="/contact.html">Help</a>
+    <a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a>
+  </div>
+</footer>
+
+<p class="ribbon">Preview only · <a href="/">see the live site</a></p>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Marquee of real hill names
+  const hills = [['Ben Nevis','1,345 m'],['Ben Macdui','1,309 m'],['Braeriach','1,296 m'],['Cairn Toul','1,291 m'],['Ben Lawers','1,214 m'],['Lochnagar','1,156 m'],['Buachaille Etive Mòr','1,022 m'],['Ben Lomond','974 m'],['Scafell Pike','978 m'],['Helvellyn','950 m'],['Snowdon','1,085 m'],['Tryfan','917 m'],['Carrauntoohil','1,039 m'],['Suilven','731 m'],['Stac Pollaidh','613 m']];
+  const row = hills.map(([n,h]) => `<span>${n}<em>${h}</em></span>`).join('');
+  document.getElementById('track').innerHTML = row + row;
+
+  // One reveal system for the wordmark, wide photo and journal shots
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .18 });
+  document.querySelectorAll('#wm,#wide,.shot').forEach(el => io.observe(el));
+
+  if (reduce) return;
+  // Floating objects lean away from the pointer (desktop) — subtle parallax
+  const floats = [...document.querySelectorAll('.float')];
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+    floats.forEach(f => { const d = +f.dataset.depth; f.firstElementChild.style.transform = `translate3d(${-x*d}px,${-y*d}px,0)`; });
+  }, { passive: true });
+  // Wide photo drifts slower than the page
+  const wide = document.querySelector('#wide img');
+  let ticking = false;
+  addEventListener('scroll', () => {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => {
+      const r = wide.parentElement.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < innerHeight) wide.style.transform = `translate3d(0,${(r.top - innerHeight) * -0.08 - 60}px,0)`;
+      ticking = false;
+    });
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>
