@@ -3038,7 +3038,9 @@ async function renderPlanCard() {
     const res = await fetch(`${WORKER}/api/stripe/subscription`, { headers: { Authorization: `Bearer ${token}` } });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const d = await res.json();
-    const plan = d.plan || session?.premium_type;
+    let plan = d.plan || session?.premium_type;
+    if (d.interval === 'month' && plan !== 'lifetime') plan = 'monthly';
+    if (d.interval === 'year'  && plan !== 'lifetime') plan = 'annual';
     sum.innerHTML = `<strong>Summit ${PLAN_LABELS[plan] || 'Premium'}</strong> <span class="premium-badge">PRO</span>`;
     if (plan === 'complimentary') {
       det.textContent = 'A free Premium account from Summit. There is nothing to pay or cancel.';
@@ -3049,6 +3051,8 @@ async function renderPlanCard() {
       const end = d.cancel_at || d.current_period_end;
       if (d.cancel_at_period_end || d.cancel_at) {
         det.textContent = `Cancelled. Premium stays on until ${end ? fmtDay(end) : 'the end of this period'}, then your account moves to the free plan. You won't be charged again.`;
+      } else if (d.status === 'trialing' && d.trial_end) {
+        det.textContent = `Free until ${fmtDay(d.trial_end)}. After that it's ${price || 'the plan price'}, unless you cancel before then.`;
       } else if (d.status === 'past_due' || d.status === 'unpaid') {
         det.textContent = `Your last payment didn't go through. Update your card to keep Premium.`;
       } else {

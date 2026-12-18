@@ -472,6 +472,7 @@ export default {
           out.cancel_at_period_end = !!sub.cancel_at_period_end;
           out.current_period_end = sub.current_period_end || item?.current_period_end || null;
           out.cancel_at = sub.cancel_at || null;
+          out.trial_end = sub.status === 'trialing' ? (sub.trial_end || null) : null;
           out.amount = price?.unit_amount ?? null;
           out.currency = price?.currency || 'gbp';
           out.interval = price?.recurring?.interval || null;
