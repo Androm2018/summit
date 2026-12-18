@@ -3,18 +3,20 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>Check a GPX file for Munros, Corbetts and Wainwrights — Summit</title>
-<meta name="description" content="Drop in a GPX file from Strava, Garmin or OS Maps and see every Munro, Corbett, Graham, Wainwright and Marilyn summit you reached. Free, and your file never leaves your device."/>
+<title>Find every hill in your Strava archive or GPX files — Summit</title>
+<meta name="description" content="Drop in your whole Strava archive, or GPX, FIT and TCX files from any watch, and see every Munro, Corbett, Wainwright, Hewitt and Marilyn you have climbed. Free, and your files never leave your device."/>
 <link rel="canonical" href="https://summitapp.uk/gpx.html"/>
 <link rel="icon" href="/favicon-32.png" sizes="32x32"/>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
-<meta property="og:title" content="Which hills did you climb? Check a GPX file"/>
+<meta property="og:title" content="Which hills did you climb? Import your tracks"/>
 <meta property="og:description" content="See every Munro, Corbett, Wainwright and Marilyn on your GPS track. Free, private, in your browser."/>
 <meta property="og:image" content="https://summitapp.uk/summit-og-1200x630.jpg"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/pages.css"/>
 <script defer src="/analytics.js"></script>
+<script src="/js/fflate.min.js"></script>
+<script src="/js/tracks.js"></script>
 <link rel="stylesheet" href="/site.css"/>
 <script src="/theme.js"></script>
 </head>
@@ -34,14 +36,15 @@
 <main class="p-main p-narrow">
   <img class="p-banner" src="/img/photos/green-valley-1000.webp" srcset="/img/photos/green-valley-600.webp 600w, /img/photos/green-valley-1000.webp 1000w" sizes="(max-width:960px) 100vw, 960px" width="1000" height="1333" style="object-position:50% 40%" alt="" decoding="async"/>
 
-  <h1>Which hills are on your GPS track?</h1>
-  <p class="p-lede">Drop in a GPX file and Summit lists every Munro, Corbett, Graham, Donald, Wainwright and Marilyn summit you passed within 150 metres of. The file is read in your browser and is never uploaded.</p>
+  <h1>Every hill you’ve ever climbed, from your Strava archive</h1>
+  <p class="p-lede">Drop in the archive Strava lets you download, or GPX, FIT and TCX files from any watch. Summit checks every walk against 3,396 hills on 13 lists and shows each summit you passed within 150 metres. Your files are read in your browser and never uploaded.</p>
 
   <label class="p-drop" id="drop" for="gpx-files">
-    <input type="file" id="gpx-files" accept=".gpx,application/gpx+xml" multiple/>
-    <strong>Choose GPX files</strong>
-    <span>or drag them here. You can add several at once.</span>
+    <input type="file" id="gpx-files" accept=".zip,.gpx,.tcx,.fit,.gz,application/zip,application/gpx+xml" multiple/>
+    <strong>Choose your Strava archive or track files</strong>
+    <span>or drag them here: a .zip archive, or .gpx, .fit and .tcx files.</span>
   </label>
+  <div id="progress" hidden style="margin-top:1rem"><div class="p-bar" style="height:10px"><i id="progress-bar" style="width:0%"></i></div><p class="p-muted" id="progress-text" style="margin-top:.4rem"></p></div>
   <p class="p-msg" id="msg" role="status" aria-live="polite"></p>
 
   <section id="results" hidden>
@@ -51,6 +54,7 @@
       <tbody id="results-body"></tbody>
     </table>
     <div id="save-box"></div>
+    <p style="margin-top:1rem"><a class="p-btn p-btn-quiet" href="/year.html">See your year on the hills</a></p>
   </section>
 
   <section id="saved" hidden>
@@ -63,13 +67,19 @@
     <p style="margin-top:1rem"><button type="button" class="p-btn p-btn-quiet" id="clear-saved">Clear this list</button></p>
   </section>
 
-  <h2>Getting a GPX file</h2>
+  <h2>Getting your Strava archive</h2>
+  <ol style="padding-left:1.3rem;max-width:42em">
+    <li>On the Strava website, open <strong>Settings</strong>, then <strong>My Account</strong>.</li>
+    <li>Under <strong>Download or Delete Your Account</strong>, choose <strong>Get Started</strong>, then <strong>Request Your Archive</strong>.</li>
+    <li>Strava emails you a link to a .zip file, usually within a few hours. Download it and drop the whole .zip here. There’s no need to unzip it.</li>
+  </ol>
+  <p class="p-muted">Big archives with photos can be several gigabytes. Summit only reads the activity files inside and skips the rest, but a laptop handles very large archives better than a phone.</p>
+  <h2>Single walks</h2>
   <ul style="padding-left:1.3rem;max-width:42em">
     <li><strong>Strava:</strong> open the activity on the website, click the three dots, then <em>Export GPX</em>.</li>
-    <li><strong>Garmin Connect:</strong> open the activity, click the gear icon, then <em>Export to GPX</em>.</li>
-    <li><strong>OS Maps, Komoot and most watches:</strong> look for <em>Export</em> or <em>Download GPX</em> on the route or activity.</li>
+    <li><strong>Garmin Connect:</strong> open the activity, click the gear icon, then <em>Export Original</em> (FIT) or <em>Export to GPX</em>.</li>
+    <li><strong>OS Maps, Komoot, Coros, Suunto and most watches:</strong> look for <em>Export</em> or <em>Download GPX</em> on the activity.</li>
   </ul>
-
   <div class="p-note">
     <strong>Want the full logbook?</strong> Summit can read your whole Strava history and keep your hills, dates and notes in one place. Strava connections are full at the moment, so <a href="/#waitlist">join the waitlist</a> and we’ll email you when there’s room.
   </div>
@@ -87,7 +97,7 @@
 <script>
 const RADIUS_M = 150;
 const LOG_KEY = 'summit_gpx_log';
-const LIST_NAMES = { M: 'Munro', MT: 'Munro Top', C: 'Corbett', G: 'Graham', D: 'Donald', W: 'Wainwright', Ma: 'Marilyn' };
+const LIST_NAMES = { M: 'Munro', C: 'Corbett', G: 'Graham', D: 'Donald', F: 'Furth', W: 'Wainwright', WO: 'Outlying Wainwright', H: 'Hewitt', N: 'Nuttall', B: 'Birkett', Sy: 'Synge', MT: 'Munro Top', Ma: 'Marilyn' };
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const WORKER = 'https://summit-api.andro-mathewson95.workers.dev';
 let HILLS = [], BY_ID = new Map(), lastFound = [];
@@ -141,31 +151,61 @@ function hillsOnTrack(pts) {
               .filter(h => distanceToLine(h, pts) <= RADIUS_M);
 }
 
-function row(h, date) {
-  return `<tr><td><a class="p-hill" href="/hills/${slug(h)}.html">${esc(h.name)}</a><span class="p-region">${esc(h.region.replace(/^\w+:\s*/, ''))}</span></td>
+function row(h, date, label) {
+  return `<tr><td><a class="p-hill" href="/hills/${slug(h)}.html">${esc(h.name)}</a><span class="p-region">${esc(label ? label : h.region.replace(/^\w+:\s*/, ''))}</span></td>
     <td class="num">${Math.round(h.height)} m</td><td class="hide-sm"><div class="p-tags">${tags(h)}</div></td><td class="num">${esc(date || '—')}</td></tr>`;
 }
 
 async function handleFiles(files) {
-  files = [...files].filter(f => /\.gpx$/i.test(f.name) || f.type.includes('gpx'));
-  if (!files.length) { msg('Choose a .gpx file. Other formats such as .fit are not supported yet.', 'err'); return; }
+  files = [...files].filter(f => /\.(zip|gpx|tcx|fit)(\.gz)?$/i.test(f.name));
+  if (!files.length) { msg('Choose a .zip archive, or .gpx, .fit or .tcx files.', 'err'); return; }
   if (!HILLS.length) { msg('Still loading the hill list. Try again in a moment.', 'err'); return; }
-  msg(`Reading ${files.length === 1 ? files[0].name : files.length + ' files'}…`);
   const found = [], problems = [];
+  let walks = 0, noGps = 0, unreadable = 0;
+  const seen = new Set();
+  const take = (fileName, t, label) => {
+    if (!t) { unreadable++; return; }
+    if (t.pts.length < 2) { noGps++; return; }
+    walks++;
+    const date = t.when ? fmtDate(t.when) : null;
+    for (const h of hillsOnTrack(t.pts)) {
+      const k = `${h.id}|${date}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      found.push({ hill: h, date, file: fileName, label: label || t.name || null, ts: t.when ? t.when.getTime() : 0 });
+    }
+  };
+  const bar = $('progress-bar'), ptext = $('progress-text');
   for (const f of files) {
-    try {
-      const { pts, when } = parseGpx(await f.text());
-      if (!pts.length) { problems.push(`${f.name} has no track points`); continue; }
-      const date = when ? fmtDate(when) : null;
-      for (const h of hillsOnTrack(pts)) found.push({ hill: h, date, file: f.name });
-    } catch { problems.push(`${f.name} couldn’t be read as GPX`); }
+    if (/\.zip$/i.test(f.name)) {
+      $('progress').hidden = false; msg('');
+      try {
+        const { names } = await SummitTracks.readZip(f, {
+          onTrack: (name, t) => take(name, t),
+          onProgress: (frac, n) => { bar.style.width = (frac * 100).toFixed(1) + '%'; ptext.textContent = `Reading ${f.name}: ${n} activit${n === 1 ? 'y' : 'ies'} so far, ${found.length} summit${found.length === 1 ? '' : 's'} found`; },
+        });
+        for (const x of found) if (names[x.file]?.name) x.label = names[x.file].name;
+        bar.style.width = '100%';
+      } catch (e) { problems.push(`${f.name} couldn’t be read as a zip archive`); }
+    } else {
+      try { take(f.name, await SummitTracks.readFile(f)); }
+      catch { problems.push(`${f.name} couldn’t be read`); }
+    }
   }
+  $('progress').hidden = true;
+  found.sort((a, b) => b.ts - a.ts);
   lastFound = found;
+  const hillsCount = new Set(found.map(x => x.hill.id)).size;
   $('results').hidden = false;
-  $('results-title').textContent = found.length ? `${found.length} hill${found.length === 1 ? '' : 's'} on ${files.length === 1 ? 'this track' : 'these tracks'}` : 'No listed hills on this track';
-  $('results-body').innerHTML = found.length ? found.map(f => row(f.hill, f.date)).join('')
-    : `<tr><td colspan="4">The track didn’t pass within ${RADIUS_M} m of a summit on any list Summit covers.</td></tr>`;
-  msg(problems.length ? problems.join('. ') + '.' : found.length ? 'Done. These are saved on this device.' : '', problems.length ? 'err' : 'ok');
+  $('results-title').textContent = found.length
+    ? `${found.length} ascent${found.length === 1 ? '' : 's'} of ${hillsCount} hill${hillsCount === 1 ? '' : 's'}, from ${walks} walk${walks === 1 ? '' : 's'}`
+    : (walks ? `No listed hills in ${walks} walk${walks === 1 ? '' : 's'}` : 'No tracks found');
+  $('results-body').innerHTML = found.length ? found.map(f => row(f.hill, f.date, f.label)).join('')
+    : `<tr><td colspan="4">None of these tracks passed within ${RADIUS_M} m of a summit on any list Summit covers.</td></tr>`;
+  const notes = [];
+  if (noGps) notes.push(`${noGps} activit${noGps === 1 ? 'y had' : 'ies had'} no GPS track (indoor or manual), so ${noGps === 1 ? 'it was' : 'they were'} skipped`);
+  if (unreadable) notes.push(`${unreadable} file${unreadable === 1 ? '' : 's'} couldn’t be read`);
+  msg([...problems, ...notes].join('. ') + ((problems.length || notes.length) ? '.' : '') + (found.length ? ' Your ascents are saved on this device.' : ''), problems.length ? 'err' : 'ok');
   if (found.length) { saveLocal(found); renderSaveBox(); }
   renderSaved();
 }
@@ -211,16 +251,19 @@ async function freshToken(s) {
 async function saveToAccount() {
   const s = session(), out = $('save-msg'), btn = $('save-account');
   const ascents = lastFound.filter(f => f.date).map(({ hill: h, date }) => ({
-    hill_id: h.id, hill_name: h.name, hill_lists: h.lists, height: h.height, region: h.region, date, source: 'gpx' }));
+    hill_id: h.id, hill_name: h.name, hill_lists: h.lists, height: h.height, region: h.region, date, source: 'archive' }));
   btn.disabled = true; out.className = 'p-msg'; out.textContent = 'Saving…';
   try {
     const token = await freshToken(s);
-    const res = await fetch(`${WORKER}/api/ascents`, { method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ user_id: s.user_id, ascents }) });
-    const d = await res.json().catch(() => ({}));
-    if (res.status === 401) throw new Error('auth');
-    if (!res.ok || d.ok === false) throw new Error('server');
+    for (let i = 0; i < ascents.length; i += 200) {
+      const res = await fetch(`${WORKER}/api/ascents`, { method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ user_id: s.user_id, ascents: ascents.slice(i, i + 200) }) });
+      const d = await res.json().catch(() => ({}));
+      if (res.status === 401) throw new Error('auth');
+      if (!res.ok || d.ok === false) throw new Error('server');
+      out.textContent = `Saving… ${Math.min(i + 200, ascents.length)} of ${ascents.length}`;
+    }
     out.textContent = 'Added to your logbook. Ascents already there were skipped.'; out.classList.add('ok');
   } catch (e) {
     out.textContent = e.message === 'auth' ? 'Your Summit sign-in has expired. The hills are still saved on this device.'

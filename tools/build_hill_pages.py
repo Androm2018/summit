@@ -16,8 +16,9 @@ SITE = "https://summitapp.uk"
 OUT = os.path.join(ROOT, "hills")
 
 LIST_NAMES = {"M": "Munro", "MT": "Munro Top", "C": "Corbett", "G": "Graham",
-              "D": "Donald", "W": "Wainwright", "Ma": "Marilyn"}
-LIST_ORDER = ["M", "C", "G", "D", "W", "MT", "Ma"]
+              "D": "Donald", "W": "Wainwright", "Ma": "Marilyn", "F": "Furth", "H": "Hewitt",
+              "N": "Nuttall", "B": "Birkett", "WO": "Outlying Wainwright", "Sy": "Synge"}
+LIST_ORDER = ["M", "C", "G", "D", "F", "W", "WO", "H", "N", "B", "Sy", "MT", "Ma"]
 LIST_PAGES = {"M": "/munro-tracker.html", "C": "/corbett-tracker.html",
               "W": "/wainwright-tracker.html", "Ma": "/marilyn-tracker.html"}
 COUNTRIES = {"S": "Scotland", "E": "England", "W": "Wales", "I": "Ireland",
@@ -144,7 +145,7 @@ def page(title, desc, canonical, body, extra_head=""):
   <a href="/" class="p-logo">{HEAD_LOGO} Summit</a>
   <div class="p-nav-links">
     <a href="/hills/">All hills</a>
-    <a href="/gpx.html">Check a GPX file</a>
+    <a href="/gpx.html">Import your tracks</a>
     <a href="/#waitlist" class="p-cta">Join the waitlist</a>
   </div>
 </nav>
@@ -252,7 +253,7 @@ def hill_page(h, hills, grid_cells):
   <div class="p-cta-box">
     <h2>Climbed {esc(name)}?</h2>
     <p>Summit finds it on your Strava GPS track and logs the date for you, along with every other hill on the walk.</p>
-    <a class="p-btn" href="/gpx.html">Check a GPX file</a><a class="p-link" href="/#waitlist">Join the waitlist</a>
+    <a class="p-btn" href="/gpx.html">Import your tracks</a><a class="p-link" href="/#waitlist">Join the waitlist</a>
   </div>
 </main>"""
     return page(title, desc, f"{SITE}/hills/{slug(h)}.html", body, extra)
@@ -276,12 +277,12 @@ def index_page(hills):
     body = f"""<main class="p-main">
   <img class="p-banner" src="/img/photos/sunset-river-1000.webp" srcset="/img/photos/sunset-river-600.webp 600w, /img/photos/sunset-river-1000.webp 1000w" sizes="(max-width:960px) 100vw, 960px" width="1000" height="1333" style="object-position:50% 38%" alt="" decoding="async"/>
   <h1>Every hill, A to Z</h1>
-  <p class="p-lede">{len(hills):,} hills across Scotland, England, Wales, Ireland and the Isle of Man: {counts['M']} Munros, {counts['C']} Corbetts, {counts['G']} Grahams, {counts['D']} Donalds, {counts['W']} Wainwrights and {counts['Ma']:,} Marilyns.</p>
+  <p class="p-lede">{len(hills):,} hills across Scotland, England, Wales, Ireland and the Isle of Man: {counts['M']} Munros, {counts['C']} Corbetts, {counts['G']} Grahams, {counts['D']} Donalds, {counts['W']} Wainwrights, {counts['H']} Hewitts, {counts['N']} Nuttalls, {counts['B']} Birketts, {counts['Sy']} Synges and {counts['Ma']:,} Marilyns.</p>
   <p class="p-muted" style="margin-bottom:1rem">Jump to: {jump}</p>
   {''.join(sections)}
 </main>"""
-    return page("Every hill A to Z: Munros, Corbetts, Wainwrights and Marilyns | Summit",
-                f"Heights, locations and nearby hills for all {len(hills):,} Munros, Corbetts, Grahams, Donalds, Wainwrights and Marilyns.",
+    return page("Every hill A to Z: Munros, Wainwrights, Hewitts and more | Summit",
+                f"Heights, locations and nearby hills for all {len(hills):,} Munros, Corbetts, Wainwrights, Hewitts, Nuttalls, Birketts, Synges and Marilyns.",
                 f"{SITE}/hills/", body)
 
 
@@ -289,7 +290,7 @@ def sitemap(hills):
     base = [
         ("/", "1.0", "weekly"), ("/munro-tracker.html", "0.9", "monthly"), ("/corbett-tracker.html", "0.8", "monthly"),
         ("/wainwright-tracker.html", "0.8", "monthly"), ("/marilyn-tracker.html", "0.8", "monthly"),
-        ("/hill-bagging-app.html", "0.8", "monthly"), ("/gpx.html", "0.8", "monthly"), ("/demo.html", "0.6", "monthly"),
+        ("/hill-bagging-app.html", "0.8", "monthly"), ("/gpx.html", "0.8", "monthly"), ("/year.html", "0.7", "monthly"), ("/demo.html", "0.6", "monthly"),
         ("/hills/", "0.8", "monthly"), ("/contact.html", "0.5", "monthly"), ("/privacy.html", "0.3", "yearly"),
         ("/terms.html", "0.3", "yearly"), ("/blog.html", "0.8", "weekly"),
         ("/blog/how-to-track-munros-with-strava.html", "0.8", "monthly"),
@@ -300,7 +301,7 @@ def sitemap(hills):
     today = datetime.date.today().isoformat()
     rows = [f"  <url><loc>{SITE}{p}</loc><lastmod>{today}</lastmod><priority>{pr}</priority><changefreq>{cf}</changefreq></url>" for p, pr, cf in base]
     for h in sorted(hills, key=slug):
-        pr = "0.6" if any(l in h["lists"] for l in ("M", "C", "W")) else "0.4"
+        pr = "0.6" if any(l in h["lists"] for l in ("M", "C", "W", "H", "F")) else "0.4"
         rows.append(f"  <url><loc>{SITE}/hills/{slug(h)}.html</loc><lastmod>{today}</lastmod><priority>{pr}</priority><changefreq>yearly</changefreq></url>")
     return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(rows) + "\n</urlset>\n"
 

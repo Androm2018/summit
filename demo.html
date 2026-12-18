@@ -33,7 +33,7 @@
     Summit
   </a>
   <div class="p-nav-links">
-    <a href="/gpx.html">Check a GPX file</a>
+    <a href="/gpx.html">Import your tracks</a>
     <a href="/hills/">All hills</a>
     <a href="/#waitlist" class="p-cta">Join the waitlist</a>
   </div>
@@ -63,7 +63,7 @@
   <div class="p-cta-box">
     <h2>Start your own</h2>
     <p>Summit reads your Strava history and builds this for you. Connections are full while Strava reviews our request for more, so join the waitlist and we’ll email you when there’s room.</p>
-    <a class="p-btn" href="/#waitlist">Join the waitlist</a><a class="p-link" href="/gpx.html">Or check a GPX file now</a>
+    <a class="p-btn" href="/#waitlist">Join the waitlist</a><a class="p-link" href="/gpx.html">Or import your Strava archive now</a>
   </div>
 </main>
 
@@ -77,7 +77,7 @@
 </footer>
 
 <script>
-const LIST_NAMES = { M: 'Munro', MT: 'Munro Top', C: 'Corbett', G: 'Graham', D: 'Donald', W: 'Wainwright', Ma: 'Marilyn' };
+const LIST_NAMES = { M: 'Munro', C: 'Corbett', G: 'Graham', D: 'Donald', F: 'Furth', W: 'Wainwright', WO: 'Outlying Wainwright', H: 'Hewitt', N: 'Nuttall', B: 'Birkett', Sy: 'Synge', MT: 'Munro Top', Ma: 'Marilyn' };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function slug(h) { return h.name.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') + '-' + h.id; }
 let LOG = [];

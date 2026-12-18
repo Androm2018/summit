@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<title>Your year on the hills — Summit</title>
+<meta name="description" content="Your year of hill bagging in one story: the summits you stood on, your biggest day, your highest hill and a map of it all, ready to share."/>
+<link rel="canonical" href="https://summitapp.uk/year.html"/>
+<link rel="icon" href="/favicon-32.png" sizes="32x32"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<meta property="og:title" content="Your year on the hills, by Summit"/>
+<meta property="og:description" content="The summits you stood on, your biggest day and a map of it all, ready to share."/>
+<meta property="og:image" content="https://summitapp.uk/summit-og-1200x630.jpg"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/pages.css"/>
+<script defer src="/analytics.js"></script>
+<link rel="stylesheet" href="/site.css"/>
+<script src="/theme.js"></script>
+<style>
+.yr-body{background:#0E1517;color:#E9EEEA;min-height:100vh}
+.yr-body .p-nav{background:#0E1517!important;border-color:#1E2E32}
+.yr-body .p-logo,.yr-body .p-nav-links a{color:#E9EEEA}
+.yr-wrap{max-width:1040px;margin:0 auto;padding:1.4rem 4% 3rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,26rem);gap:2.5rem;align-items:start}
+.yr-side h1{font-family:var(--disp);font-size:clamp(2.4rem,4.4vw,3.6rem);line-height:.95;margin:.6rem 0 1rem;color:#E9EEEA}
+.yr-side p{color:#B7C6C9;max-width:30em}
+.yr-pick{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.2rem 0 .6rem}
+.yr-pick button{font:500 .95rem var(--text-f);background:#142023;border:1px solid #2A4047;color:#E9EEEA;padding:.55rem .9rem;border-radius:999px;cursor:pointer;min-height:44px}
+.yr-pick button[aria-pressed="true"]{background:#F0A35E;border-color:#F0A35E;color:#1A1208}
+.yr-label{font-size:.85rem;color:#8DA0A4;margin-top:1rem}
+.yr-note{font-size:.92rem;color:#8DA0A4;margin-top:1rem}
+.yr-note a{color:#6FB3DE}
+/* the story */
+.yr-stage{position:relative;width:100%;max-width:26rem;aspect-ratio:9/16;max-height:calc(100vh - 7rem);margin:0 auto;border-radius:22px;overflow:hidden;background:#101B1E;box-shadow:0 30px 80px rgba(0,0,0,.5);isolation:isolate}
+.yr-bars{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:4px;z-index:5}
+.yr-bars span{flex:1;height:3px;border-radius:2px;background:rgba(233,238,234,.25);overflow:hidden}
+.yr-bars span i{display:block;height:100%;width:0;background:#E9EEEA}
+.yr-bars span.done i{width:100%}
+.yr-bars span.on i{animation:yrfill var(--dur,6s) linear forwards}
+@keyframes yrfill{to{width:100%}}
+.yr-slide{position:absolute;inset:0;padding:3.2rem 1.6rem 3rem;display:flex;flex-direction:column;justify-content:center;gap:.8rem;animation:yrin .5s ease both}
+@keyframes yrin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.yr-bg{position:absolute;inset:0;z-index:-1;opacity:.55}
+.yr-kick{font-size:.95rem;color:#F0A35E;font-weight:600}
+.yr-big{font-family:var(--disp);font-weight:700;font-size:clamp(4.5rem,24vw,7.5rem);line-height:.85;letter-spacing:-.01em}
+.yr-h{font-family:var(--disp);font-weight:700;font-size:clamp(1.9rem,8.5vw,2.6rem);line-height:1}
+.yr-p{font-size:1.05rem;color:#C3CFD1;line-height:1.45}
+.yr-list{list-style:none;display:grid;gap:.45rem;margin-top:.4rem}
+.yr-list li{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid rgba(233,238,234,.12);padding-bottom:.4rem;font-size:1rem}
+.yr-list li b{font-family:var(--disp);font-size:1.3rem}
+.yr-months{display:flex;align-items:flex-end;gap:5px;height:9rem;margin-top:.8rem}
+.yr-months div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.yr-months i{display:block;width:100%;background:#2F4A52;border-radius:3px 3px 0 0;min-height:2px}
+.yr-months i.top{background:#F0A35E}
+.yr-months small{font-size:.7rem;color:#8DA0A4}
+.yr-map{width:100%;flex:1;min-height:0}
+.yr-nav{position:absolute;inset:0;display:flex;z-index:4}
+.yr-nav button{flex:1;background:none;border:0;cursor:pointer;color:transparent}
+.yr-nav button:first-child{flex:.45}
+.yr-nav button:focus-visible{outline:3px solid #6FB3DE;outline-offset:-6px}
+.yr-share{position:relative;z-index:6;display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+.yr-share button,.yr-share a{font:600 1rem var(--text-f);border:0;border-radius:12px;padding:.8rem 1.1rem;cursor:pointer;text-decoration:none;min-height:44px}
+.yr-share .main{background:#F0A35E;color:#1A1208}
+.yr-share .alt{background:#24373C;color:#E9EEEA}
+.yr-empty{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:2rem;gap:1rem;text-align:left}
+.yr-foot{position:absolute;left:1.6rem;bottom:1.1rem;font-size:.8rem;color:#8DA0A4;z-index:3}
+@media (max-width:820px){
+  .yr-wrap{grid-template-columns:minmax(0,1fr);gap:1.2rem;padding-top:.8rem}
+  .yr-side h1{font-size:2.2rem;margin-top:0}
+  .yr-stage{max-height:calc(100svh - 6rem)}
+}
+@media (prefers-reduced-motion:reduce){.yr-slide{animation:none}.yr-bars span.on i{animation:none;width:100%}}
+</style>
+</head>
+<body class="yr-body">
+<nav class="p-nav">
+  <a href="/" class="p-logo"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><polygon points="16,5 29,27 3,27" fill="none" stroke="#6FB3DE" stroke-width="2.4" stroke-linejoin="round"/><circle cx="16" cy="19.5" r="2.6" fill="#6FB3DE"/></svg> Summit</a>
+  <div class="p-nav-links"><a href="/gpx.html">Import your archive</a><a href="/#waitlist" class="p-cta">Join the waitlist</a></div>
+</nav>
+
+<main class="yr-wrap">
+  <section class="yr-side" aria-labelledby="yr-title">
+    <h1 id="yr-title">Your year on the hills</h1>
+    <p>Every summit you stood on, your biggest day and your highest hill, as a story you can share. Tap the right side to move on, the left to go back.</p>
+    <p class="yr-label" id="src-label">Whose hills</p>
+    <div class="yr-pick" role="group" aria-labelledby="src-label" id="src-pick"></div>
+    <p class="yr-label" id="year-label">Year</p>
+    <div class="yr-pick" role="group" aria-labelledby="year-label" id="year-pick"></div>
+    <p class="yr-note" id="src-note"></p>
+  </section>
+
+  <section aria-label="Year in review story">
+    <div class="yr-stage" id="stage" tabindex="0" aria-roledescription="story" aria-live="polite">
+      <div class="yr-bars" id="bars" aria-hidden="true"></div>
+      <div id="slide"></div>
+      <div class="yr-nav" id="tapnav">
+        <button type="button" id="prev" aria-label="Previous">Previous</button>
+        <button type="button" id="next" aria-label="Next">Next</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const WORKER = 'https://summit-api.andro-mathewson95.workers.dev';
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const LONGMON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const LIST_NAMES = { M:'Munros', C:'Corbetts', G:'Grahams', D:'Donalds', F:'Furths', W:'Wainwrights', WO:'Outlying Wainwrights', H:'Hewitts', N:'Nuttalls', B:'Birketts', Sy:'Synges', MT:'Munro Tops', Ma:'Marilyns' };
+const LIST_ORDER = ['M','C','G','D','F','W','WO','H','N','B','Sy','MT','Ma'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n).toLocaleString('en-GB');
+const readJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// "14 Sep 2025" (Summit's format) or ISO; returns {y, m, d, t} or null
+function parseDate(s) {
+  if (!s) return null;
+  const m = String(s).match(/^(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})/);
+  if (m) { const mi = MON.findIndex(x => x.toLowerCase() === m[2].toLowerCase()); if (mi >= 0) return { y: +m[3], m: mi, d: +m[1], t: Date.UTC(+m[3], mi, +m[1]) }; }
+  const t = Date.parse(s); if (isNaN(t)) return null;
+  const dt = new Date(t); return { y: dt.getUTCFullYear(), m: dt.getUTCMonth(), d: dt.getUTCDate(), t: Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate()) };
+}
+const dayLabel = p => `${p.d} ${LONGMON[p.m]}`;
+
+let HILLS = [], BY_ID = new Map(), SOURCES = {}, source = null, year = null, slides = [], idx = 0, timer = null;
+
+async function loadSources() {
+  const out = {};
+  const s = readJSON('summit_session', null);
+  if (s?.user_id) {
+    try {
+      let token = s.access_token;
+      if (s.expires_at - Date.now() / 1000 < 300) {
+        const r = await fetch(`${WORKER}/auth/strava/refresh`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: s.refresh_token }) });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d.access_token) { Object.assign(s, { access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at }); localStorage.setItem('summit_session', JSON.stringify(s)); token = d.access_token; }
+      }
+      const res = await fetch(`${WORKER}/api/ascents?user_id=${encodeURIComponent(s.user_id)}`, { headers: { Authorization: `Bearer ${token}` } });
+      const rows = await res.json();
+      if (res.ok && Array.isArray(rows) && rows.length) out.account = { label: 'My Summit logbook', rows: rows.filter(a => !a.deleted_at).map(a => ({ hill_id: a.hill_id, date: a.date })) };
+    } catch {}
+  }
+  const local = readJSON('summit_gpx_log', []);
+  if (local.length) out.device = { label: 'Imported on this device', rows: local };
+  const demo = await fetch('/demo-logbook.json').then(r => r.json()).catch(() => []);
+  out.example = { label: 'An example logbook', rows: demo, example: true };
+  return out;
+}
+
+function ascentsFor(src) {
+  return SOURCES[src].rows.map(r => ({ hill: BY_ID.get(r.hill_id), p: parseDate(r.date) })).filter(a => a.hill && a.p);
+}
+
+function buildStats(all, Y) {
+  const yr = all.filter(a => a.p.y === Y);
+  const firstEver = new Map();
+  for (const a of all) { const f = firstEver.get(a.hill.id); if (!f || a.p.t < f) firstEver.set(a.hill.id, a.p.t); }
+  const distinct = new Map(); for (const a of yr) distinct.set(a.hill.id, a.hill);
+  const hills = [...distinct.values()];
+  const newHills = hills.filter(h => new Date(firstEver.get(h.id)).getUTCFullYear() === Y);
+  const days = new Map();
+  for (const a of yr) { const k = a.p.t; if (!days.has(k)) days.set(k, { p: a.p, hills: new Map() }); days.get(k).hills.set(a.hill.id, a.hill); }
+  const dayList = [...days.values()].map(d => ({ p: d.p, hills: [...d.hills.values()].sort((a, b) => b.height - a.height) }));
+  const biggest = dayList.slice().sort((a, b) => b.hills.length - a.hills.length || b.hills.reduce((s, h) => s + h.height, 0) - a.hills.reduce((s, h) => s + h.height, 0))[0];
+  const highest = hills.slice().sort((a, b) => b.height - a.height)[0];
+  const months = Array(12).fill(0); for (const d of dayList) months[d.p.m] += d.hills.length;
+  const topMonth = months.indexOf(Math.max(...months));
+  const sumHeight = yr.reduce((s, a) => s + a.hill.height, 0);
+  const lists = LIST_ORDER.map(c => ({ c, n: hills.filter(h => h.lists.includes(c)).length })).filter(x => x.n);
+  const munrosToDate = new Set(all.filter(a => a.p.y <= Y && a.hill.lists.includes('M')).map(a => a.hill.id)).size;
+  const ordered = yr.slice().sort((a, b) => a.p.t - b.p.t);
+  return { Y, yr, hills, newHills, dayList, biggest, highest, months, topMonth, sumHeight, lists, munrosToDate, first: ordered[0], last: ordered[ordered.length - 1] };
+}
+
+// faint contour rings behind a slide
+const rings = (cx, cy, c = '#2F4A52') => `<svg class="yr-bg" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="${c}" stroke-width="1">${[40,80,125,175,230,290,355].map((r, i) => `<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r * .72}" ${i === 3 ? 'stroke="#B9692C" stroke-opacity=".8"' : ''}/>`).join('')}</g></svg>`;
+
+function mapSvg(st, w = 300, h = 380) {
+  const lat0 = 51.3, lat1 = 58.8, lng0 = -10.6, lng1 = 1.9, k = Math.cos(55 * Math.PI / 180);
+  const sx = w / ((lng1 - lng0) * k), sy = h / (lat1 - lat0), s = Math.min(sx, sy);
+  const ox = (w - (lng1 - lng0) * k * s) / 2, oy = (h - (lat1 - lat0) * s) / 2;
+  const P = hh => [ox + (hh.lng - lng0) * k * s, oy + (lat1 - hh.lat) * s];
+  const all = HILLS.map(hh => { const [x, y] = P(hh); return `M${x.toFixed(1)} ${y.toFixed(1)}h.01`; }).join('');
+  const mine = st.hills.map(hh => { const [x, y] = P(hh); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="#F0A35E"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="#F0A35E" opacity=".18"/>`; }).join('');
+  return `<svg class="yr-map" viewBox="0 0 ${w} ${h}" role="img" aria-label="Map of the ${st.hills.length} hills you climbed in ${st.Y}"><path d="${all}" stroke="#3E5C64" stroke-width="2.2" stroke-linecap="round"/>${mine}</svg>`;
+}
+
+function buildSlides(st, example) {
+  const S = [];
+  const who = example ? 'This walker’s' : 'Your';
+  if (!st.yr.length) {
+    return [{ html: `${rings(180, 300)}<p class="yr-kick">${st.Y}</p><p class="yr-h">No summits logged in ${st.Y} yet.</p><p class="yr-p">Import your Strava archive and Summit will find every hill you climbed.</p><div class="yr-share"><a class="main" href="/gpx.html">Import your archive</a></div>`, dur: 0 }];
+  }
+  S.push({ html: `${rings(260, 180)}<p class="yr-kick">${example ? 'An example' : 'Summit'} · ${st.Y}</p><p class="yr-h" style="font-size:clamp(2.8rem,13vw,4rem)">${who} year on the hills</p><p class="yr-p">${fmt(st.dayList.length)} day${st.dayList.length === 1 ? '' : 's'} out. Let’s see where ${example ? 'they' : 'you'} went.</p>` });
+  S.push({ html: `${rings(90, 420)}<p class="yr-kick">${example ? 'They' : 'You'} stood on</p><p class="yr-big" data-count="${st.hills.length}">${st.hills.length}</p><p class="yr-h">summit${st.hills.length === 1 ? '' : 's'}</p><p class="yr-p">${st.newHills.length === st.hills.length ? 'Every one of them new.' : `${st.newHills.length} of them for the first time.`}</p>` });
+  if (st.highest) S.push({ html: `${rings(180, 120)}<p class="yr-kick">The highest point of ${st.Y}</p><p class="yr-h">${esc(st.highest.name)}</p><p class="yr-big" style="font-size:clamp(3.6rem,19vw,5.6rem)">${fmt(Math.round(st.highest.height))}<span style="font-size:.4em"> m</span></p><p class="yr-p">${esc(st.highest.region.replace(/^\w+:\s*/, ''))}</p>` });
+  if (st.biggest && st.biggest.hills.length > 1) S.push({ html: `${rings(300, 520)}<p class="yr-kick">Biggest day · ${dayLabel(st.biggest.p)}</p><p class="yr-h">${st.biggest.hills.length} summits in one day</p><ul class="yr-list">${st.biggest.hills.slice(0, 6).map(h => `<li><span>${esc(h.name)}</span><b>${Math.round(h.height)} m</b></li>`).join('')}</ul>` });
+  const mx = Math.max(...st.months);
+  S.push({ html: `${rings(60, 140)}<p class="yr-kick">${example ? 'Their' : 'Your'} busiest month</p><p class="yr-h">${LONGMON[st.topMonth]}</p><p class="yr-p">${st.months[st.topMonth]} summit${st.months[st.topMonth] === 1 ? '' : 's'} in a single month.</p><div class="yr-months" aria-hidden="true">${st.months.map((n, i) => `<div><i class="${i === st.topMonth ? 'top' : ''}" style="height:${mx ? Math.max(2, n / mx * 100) : 2}%"></i><small>${MON[i][0]}</small></div>`).join('')}</div>` });
+  S.push({ html: `<p class="yr-kick">Lists ticked in ${st.Y}</p><ul class="yr-list">${st.lists.slice(0, 7).map(x => `<li><span>${LIST_NAMES[x.c]}</span><b>${x.n}</b></li>`).join('')}</ul>${st.munrosToDate ? `<p class="yr-p" style="margin-top:.6rem">${st.munrosToDate} of 282 Munros bagged so far. ${282 - st.munrosToDate} to go.</p>` : ''}` });
+  const ev = st.sumHeight / 8849, nev = st.sumHeight / 1345;
+  S.push({ html: `${rings(180, 560)}<p class="yr-kick">Add up every summit height</p><p class="yr-big" style="font-size:clamp(3.4rem,17vw,5rem)">${fmt(Math.round(st.sumHeight))} m</p><p class="yr-p">${ev >= 1 ? `That’s Everest ${ev.toFixed(1)} times over.` : `That’s ${nev.toFixed(1)} Ben Nevises stacked up.`}</p>` });
+  S.push({ html: `<p class="yr-kick">Where ${example ? 'they' : 'you'} went</p>${mapSvg(st)}<p class="yr-p">${st.hills.length} summit${st.hills.length === 1 ? '' : 's'}, from ${esc(st.first.hill.name)} in ${LONGMON[st.first.p.m]} to ${esc(st.last.hill.name)} in ${LONGMON[st.last.p.m]}.</p>` });
+  S.push({ html: `${rings(260, 200)}<p class="yr-kick">${st.Y} on the hills</p><p class="yr-h" style="font-size:clamp(2.4rem,11vw,3.4rem)">${st.hills.length} summits · ${st.dayList.length} days · ${fmt(Math.round(st.highest.height))} m top</p><p class="yr-p">Share it, or keep it for the logbook.</p><div class="yr-share"><button type="button" class="main" id="share-btn">Share my year</button><button type="button" class="alt" id="dl-btn">Save image</button></div>`, dur: 0, final: true });
+  return S;
+}
+
+function show(i) {
+  idx = Math.max(0, Math.min(i, slides.length - 1));
+  const s = slides[idx];
+  $('slide').innerHTML = `<div class="yr-slide">${s.html}</div><p class="yr-foot">summitapp.uk</p>`;
+  $('bars').innerHTML = slides.map((_, j) => `<span class="${j < idx ? 'done' : j === idx ? 'on' : ''}"><i></i></span>`).join('');
+  const dur = s.dur === 0 ? 0 : 6000;
+  $('bars').style.setProperty('--dur', (dur || 1) + 'ms');
+  if (s.dur === 0) $('bars').querySelectorAll('span')[idx]?.classList.replace('on', 'done');
+  clearTimeout(timer);
+  if (dur && !REDUCED) timer = setTimeout(() => show(idx + 1), dur);
+  $('tapnav').style.pointerEvents = s.final ? 'none' : '';
+  if (s.final) { $('share-btn').onclick = share; $('dl-btn').onclick = download; }
+  const big = $('slide').querySelector('[data-count]');
+  if (big && !REDUCED) { const n = +big.dataset.count, t0 = performance.now(); const step = t => { const k = Math.min(1, (t - t0) / 900); big.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+}
+
+let STATS = null;
+function render() {
+  const all = ascentsFor(source);
+  STATS = buildStats(all, year);
+  slides = buildSlides(STATS, SOURCES[source].example);
+  show(0);
+}
+
+function pickers() {
+  const keys = Object.keys(SOURCES);
+  if (!source) source = keys.find(k => k !== 'example') || 'example';
+  $('src-pick').innerHTML = keys.map(k => `<button type="button" data-k="${k}" aria-pressed="${k === source}">${SOURCES[k].label}</button>`).join('');
+  $('src-pick').querySelectorAll('button').forEach(b => b.onclick = () => { source = b.dataset.k; year = null; pickers(); });
+  const years = [...new Set(ascentsFor(source).map(a => a.p.y))].sort((a, b) => b - a);
+  const thisYear = new Date().getFullYear();
+  if (!years.includes(thisYear)) years.unshift(thisYear);
+  if (year == null) {
+    const has = y => ascentsFor(source).some(a => a.p.y === y);
+    const early = new Date().getMonth() < 2;          // in January and February, last year is the one to look back on
+    year = early && has(thisYear - 1) ? thisYear - 1 : has(thisYear) ? thisYear : (years.find(y => y !== thisYear) ?? thisYear);
+  }
+  $('year-pick').innerHTML = years.slice(0, 8).map(y => `<button type="button" data-y="${y}" aria-pressed="${y === year}">${y}</button>`).join('');
+  $('year-pick').querySelectorAll('button').forEach(b => b.onclick = () => { year = +b.dataset.y; pickers(); });
+  $('src-note').innerHTML = source === 'example'
+    ? 'This is a real Summit logbook, shown as an example. <a href="/gpx.html">Import your Strava archive</a> to see your own year.'
+    : source === 'device' ? 'Built from the walks you imported in this browser. Nothing has been uploaded.' : 'Built from your Summit logbook.';
+  render();
+}
+
+// ---------- share image (1080 × 1920) ----------
+async function drawImage() {
+  await document.fonts.ready;
+  const st = STATS, W = 1080, H = 1920, c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = '#0E1517'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#22363B'; g.lineWidth = 2;
+  for (const r of [120, 240, 370, 510, 660, 820]) { g.beginPath(); g.ellipse(820, 420, r, r * .72, 0, 0, Math.PI * 2); g.stroke(); }
+  g.strokeStyle = '#B9692C'; g.globalAlpha = .7; g.beginPath(); g.ellipse(820, 420, 510, 367, 0, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1;
+  const t = (txt, x, y, font, color, align = 'left') => { g.font = font; g.fillStyle = color; g.textAlign = align; g.fillText(txt, x, y); };
+  t(`${st.Y} on the hills`, 90, 230, '600 54px Barlow', '#F0A35E');
+  t(String(st.hills.length), 80, 560, '700 360px "Barlow Condensed"', '#E9EEEA');
+  t(st.hills.length === 1 ? 'summit' : 'summits', 90, 660, '700 96px "Barlow Condensed"', '#E9EEEA');
+  const rows = [[`${st.dayList.length}`, 'days out'], [`${fmt(Math.round(st.highest.height))} m`, `highest: ${st.highest.name}`], [`${st.newHills.length}`, 'new to me']];
+  rows.forEach(([a, b], i) => { const y = 800 + i * 120; t(a, 90, y, '700 84px "Barlow Condensed"', '#E9EEEA'); g.font = '500 38px Barlow'; let label = b; while (g.measureText(label).width > 560 && label.length > 8) label = label.slice(0, -2); if (label !== b) label += '…'; t(label, 420, y - 8, '500 38px Barlow', '#B7C6C9'); });
+  // dot map
+  const lat0 = 51.3, lat1 = 58.8, lng0 = -10.6, lng1 = 1.9, k = Math.cos(55 * Math.PI / 180), mw = 900, mh = 620, s = Math.min(mw / ((lng1 - lng0) * k), mh / (lat1 - lat0));
+  const ox = 90 + (mw - (lng1 - lng0) * k * s) / 2, oy = 1140;
+  const P = hh => [ox + (hh.lng - lng0) * k * s, oy + (lat1 - hh.lat) * s];
+  g.fillStyle = '#34515A'; for (const hh of HILLS) { const [x, y] = P(hh); g.fillRect(x - 1.5, y - 1.5, 3, 3); }
+  for (const hh of st.hills) { const [x, y] = P(hh); g.fillStyle = 'rgba(240,163,94,.2)'; g.beginPath(); g.arc(x, y, 18, 0, 7); g.fill(); g.fillStyle = '#F0A35E'; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); }
+  t('Summit', 90, 1840, '700 64px "Barlow Condensed"', '#E9EEEA');
+  t('summitapp.uk', W - 90, 1840, '500 40px Barlow', '#8DA0A4', 'right');
+  return new Promise(r => c.toBlob(r, 'image/png'));
+}
+async function share() {
+  const blob = await drawImage();
+  const file = new File([blob], `summit-${STATS.Y}-on-the-hills.png`, { type: 'image/png' });
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: `My ${STATS.Y} on the hills`, text: `${STATS.hills.length} summits in ${STATS.Y}. Find yours at summitapp.uk` }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  saveBlob(blob);
+}
+async function download() { saveBlob(await drawImage()); }
+function saveBlob(blob) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `summit-${STATS.Y}-on-the-hills.png`;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+$('prev').onclick = () => show(idx - 1);
+$('next').onclick = () => show(idx + 1);
+$('stage').addEventListener('keydown', e => { if (e.key === 'ArrowRight') { show(idx + 1); e.preventDefault(); } if (e.key === 'ArrowLeft') { show(idx - 1); e.preventDefault(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(timer); });
+
+(async () => {
+  $('slide').innerHTML = '<div class="yr-slide"><p class="yr-p">Loading your hills…</p></div>';
+  HILLS = await fetch('/hills.json').then(r => r.json());
+  BY_ID = new Map(HILLS.map(h => [h.id, h]));
+  SOURCES = await loadSources();
+  const want = new URLSearchParams(location.search).get('source');
+  if (want && SOURCES[want]) source = want;
+  pickers();
+})();
+</script>
+</body>
+</html>

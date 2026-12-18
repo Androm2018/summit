@@ -13,6 +13,13 @@ const PRICES = {
   lifetime: 'price_1TL8E2AJ15Y5qT8gVNlIcyGa',
 };
 
+// Current subscription prices, in pence. Checkout charges these directly,
+// attached to the same Stripe product as the old price, so no new Stripe price is needed.
+const PLAN_PRICES = {
+  monthly: { amount: 100, interval: 'month', name: 'Summit Premium (monthly)' },
+  annual:  { amount: 999, interval: 'year',  name: 'Summit Premium (annual)' },
+};
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -401,13 +408,26 @@ export default {
         mode:               isLifetime ? 'payment' : 'subscription',
         success_url:        `${APP_URL}?upgraded=true&plan=${plan}&session_id={CHECKOUT_SESSION_ID}`,
         cancel_url:         `${APP_URL}?upgraded=false`,
-        'line_items[0][price]':    priceId,
         'line_items[0][quantity]': '1',
         'metadata[user_id]':       user_id || '',
         'metadata[athlete_id]':    athlete_id || '',
         'metadata[plan]':          plan,
         allow_promotion_codes:     'true',
       };
+
+      const planPrice = PLAN_PRICES[plan];
+      if (planPrice) {
+        // Reuse the product behind the old price so reports stay in one place.
+        const old = await stripe('GET', `/prices/${priceId}`);
+        const product = old.ok && old.data?.product;
+        sessionParams['line_items[0][price_data][currency]']            = 'gbp';
+        sessionParams['line_items[0][price_data][unit_amount]']         = String(planPrice.amount);
+        sessionParams['line_items[0][price_data][recurring][interval]'] = planPrice.interval;
+        if (product) sessionParams['line_items[0][price_data][product]'] = product;
+        else sessionParams['line_items[0][price_data][product_data][name]'] = planPrice.name;
+      } else {
+        sessionParams['line_items[0][price]'] = priceId;
+      }
 
       if (customerId) sessionParams.customer = customerId;
       if (!isLifetime) {

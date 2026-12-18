@@ -4,10 +4,10 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Summit — Hill Bagging App That Finds Your Munros in Strava</title>
-<meta name="description" content="Connect Strava and Summit finds every Munro, Corbett, Wainwright and Marilyn you’ve climbed from your whole GPS history. Free for Munros, or check a GPX file now."/>
+<meta name="description" content="Connect Strava and Summit finds every Munro, Corbett, Wainwright and Marilyn you’ve climbed from your whole GPS history. Free for Munros, or import your Strava archive now."/>
 <link rel="canonical" href="https://summitapp.uk/"/>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Summit", "url": "https://summitapp.uk/", "description": "Hill-bagging logbook that finds Munros, Corbetts, Wainwrights and Marilyns in your Strava GPS history."}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Summit", "url": "https://summitapp.uk/", "applicationCategory": "SportsApplication", "operatingSystem": "Web, iOS, Android (browser)", "browserRequirements": "Requires a modern web browser", "description": "Connect Strava and Summit checks every GPS track against 2,548 British and Irish hill summits, logging each Munro, Corbett, Graham, Donald, Wainwright and Marilyn you have climbed.", "image": "https://summitapp.uk/summit-og-1200x630.jpg", "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "GBP"}, {"@type": "Offer", "name": "Premium (annual)", "price": "25", "priceCurrency": "GBP"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Summit", "url": "https://summitapp.uk/", "applicationCategory": "SportsApplication", "operatingSystem": "Web, iOS, Android (browser)", "browserRequirements": "Requires a modern web browser", "description": "Connect Strava and Summit checks every GPS track against 3,396 British and Irish hill summits, logging each Munro, Corbett, Graham, Donald, Wainwright and Marilyn you have climbed.", "image": "https://summitapp.uk/summit-og-1200x630.jpg", "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "GBP"}, {"@type": "Offer", "name": "Premium (annual)", "price": "9.99", "priceCurrency": "GBP"}]}</script>
 <!-- Favicons -->
 <link rel="manifest" href="/manifest.json"/>
 <meta name="theme-color" content="#1E2A2F"/>
@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
 <!-- Social share preview -->
 <meta property="og:title" content="Summit — every hill you’ve climbed, found in your Strava"/>
-<meta property="og:description" content="Connect Strava and Summit automatically detects every summit you've climbed. Free for Munros. Premium unlocks all 7 hill lists."/>
+<meta property="og:description" content="Connect Strava and Summit automatically detects every summit you've climbed. Free for Munros. Premium unlocks all 13 hill lists."/>
 <meta property="og:url" content="https://summitapp.uk/"/>
 <meta property="og:type" content="website"/>
 <meta property="og:image" content="https://summitapp.uk/summit-og-1200x630.jpg"/>
@@ -1147,7 +1147,7 @@ textarea.form-input{resize:vertical;min-height:80px}
           </div>
           <p class="l-wait-msg" id="wait-msg" role="status" aria-live="polite"></p>
         </form>
-        <p class="l-try">While you wait: <a href="/gpx.html">check a GPX file for hills</a> or <a href="/demo.html">browse an example logbook</a>.</p>
+        <p class="l-try">No need to wait: <a href="/gpx.html">drop in your Strava archive</a> to find every hill you’ve climbed, then <a href="/year.html">see your year on the hills</a>.</p>
         <div class="l-signin">
           <span>Already on Summit?</span>
           <button type="button" class="strava-official" onclick="connectStrava()" aria-label="Connect with Strava">
@@ -1226,7 +1226,7 @@ textarea.form-input{resize:vertical;min-height:80px}
   </header>
 
   <section class="l-lists" aria-label="Hill lists covered">
-    <p><strong>2,548 hills across 7 lists</strong>, from the Database of British and Irish Hills: Munros, Corbetts, Grahams, Wainwrights, Marilyns and more.</p>
+    <p><strong>3,396 hills across 13 lists</strong>, from the Database of British and Irish Hills: Munros, Corbetts, Grahams, Wainwrights, Hewitts, Nuttalls, Birketts, Synges, Marilyns and more.</p>
   </section>
 
   <section class="l-features">
@@ -1286,7 +1286,7 @@ textarea.form-input{resize:vertical;min-height:80px}
         <li>
           <span class="l-wp" aria-hidden="true">2</span>
           <h3>Summit scans your walks</h3>
-          <p>Every GPS point is checked against 2,548 UK summits. Years of walks take minutes.</p>
+          <p>Every GPS point is checked against 3,396 British and Irish summits. Years of walks take minutes.</p>
         </li>
         <li>
           <span class="l-wp l-wp-top" aria-hidden="true">
@@ -1301,8 +1301,8 @@ textarea.form-input{resize:vertical;min-height:80px}
 
   <section id="pricing" class="l-pricing">
     <div class="l-wrap">
-      <h2 class="l-h2">Free for Munros. £25 a year for every list.</h2>
-      <p class="l-sub">Upgrading unlocks all 7 lists, your complete Strava history and the full leaderboard.</p>
+      <h2 class="l-h2">Free for Munros. £9.99 a year for every list.</h2>
+      <p class="l-sub">Your whole Strava history is free. Upgrading unlocks all 13 hill lists, from Corbetts to Hewitts and Synges, plus badges and the full leaderboard.</p>
 
       <div class="l-plans">
         <div class="l-plan">
@@ -1313,7 +1313,7 @@ textarea.form-input{resize:vertical;min-height:80px}
             <li>Munros (282 hills)</li>
             <li>Strava summit detection</li>
             <li>Log ascents by hand</li>
-            <li class="l-no">Last 50 activities only</li>
+            <li>Your whole Strava history</li>
             <li class="l-no">Other lists locked</li>
           </ul>
           <button onclick="getStarted()" class="l-plan-btn">Get started free</button>
@@ -1322,11 +1322,11 @@ textarea.form-input{resize:vertical;min-height:80px}
         <div class="l-plan l-plan-main">
           <p class="l-plan-flag">Most popular</p>
           <h3>Annual</h3>
-          <p class="l-price">£25</p>
-          <p class="l-per">a year, 31% less than monthly</p>
+          <p class="l-price">£9.99</p>
+          <p class="l-per">a year, 17% less than monthly</p>
           <ul>
-            <li>All 7 hill lists</li>
-            <li>Full Strava history</li>
+            <li>All 13 hill lists</li>
+            <li>Full leaderboard</li>
             <li>Excel import</li>
             <li>Badges and awards</li>
             <li>Priority support</li>
@@ -1336,11 +1336,11 @@ textarea.form-input{resize:vertical;min-height:80px}
 
         <div class="l-plan">
           <h3>Monthly</h3>
-          <p class="l-price">£3</p>
+          <p class="l-price">£1</p>
           <p class="l-per">a month, cancel any time</p>
           <ul>
-            <li>All 7 hill lists</li>
-            <li>Full Strava history</li>
+            <li>All 13 hill lists</li>
+            <li>Full leaderboard</li>
             <li>Excel import</li>
             <li>Badges and awards</li>
             <li>14-day money-back guarantee</li>
@@ -1389,7 +1389,7 @@ textarea.form-input{resize:vertical;min-height:80px}
         <a href="/marilyn-tracker.html">Marilyn tracker</a>
         <a href="/hill-bagging-app.html">Hill bagging app</a>
         <a href="/hills/">Every hill, A to Z</a>
-        <a href="/gpx.html">Check a GPX file</a>
+        <a href="/gpx.html">Import your tracks</a>
         <a href="/demo.html">Example logbook</a>
       </nav>
       <nav aria-label="Help and legal">
@@ -1424,6 +1424,15 @@ textarea.form-input{resize:vertical;min-height:80px}
         <button class="nav-item nav-premium-gate" data-list="G" onclick="premiumGate('grahams')"><span class="nav-item-icon">◇</span>Grahams<span class="nav-count">0/231</span></button>
         <button class="nav-item nav-premium-gate" data-list="W" onclick="premiumGate('wainwrights')"><span class="nav-item-icon">◻</span>Wainwrights<span class="nav-count">0/214</span></button>
         <button class="nav-item nav-premium-gate" data-list="Ma" onclick="premiumGate('marilyns')"><span class="nav-item-icon">○</span>Marilyns<span class="nav-count">0/2009</span></button>
+        <button class="nav-item nav-premium-gate" data-list="D" onclick="premiumGate('Donalds')"><span class="nav-item-icon">◇</span>Donalds<span class="nav-count">0/89</span></button>
+        <button class="nav-item nav-premium-gate" data-list="MT" onclick="premiumGate('Munro Tops')"><span class="nav-item-icon">▴</span>Munro Tops<span class="nav-count">0/226</span></button>
+        <div class="nav-section-label">England, Wales &amp; Ireland</div>
+        <button class="nav-item nav-premium-gate" data-list="H" onclick="premiumGate('Hewitts')"><span class="nav-item-icon">△</span>Hewitts<span class="nav-count">0/523</span></button>
+        <button class="nav-item nav-premium-gate" data-list="N" onclick="premiumGate('Nuttalls')"><span class="nav-item-icon">△</span>Nuttalls<span class="nav-count">0/442</span></button>
+        <button class="nav-item nav-premium-gate" data-list="B" onclick="premiumGate('Birketts')"><span class="nav-item-icon">◻</span>Birketts<span class="nav-count">0/541</span></button>
+        <button class="nav-item nav-premium-gate" data-list="WO" onclick="premiumGate('Outlying Wainwrights')"><span class="nav-item-icon">◻</span>Outlying Wainwrights<span class="nav-count">0/116</span></button>
+        <button class="nav-item nav-premium-gate" data-list="F" onclick="premiumGate('Furths')"><span class="nav-item-icon">▲</span>Furths<span class="nav-count">0/34</span></button>
+        <button class="nav-item nav-premium-gate" data-list="Sy" onclick="premiumGate('Synges')"><span class="nav-item-icon">○</span>Synges<span class="nav-count">0/670</span></button>
         <div class="nav-section-label">Account</div>
         <button class="nav-item" onclick="showPage('profile')"><span class="nav-item-icon">○</span>Profile</button>
         <button class="nav-item" onclick="showPage('settings')"><span class="nav-item-icon">⚙</span>Settings</button>
@@ -1451,6 +1460,10 @@ textarea.form-input{resize:vertical;min-height:80px}
           <button class="btn-forest" onclick="openLogModal()">+ Log Ascent</button>
         </div>
         <div class="content-area">
+          <a href="/year.html?source=account" id="year-card" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;background:#0E1517;color:#E9EEEA;border-radius:10px;padding:1rem 1.2rem;margin-bottom:1rem;text-decoration:none">
+            <span><span style="display:block;font-family:'Barlow Condensed',sans-serif;font-size:1.35rem;font-weight:700" id="year-card-title">Your year on the hills</span><span style="font-size:.85rem;color:#B7C6C9">Your summits, biggest day and highest hill, ready to share</span></span>
+            <span style="background:#F0A35E;color:#1A1208;border-radius:8px;padding:.5rem .8rem;font-weight:600;white-space:nowrap">Open</span>
+          </a>
           <div class="stats-row">
             <div class="stat-card green">
               <div class="stat-label">Munros Bagged</div>
@@ -1538,6 +1551,8 @@ textarea.form-input{resize:vertical;min-height:80px}
         </div>
         <div class="content-area">
           <div class="list-controls">
+            <label for="list-switch" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Hill list</label>
+            <select class="filter-sel" id="list-switch" onchange="pickList(this.value)"></select>
             <input class="search-input" id="munro-search" type="text" placeholder="Search by name or Gaelic…" oninput="filterMunros()"/>
             <select class="filter-sel" id="region-filter" onchange="filterMunros()">
               <option value="">All Regions</option>
@@ -1624,7 +1639,7 @@ textarea.form-input{resize:vertical;min-height:80px}
               <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
                 <div>
                   <div style="font-size:0.95rem;font-weight:600;color:var(--forest);margin-bottom:0.3rem">⛰ Upgrade to Summit Premium</div>
-                  <div style="font-size:0.82rem;color:var(--muted)">Unlock Corbetts, Grahams, Wainwrights, Marilyns and full Strava history. From £3/month.</div>
+                  <div style="font-size:0.82rem;color:var(--muted)">Unlock Corbetts, Grahams, Wainwrights, Hewitts, Marilyns and more. From £1 a month.</div>
                 </div>
                 <button class="btn-forest" onclick="openPricingModal('profile')" style="white-space:nowrap;flex-shrink:0">View plans</button>
               </div>
@@ -1679,6 +1694,14 @@ textarea.form-input{resize:vertical;min-height:80px}
                   <span class="export-icon">⬇</span>
                   <div><div class="export-title">Export for hill-bagging.co.uk</div><div class="export-sub">Compatible import format</div></div>
                 </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><span class="card-title">Import your Strava archive</span></div>
+              <div class="card-body">
+                <p style="font-size:0.82rem;color:var(--muted);line-height:1.7;margin-bottom:1rem">Download your full archive from Strava (Settings › My Account › Download or Delete Your Account) and drop the .zip into Summit. Every walk you’ve ever recorded is checked in your browser, then added to this logbook. Works with GPX, FIT and TCX files from any watch too.</p>
+                <a class="btn-forest" href="/gpx.html" style="display:inline-block;text-decoration:none">Import archive or files</a>
               </div>
             </div>
 
@@ -1744,8 +1767,8 @@ textarea.form-input{resize:vertical;min-height:80px}
           <div id="settings-upgrade-banner" class="card" style="margin-bottom:1.2rem;background:linear-gradient(135deg,rgba(45,90,61,0.06),rgba(45,90,61,0.02));border:1.5px solid rgba(45,90,61,0.2)">
             <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
               <div>
-                <div style="font-size:0.9rem;font-weight:600;color:var(--forest);margin-bottom:0.25rem">⛰ Unlock all 7 lists</div>
-                <div style="font-size:0.78rem;color:var(--muted)">Corbetts, Grahams, Wainwrights, Marilyns & more · from £3/month</div>
+                <div style="font-size:0.9rem;font-weight:600;color:var(--forest);margin-bottom:0.25rem">⛰ Unlock all 13 lists</div>
+                <div style="font-size:0.78rem;color:var(--muted)">Corbetts, Wainwrights, Hewitts, Marilyns & more · from £1 a month</div>
               </div>
               <button class="btn-forest" onclick="openPricingModal('settings')" style="white-space:nowrap;flex-shrink:0;font-size:0.82rem;padding:0.5rem 1rem">Upgrade</button>
             </div>
@@ -1924,7 +1947,7 @@ textarea.form-input{resize:vertical;min-height:80px}
 </svg>
   <div style="text-align:center">
     <div style="font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:1.4rem;font-weight:700;color:var(--text);margin-bottom:0.5rem" id="loading-title">Scanning your hill history…</div>
-    <div style="font-size:0.875rem;color:var(--muted)" id="loading-sub">Checking your Strava activities against 2,548 hills</div>
+    <div style="font-size:0.875rem;color:var(--muted)" id="loading-sub">Checking your Strava activities against 3,396 hills</div>
   </div>
   <div style="width:240px;height:4px;background:var(--border);border-radius:2px;overflow:hidden">
     <div id="loading-bar" style="height:100%;background:var(--forest);border-radius:2px;width:0%;transition:width 0.4s ease"></div>
@@ -1938,23 +1961,23 @@ textarea.form-input{resize:vertical;min-height:80px}
     <div style="text-align:center;padding:0.5rem 0 1.5rem">
       <div style="font-size:1.8rem;margin-bottom:0.5rem">⛰</div>
       <div class="modal-title" id="pricing-modal-title">Unlock all lists with Summit Premium</div>
-      <div class="modal-sub" id="pricing-modal-sub">Corbetts, Grahams, Wainwrights, Marilyns and more — plus full Strava history</div>
+      <div class="modal-sub" id="pricing-modal-sub">Corbetts, Grahams, Wainwrights, Hewitts, Nuttalls, Marilyns and more: all 13 hill lists</div>
     </div>
 
     <!-- Plan cards -->
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.65rem;margin-bottom:1.2rem" class="pricing-grid-mobile">
       <div class="plan-card" id="plan-monthly" onclick="selectPlan('monthly')">
         <div class="plan-name">Monthly</div>
-        <div class="plan-price">£3</div>
+        <div class="plan-price">£1</div>
         <div class="plan-period">per month</div>
         <div class="plan-note">Cancel anytime</div>
       </div>
       <div class="plan-card plan-card-featured" id="plan-annual" onclick="selectPlan('annual')">
         <div class="plan-badge">Best value</div>
         <div class="plan-name">Annual</div>
-        <div class="plan-price">£25</div>
+        <div class="plan-price">£9.99</div>
         <div class="plan-period">per year</div>
-        <div class="plan-note">Save 31%</div>
+        <div class="plan-note">Save 17%</div>
       </div>
       <div class="plan-card" id="plan-lifetime" onclick="selectPlan('lifetime')">
         <div class="plan-name">Lifetime</div>
@@ -1968,8 +1991,8 @@ textarea.form-input{resize:vertical;min-height:80px}
     <div style="background:var(--paper-mid);border-radius:6px;padding:1rem 1.2rem;margin-bottom:1.2rem;font-size:0.82rem">
       <div style="font-weight:500;color:var(--text);margin-bottom:0.6rem">Premium includes:</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.3rem 1rem;color:var(--muted)">
-        <div>✓ All 7 hill lists</div>
-        <div>✓ Full Strava history</div>
+        <div>✓ All 13 hill lists</div>
+        <div>✓ Full leaderboard</div>
         <div>✓ Excel import</div>
         <div>✓ Badges & awards</div>
         <div>✓ Unlimited notes</div>
@@ -2061,20 +2084,27 @@ let currentHills = [];
 const SETTINGS_KEY = 'summit_settings';
 
 const DEFAULT_SETTINGS = {
-  trackedLists:   ['M','C','G','D','W','Ma','MT'],
+  trackedLists:   ['M','C','G','D','W','Ma','MT','H','N','B','WO','F','Sy'],
   detectionRadius: 150,
   includeRuns:    true,
 };
 
 function getSettings() {
-  try { return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY)) }; }
-  catch { return { ...DEFAULT_SETTINGS }; }
+  let s;
+  try { s = { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY)) }; }
+  catch { s = { ...DEFAULT_SETTINGS }; }
+  // Lists added after someone saved their settings start switched on.
+  const known = s.knownLists || ['M','C','G','D','W','Ma','MT'];
+  for (const code of DEFAULT_SETTINGS.trackedLists)
+    if (!known.includes(code) && !s.trackedLists.includes(code)) s.trackedLists.push(code);
+  return s;
 }
 function saveSettings() {
   const s = getSettings();
   s.detectionRadius = parseInt(document.getElementById('settings-radius')?.value || 150);
   s.includeRuns     = document.getElementById('settings-include-runs')?.checked ?? true;
   s.trackedLists    = [...document.querySelectorAll('.settings-list-toggle:checked')].map(el => el.dataset.list);
+  s.knownLists      = [...DEFAULT_SETTINGS.trackedLists];
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
   toast('Settings saved');
 }
@@ -2109,6 +2139,12 @@ const LIST_META = {
   W:  { name:'Wainwrights', total:214,  desc:'Lake District fells' },
   Ma: { name:'Marilyns',    total:2009, desc:'UK prominent summits' },
   MT: { name:'Munro Tops',  total:226,  desc:'Subsidiary Munro tops' },
+  H:  { name:'Hewitts',     total:523,  desc:'2000ft hills in England, Wales and Ireland' },
+  N:  { name:'Nuttalls',    total:442,  desc:'2000ft hills in England and Wales' },
+  B:  { name:'Birketts',    total:541,  desc:'Lake District hills over 1000ft' },
+  WO: { name:'Outlying Wainwrights', total:116, desc:'Wainwright’s outlying fells' },
+  F:  { name:'Furths',      total:34,   desc:'3000ft hills outside Scotland' },
+  Sy: { name:'Synges',      total:670,  desc:'Synge’s list of English hills' },
 };
 
 // ── CORE NAVIGATION ──
@@ -2148,6 +2184,14 @@ function showPage(p) {
   if (p === 'leaderboard') { leaderboardLoaded = false; loadLeaderboard(); }
 }
 
+function pickList(code) {
+  if (code !== 'M' && !isPremium()) {
+    document.getElementById('list-switch').value = currentList;
+    return premiumGate(LIST_META[code]?.name || code);
+  }
+  switchList(code);
+}
+
 function switchList(listCode) {
   currentList = listCode;
   currentFilter = 'all';
@@ -2170,6 +2214,8 @@ function getBaggedCount(listCode) {
 
 // ── DASHBOARD ──
 function updateDashboard() {
+  const yc = document.getElementById('year-card-title');
+  if (yc) { const d = new Date(); yc.textContent = `Your ${d.getMonth() < 2 ? d.getFullYear() - 1 : d.getFullYear()} on the hills`; }
   const munros  = getListHills('M');
   const bagged  = munros.filter(h => h.bagged);
   const total   = munros.length;
@@ -2248,6 +2294,12 @@ function updateListView() {
   // Update page header
   const title = document.querySelector('#page-list .page-title');
   if (title) title.textContent = meta?.name || currentList;
+  const sw = document.getElementById('list-switch');
+  if (sw) {
+    const prem = isPremium();
+    sw.innerHTML = Object.entries(LIST_META).map(([c, m]) =>
+      `<option value="${c}"${c === currentList ? ' selected' : ''}>${m.name}${c !== 'M' && !prem ? ' (Premium)' : ''}</option>`).join('');
+  }
 
   // Populate region filter dynamically
   const regions = [...new Set(currentHills.map(h => h.region).filter(Boolean))].sort();
@@ -2316,23 +2368,29 @@ function refreshMapMarkers() {
     Ma: '#5a4070',  // Marilyns — purple
     D:  '#3d6644',  // Donalds — moss
     MT: '#4a6e3d',  // Munro Tops — light green
+    H:  '#9a3b5c',  // Hewitts — heather
+    N:  '#6b5a2a',  // Nuttalls — bracken
+    B:  '#a0522d',  // Birketts — sienna
+    WO: '#b0683a',  // Outlying Wainwrights
+    F:  '#22506b',  // Furths — deep blue
+    Sy: '#2f7a6a',  // Synges — teal
   };
 
   function primaryList(h) {
-    const order = ['M','C','G','D','W','Ma','MT'];
+    const order = ['M','C','G','D','W','F','H','N','B','WO','Sy','Ma','MT'];
     for (const l of order) if (h.lists.includes(l)) return l;
     return h.lists[0];
   }
 
   const settings = getSettings();
-  const trackedLists = settings.trackedLists || ['M','C','G','D','W','Ma'];
+  const trackedLists = settings.trackedLists || DEFAULT_SETTINGS.trackedLists;
 
   // ── UNBAGGED HILLS ──
   // Zoom-dependent: show more lists as user zooms in
   // z<7: Munros only | z7-8: + Corbetts | z9+: all tracked lists
   let unbaggedLists;
   if (zoom < 7)      unbaggedLists = ['M'];
-  else if (zoom < 9) unbaggedLists = ['M','C','W'];
+  else if (zoom < 9) unbaggedLists = ['M','C','W','F','H'];
   else               unbaggedLists = trackedLists;
 
   const unbaggedSet = new Set();
@@ -2504,7 +2562,7 @@ function openHill(id) {
   if (ascentList) {
     if (hillAscents.length > 0) {
       ascentList.innerHTML = hillAscents.map(a => {
-        const sourceIcon = a.source === 'strava' ? '⚡ Auto-detected from Strava' : '✎ Manually logged';
+        const sourceIcon = a.source === 'strava' ? '⚡ Auto-detected from Strava' : a.source === 'archive' ? '⬇ From your Strava archive' : a.source === 'gpx' ? '⬇ From a GPX file' : '✎ Manually logged';
         return `<div class="ascent-item">
           <button class="ascent-delete" data-ascent="${esc(a.id)}" onclick="deleteAscent(this.dataset.ascent, ${h.id})" title="Delete this ascent">✕</button>
           <div class="ascent-date">
@@ -2616,7 +2674,7 @@ function openLogModal(hillName) {
   const onHillPage = document.getElementById('page-hill')?.classList.contains('active');
   if (hillName) selectHill(hillName);
   else if (onHillPage && currentHill) selectHillById(currentHill.id);
-  else document.getElementById('modal-hill-sub').textContent = 'Start typing to search all 2,548 hills';
+  else document.getElementById('modal-hill-sub').textContent = 'Start typing to search all 3,396 hills';
 }
 function closeModal() {
   document.getElementById('log-modal').classList.remove('open');
@@ -3422,7 +3480,7 @@ const STRIPE_PK   = 'pk_live_51TL38wAJ15Y5qT8grWOnbur1qHhWMt3sczQ9qBf02RLSew6k2I
 
 // Free tier limits
 const FREE_LISTS           = ['M'];          // Only Munros on free
-const FREE_ACTIVITY_LIMIT  = 50;             // Max activities scanned on free
+const FREE_ACTIVITY_LIMIT  = Infinity;       // Whole Strava history is free for everyone
 
 let selectedPlan = 'annual'; // default selected plan
 
@@ -3568,7 +3626,7 @@ function applyPremiumUI(premium) {
     } else {
       wrap.innerHTML = `<div class="sidebar-upgrade" onclick="openPricingModal('sidebar')">
         <div class="sidebar-upgrade-title">⛰ Unlock all lists</div>
-        <div class="sidebar-upgrade-sub">Corbetts, Grahams, Wainwrights & more from £3/month</div>
+        <div class="sidebar-upgrade-sub">Corbetts, Wainwrights, Hewitts & more from £1 a month</div>
       </div>`;
     }
   }
@@ -3589,9 +3647,9 @@ function openPricingModal(context) {
     if (context && context !== 'sidebar' && !context.startsWith('You\'re')) {
       sub.textContent = context;
     } else if (context?.startsWith('You\'re trying')) {
-      sub.textContent = `${context} — upgrade to access Corbetts, Grahams, Wainwrights, Marilyns and more.`;
+      sub.textContent = `${context} — upgrade to access all 13 hill lists, from Corbetts to Hewitts.`;
     } else {
-      sub.textContent = 'Corbetts, Grahams, Wainwrights, Marilyns and more — plus full Strava history.';
+      sub.textContent = 'Corbetts, Grahams, Wainwrights, Hewitts, Nuttalls, Marilyns and more: all 13 hill lists.';
     }
   }
   selectPlan('annual'); // default to best value
@@ -3613,7 +3671,7 @@ function selectPlan(plan) {
     if (el) el.classList.toggle('selected', p === plan);
   });
   const btn = document.getElementById('pricing-cta-btn');
-  const labels = { monthly: 'Subscribe for £3/month →', annual: 'Subscribe for £25/year →', lifetime: 'Buy lifetime access for £100 →' };
+  const labels = { monthly: 'Subscribe for £1 a month →', annual: 'Subscribe for £9.99 a year →', lifetime: 'Buy lifetime access for £100 →' };
   if (btn) btn.textContent = labels[plan] || 'Continue to payment →';
 }
 
@@ -4731,7 +4789,7 @@ async function init() {
       // Reconnecting on a device that has synced before: only look for new walks
       await syncStrava(session);
     } else {
-      showLoading('Scanning your hill history…', 'Checking your Strava activities against 2,548 hills');
+      showLoading('Scanning your hill history…', 'Checking your Strava activities against 3,396 hills');
       await syncStravaWithProgress(session);
       hideLoading();
     }
