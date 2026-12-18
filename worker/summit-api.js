@@ -18,6 +18,7 @@ const PRICES = {
 const PLAN_PRICES = {
   monthly: { amount: 100, interval: 'month', name: 'Summit Premium (monthly)' },
   annual:  { amount: 999, interval: 'year',  name: 'Summit Premium (annual)' },
+  lifetime:{ amount: 9500, interval: null,   name: 'Summit Premium (lifetime)' },
 };
 
 export default {
@@ -422,7 +423,7 @@ export default {
         const product = old.ok && old.data?.product;
         sessionParams['line_items[0][price_data][currency]']            = 'gbp';
         sessionParams['line_items[0][price_data][unit_amount]']         = String(planPrice.amount);
-        sessionParams['line_items[0][price_data][recurring][interval]'] = planPrice.interval;
+        if (planPrice.interval) sessionParams['line_items[0][price_data][recurring][interval]'] = planPrice.interval;
         if (product) sessionParams['line_items[0][price_data][product]'] = product;
         else sessionParams['line_items[0][price_data][product_data][name]'] = planPrice.name;
       } else {

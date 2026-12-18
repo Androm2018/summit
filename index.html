@@ -1349,7 +1349,7 @@ textarea.form-input{resize:vertical;min-height:80px}
         </div>
       </div>
 
-      <p class="l-lifetime">Rather pay once? <a href="#" onclick="getStarted();return false">Lifetime access is £100.</a></p>
+      <p class="l-lifetime">Rather pay once? <a href="#" onclick="getStarted();return false">Lifetime access is £95.</a></p>
       <p class="l-fine">Payments are handled securely by Stripe, with a 14-day money-back guarantee. <a href="/terms.html">Terms</a>, <a href="/privacy.html">Privacy</a> and <a href="/contact.html">Contact</a>.</p>
     </div>
   </section>
@@ -1981,7 +1981,7 @@ textarea.form-input{resize:vertical;min-height:80px}
       </div>
       <div class="plan-card" id="plan-lifetime" onclick="selectPlan('lifetime')">
         <div class="plan-name">Lifetime</div>
-        <div class="plan-price">£100</div>
+        <div class="plan-price">£95</div>
         <div class="plan-period">one-off</div>
         <div class="plan-note">Pay once, forever</div>
       </div>
@@ -3671,7 +3671,7 @@ function selectPlan(plan) {
     if (el) el.classList.toggle('selected', p === plan);
   });
   const btn = document.getElementById('pricing-cta-btn');
-  const labels = { monthly: 'Subscribe for £1 a month →', annual: 'Subscribe for £9.99 a year →', lifetime: 'Buy lifetime access for £100 →' };
+  const labels = { monthly: 'Subscribe for £1 a month →', annual: 'Subscribe for £9.99 a year →', lifetime: 'Buy lifetime access for £95 →' };
   if (btn) btn.textContent = labels[plan] || 'Continue to payment →';
 }
 
