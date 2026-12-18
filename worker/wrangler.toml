@@ -1,0 +1,7 @@
+# Deploys the Summit API worker. Settings and secrets set in the Cloudflare dashboard are kept.
+name = "summit-api"
+main = "summit-api.js"
+account_id = "6d46e5bd78f02ac65fa17214f4840cd8"
+compatibility_date = "2025-01-01"
+workers_dev = true
+keep_vars = true
