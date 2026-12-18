@@ -53,8 +53,8 @@
   --contour-lt: #E2C2A4;
   --text:       #1E2A2F;
   --text-mid:   #3B474C;
-  --muted:      #63706E;
-  --light-muted:#8A9592;
+  --muted:      #5B6765;
+  --light-muted:#5D6664;
   --border:     #CDD1C4;
   --border-lt:  #DDE0D5;
   --water:      #2C6E9C;
@@ -183,14 +183,14 @@ body{overflow-x:hidden}
 }
 .strava-btn{
   display:inline-flex;align-items:center;gap:0.75rem;
-  background:#FC4C02;color:white;border:none;
+  background:#D44002;color:white;border:none;
   padding:1rem 2rem;border-radius:6px;
   font-size:0.95rem;font-weight:600;
   box-shadow:0 4px 24px rgba(252,76,2,0.35),0 0 0 1px rgba(252,76,2,0.1);
   transition:background 0.2s,transform 0.15s,box-shadow 0.2s;
   letter-spacing:0.01em;
 }
-.strava-btn:hover{background:#e04400;transform:translateY(-2px);box-shadow:0 8px 32px rgba(252,76,2,0.45)}
+.strava-btn:hover{background:#B83700;transform:translateY(-2px);box-shadow:0 8px 32px rgba(252,76,2,0.45)}
 .strava-btn svg{width:20px;height:20px;fill:white}
 .hero-note{font-size:0.78rem;color:rgba(255,255,255,0.35)}
 
@@ -302,7 +302,7 @@ body{overflow-x:hidden}
   display:flex;align-items:center;gap:0.65rem;
   padding:0.55rem 0.65rem;border-radius:4px;
   font-size:0.85rem;color:var(--muted);
-  cursor:pointer;transition:all 0.12s;
+  cursor:pointer;transition:background-color .12s,color .12s,border-color .12s,box-shadow .12s;
   margin-bottom:1px;border:none;background:none;width:100%;text-align:left;
 }
 .nav-item:hover{background:var(--paper-dark);color:var(--text)}
@@ -350,7 +350,7 @@ body{overflow-x:hidden}
 .btn-outline{
   background:var(--canvas);border:1px solid var(--border);
   color:var(--text-mid);padding:0.55rem 1.1rem;border-radius:4px;
-  font-size:0.82rem;transition:all 0.12s;
+  font-size:0.82rem;transition:background-color .12s,color .12s,border-color .12s,box-shadow .12s;
 }
 .btn-outline:hover{border-color:var(--moss);color:var(--forest)}
 
@@ -365,7 +365,7 @@ body{overflow-x:hidden}
   display:flex;align-items:center;justify-content:space-between;
 }
 .card-title{font-size:0.82rem;font-weight:500;color:var(--text-mid);letter-spacing:0.01em}
-.card-link{font-size:0.75rem;color:var(--moss);background:none;border:none;cursor:pointer}
+.card-link{font-size:0.75rem;color:var(--forest);font-weight:500;background:none;border:none;cursor:pointer}
 .card-link:hover{color:var(--forest)}
 .card-body{padding:1.3rem}
 
@@ -377,7 +377,7 @@ body{overflow-x:hidden}
   border-left:3px solid var(--border);
 }
 .stat-card.green{border-left-color:var(--forest)}
-.stat-card.earth{border-left-color:var(--earth)}
+.stat-card.earth{border-left-color:var(--contour-ink,#945423)}
 .stat-card.water{border-left-color:var(--water)}
 .stat-label{font-size:0.68rem;font-weight:500;letter-spacing:0;text-transform:none;color:var(--light-muted);margin-bottom:0.4rem}
 .stat-value{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:1.9rem;font-weight:700;color:var(--text);line-height:1}
@@ -402,7 +402,7 @@ body{overflow-x:hidden}
 }
 #hill-suggestions .suggestion:last-child{border-bottom:none}
 #hill-suggestions .suggestion:hover{background:var(--paper-mid)}
-#hill-suggestions .suggestion-height{font-size:0.75rem;color:var(--earth)}
+#hill-suggestions .suggestion-height{font-size:0.75rem;color:var(--contour-ink,#945423)}
 #hill-suggestions .suggestion-lists{font-size:0.7rem;color:var(--light-muted)}
 
 /* Profile stats list */
@@ -421,7 +421,7 @@ body{overflow-x:hidden}
   position:absolute;top:0.8rem;right:0.8rem;
   background:none;border:none;color:var(--light-muted);
   font-size:0.85rem;cursor:pointer;padding:0.2rem 0.4rem;
-  border-radius:3px;transition:all 0.15s;
+  border-radius:3px;transition:background-color .15s,color .15s,border-color .15s,box-shadow .15s,transform .15s;
 }
 .ascent-delete:hover{color:var(--path);background:rgba(196,74,10,0.08)}
 
@@ -449,7 +449,7 @@ body{overflow-x:hidden}
 /* Premium plan cards */
 .plan-card{
   border:2px solid var(--border);border-radius:8px;padding:1rem 0.75rem;
-  text-align:center;cursor:pointer;transition:all 0.15s;position:relative;
+  text-align:center;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s,box-shadow .15s,transform .15s;position:relative;
   background:var(--canvas);
 }
 .plan-card:hover{border-color:var(--forest);transform:translateY(-1px)}
@@ -479,7 +479,7 @@ body{overflow-x:hidden}
   margin:0.75rem 0.5rem 0;
   background:linear-gradient(135deg,rgba(45,90,61,0.08),rgba(45,90,61,0.04));
   border:1px solid rgba(45,90,61,0.2);border-radius:6px;
-  padding:0.75rem 0.9rem;cursor:pointer;transition:all 0.15s;
+  padding:0.75rem 0.9rem;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s,box-shadow .15s,transform .15s;
 }
 .sidebar-upgrade:hover{background:rgba(45,90,61,0.12)}
 .sidebar-upgrade-title{font-size:0.78rem;font-weight:600;color:var(--forest);margin-bottom:0.2rem}
@@ -498,7 +498,7 @@ body{overflow-x:hidden}
   padding:0.6rem 1rem;font-size:0.82rem;font-weight:500;
   background:none;border:none;border-bottom:2px solid transparent;
   color:var(--muted);cursor:pointer;font-family:'Barlow',system-ui,sans-serif;
-  transition:all 0.15s;margin-bottom:-1px;
+  transition:background-color .15s,color .15s,border-color .15s,box-shadow .15s,transform .15s;margin-bottom:-1px;
 }
 .lb-tab:hover{color:var(--text)}
 .lb-tab.active{color:var(--forest);border-bottom-color:var(--forest)}
@@ -521,7 +521,7 @@ body{overflow-x:hidden}
 .lb-count-label{font-size:0.65rem;color:var(--light-muted);display:block;text-align:right;line-height:1.2}
 .follow-row{display:flex;align-items:center;justify-content:space-between;padding:0.65rem 1rem;border-bottom:1px solid var(--border-lt);font-size:0.85rem}
 .follow-row:last-child{border-bottom:none}
-.follow-btn{font-size:0.72rem;padding:0.25rem 0.7rem;border-radius:3px;border:1px solid var(--forest);color:var(--forest);background:none;cursor:pointer;font-family:'Barlow',system-ui,sans-serif;font-weight:500;transition:all 0.15s;white-space:nowrap}
+.follow-btn{font-size:0.72rem;padding:0.25rem 0.7rem;border-radius:3px;border:1px solid var(--forest);color:var(--forest);background:none;cursor:pointer;font-family:'Barlow',system-ui,sans-serif;font-weight:500;transition:background-color .15s,color .15s,border-color .15s,box-shadow .15s,transform .15s;white-space:nowrap}
 .follow-btn:hover{background:var(--forest);color:white}
 .follow-btn.following{border-color:var(--border);color:var(--muted)}
 .follow-btn.following:hover{border-color:var(--path);color:var(--path)}
@@ -612,7 +612,7 @@ body{overflow-x:hidden}
   font-size:0.62rem;font-weight:500;padding:0.1rem 0.4rem;border-radius:2px;
   margin-left:0.3rem;vertical-align:middle;
 }
-.activity-ht{font-size:0.78rem;color:var(--earth);font-weight:500;white-space:nowrap}
+.activity-ht{font-size:0.78rem;color:var(--contour-ink,#945423);font-weight:500;white-space:nowrap}
 
 /* ── MUNROS LIST ── */
 .list-controls{display:flex;gap:0.75rem;margin-bottom:1.3rem;flex-wrap:wrap;align-items:center}
@@ -636,7 +636,7 @@ body{overflow-x:hidden}
 .ftog-btn{
   background:var(--canvas);border:none;border-right:1px solid var(--border);
   padding:0.5rem 0.9rem;font-size:0.8rem;color:var(--muted);
-  transition:all 0.12s;
+  transition:background-color .12s,color .12s,border-color .12s,box-shadow .12s;
 }
 .ftog-btn:last-child{border-right:none}
 .ftog-btn.active{background:var(--forest);color:white}
@@ -656,7 +656,7 @@ body{overflow-x:hidden}
 .munro-table tbody tr:hover td{background:var(--paper-mid)}
 .mname{font-weight:500;color:var(--text)}
 .mgaelic{font-size:0.72rem;color:var(--light-muted);font-style:italic;margin-top:0.1rem}
-.mheight{color:var(--earth);font-weight:500;font-family:'Barlow Condensed','Arial Narrow',sans-serif}
+.mheight{color:var(--contour-ink,#945423);font-weight:500;font-family:'Barlow Condensed','Arial Narrow',sans-serif}
 .mregion{color:var(--muted);font-size:0.78rem}
 .mdate{color:var(--forest);font-size:0.78rem;font-weight:500}
 .badge-yes{
@@ -692,7 +692,7 @@ body{overflow-x:hidden}
 }
 .hill-eyebrow{
   display:inline-flex;align-items:center;gap:0.4rem;
-  border:1px solid var(--contour);color:var(--earth);background:rgba(139,105,20,0.06);
+  border:1px solid var(--contour);color:var(--contour-ink,#945423);background:rgba(139,105,20,0.06);
   font-size:0.72rem;font-weight:500;letter-spacing:0;text-transform:none;
   padding:0.25rem 0.7rem;border-radius:2px;margin-bottom:1rem;
 }
@@ -886,7 +886,7 @@ textarea.form-input{resize:vertical;min-height:80px}
    Map paper, slate ink, contour brown, loch blue, route magenta.
    Barlow Condensed for display (waymark signs), Barlow for text. */
 #landing{
-  --map:#F2F3EC; --map-2:#E7E9DF; --ink:#1E2A2F; --ink-2:#47555A; --ink-3:#6E7A7D;
+  --map:#F2F3EC; --map-2:#E7E9DF; --ink:#1E2A2F; --ink-2:#47555A; --ink-3:#5C6669;
   --contour:#B9692C; --contour-lt:rgba(185,105,44,.32); --loch:#2C6E9C; --loch-lt:#BFD6E3;
   --route:#A3246A; --wood:#3D6A47; --rule:#CDD1C4;
   --disp:'Barlow Condensed','Arial Narrow',sans-serif; --text-f:'Barlow',system-ui,sans-serif;
@@ -922,7 +922,7 @@ textarea.form-input{resize:vertical;min-height:80px}
 .l-actions{display:flex;flex-direction:column;align-items:flex-start;gap:.9rem}
 #landing .strava-btn{border-radius:3px;padding:.95rem 1.6rem;font-family:var(--text-f);font-size:1.02rem;
   box-shadow:none;letter-spacing:0}
-#landing .strava-btn:hover{transform:none;box-shadow:none;background:#e04400}
+#landing .strava-btn:hover{transform:none;box-shadow:none;background:#B83700}
 .l-photos{padding:clamp(3rem,7vw,5.5rem) 5%}
 .l-photos .l-h2{color:var(--ink)}
 .l-photos-sub{color:var(--ink-2);font-size:1.1rem;max-width:36em;margin-bottom:1.8rem}
@@ -1110,8 +1110,8 @@ textarea.form-input{resize:vertical;min-height:80px}
 <body>
 
 <!-- ════════════ LANDING ════════════ -->
+<a class="skip-link" href="#main">Skip to content</a>
 <div id="landing" class="view active">
-  <a class="skip-link" href="#how">Skip to how it works</a>
   <nav class="landing-nav" aria-label="Main">
     <a href="#" class="logo" onclick="return false" aria-label="Summit">
       <svg class="nav-logo-svg" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
@@ -1126,6 +1126,7 @@ textarea.form-input{resize:vertical;min-height:80px}
       <button class="nav-cta" onclick="getStarted()">Get started</button>
     </div>
   </nav>
+<main id="main">
 
   <div class="l-notice" id="auth-notice" role="alert" hidden>
     <p id="auth-notice-text"></p>
@@ -1373,6 +1374,7 @@ textarea.form-input{resize:vertical;min-height:80px}
     </div>
   </section>
 
+  </main>
   <footer class="l-footer">
     <div class="l-wrap l-footer-inner">
       <div>
@@ -1448,7 +1450,8 @@ textarea.form-input{resize:vertical;min-height:80px}
       </div>
     </aside>
 
-    <main class="main-content">
+    <main class="main-content" id="app-main">
+      <h1 class="sr-only">Your Summit logbook</h1>
 
       <!-- DASHBOARD -->
       <div id="page-dashboard" class="app-page active">
@@ -1686,11 +1689,11 @@ textarea.form-input{resize:vertical;min-height:80px}
             <div class="card">
               <div class="card-header"><span class="card-title">Export Data</span></div>
               <div class="export-list">
-                <div class="export-row" onclick="exportCSV()">
+                <div class="export-row" role="button" tabindex="0" onclick="exportCSV()">
                   <span class="export-icon">⬇</span>
                   <div><div class="export-title">Download CSV</div><div class="export-sub">All ascents · dates, notes, companions</div></div>
                 </div>
-                <div class="export-row" onclick="exportHillBagging()">
+                <div class="export-row" role="button" tabindex="0" onclick="exportHillBagging()">
                   <span class="export-icon">⬇</span>
                   <div><div class="export-title">Export for hill-bagging.co.uk</div><div class="export-sub">Compatible import format</div></div>
                 </div>
@@ -1710,7 +1713,7 @@ textarea.form-input{resize:vertical;min-height:80px}
               <div class="card-body">
                 <p style="font-size:0.82rem;color:var(--muted);line-height:1.7;margin-bottom:1rem">Already have your hills logged in a spreadsheet? Download the template, fill in your ascents, and upload it back. Works with Excel (.xlsx) and CSV.</p>
                 <div style="display:flex;flex-direction:column;gap:0.65rem">
-                  <div class="export-row" onclick="downloadTemplate()">
+                  <div class="export-row" role="button" tabindex="0" onclick="downloadTemplate()">
                     <span class="export-icon">⬇</span>
                     <div>
                       <div class="export-title">Download Import Template</div>
@@ -1970,7 +1973,7 @@ textarea.form-input{resize:vertical;min-height:80px}
 
 <!-- PRICING MODAL -->
 <div class="modal-overlay" id="pricing-modal">
-  <div class="modal" style="max-width:min(520px,calc(100vw - 2rem))">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Upgrade to Premium" style="max-width:min(520px,calc(100vw - 2rem))">
     <div style="text-align:center;padding:0.5rem 0 1.5rem">
       <div style="font-size:1.8rem;margin-bottom:0.5rem">⛰</div>
       <div class="modal-title" id="pricing-modal-title">Unlock all lists with Summit Premium</div>
@@ -1979,20 +1982,20 @@ textarea.form-input{resize:vertical;min-height:80px}
 
     <!-- Plan cards -->
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.65rem;margin-bottom:1.2rem" class="pricing-grid-mobile">
-      <div class="plan-card" id="plan-monthly" onclick="selectPlan('monthly')">
+      <div class="plan-card" id="plan-monthly" role="button" tabindex="0" onclick="selectPlan('monthly')">
         <div class="plan-name">Monthly</div>
         <div class="plan-price">£1</div>
         <div class="plan-period">per month</div>
         <div class="plan-note">Cancel anytime</div>
       </div>
-      <div class="plan-card plan-card-featured" id="plan-annual" onclick="selectPlan('annual')">
+      <div class="plan-card plan-card-featured" id="plan-annual" role="button" tabindex="0" onclick="selectPlan('annual')">
         <div class="plan-badge">Best value</div>
         <div class="plan-name">Annual</div>
         <div class="plan-price">£9.99</div>
         <div class="plan-period">per year</div>
         <div class="plan-note">Save 17%</div>
       </div>
-      <div class="plan-card" id="plan-lifetime" onclick="selectPlan('lifetime')">
+      <div class="plan-card" id="plan-lifetime" role="button" tabindex="0" onclick="selectPlan('lifetime')">
         <div class="plan-name">Lifetime</div>
         <div class="plan-price">£95</div>
         <div class="plan-period">one-off</div>
@@ -2041,7 +2044,7 @@ textarea.form-input{resize:vertical;min-height:80px}
 
 <!-- IMPORT PREVIEW MODAL -->
 <div class="modal-overlay" id="import-modal">
-  <div class="modal" style="max-width:min(600px,calc(100vw - 2rem));max-height:85vh;display:flex;flex-direction:column">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Import hills" style="max-width:min(600px,calc(100vw - 2rem));max-height:85vh;display:flex;flex-direction:column">
     <div class="modal-title">Import Ascents</div>
     <div class="modal-sub" id="import-modal-sub">Review before importing</div>
     <div id="import-summary" style="display:flex;gap:1rem;padding:0.75rem 1rem;background:var(--paper-mid);border-radius:4px;margin-bottom:1rem;font-size:0.82rem;flex-wrap:wrap"></div>
@@ -2054,7 +2057,7 @@ textarea.form-input{resize:vertical;min-height:80px}
 </div>
 
 <div class="modal-overlay" id="log-modal">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Log an ascent">
     <div class="modal-title">Log an Ascent</div>
     <div class="modal-sub" id="modal-hill-sub">Recording a summit in your logbook</div>
     <div class="form-group" style="position:relative">
@@ -2063,8 +2066,8 @@ textarea.form-input{resize:vertical;min-height:80px}
       <div id="hill-suggestions" style="position:absolute;top:100%;left:0;right:0;background:var(--canvas);border:1px solid var(--border);border-top:none;border-radius:0 0 4px 4px;max-height:180px;overflow-y:auto;z-index:100;display:none"></div>
     </div>
     <div class="form-group">
-      <label class="form-label">Date</label>
-      <input class="form-input" id="log-date" type="date"/>
+      <label class="form-label" for="log-date">Date</label>
+      <input class="form-input" id="log-date" name="date" type="date"/>
     </div>
     <div class="form-group">
       <label class="form-label">Who were you with?</label>
@@ -2645,7 +2648,7 @@ function hillAutocomplete(val) {
   if (!matches.length) { box.style.display = 'none'; return; }
   box.innerHTML = matches.map(h => {
     const lists = h.lists.map(l => LIST_META[l]?.name || l).join(', ');
-    return `<div class="suggestion" onclick="selectHillById(${h.id})">
+    return `<div class="suggestion" role="button" tabindex="0" onclick="selectHillById(${h.id})">
       <div><div>${esc(h.name)}</div><div class="suggestion-lists">${esc(h.region)} · ${esc(lists)}</div></div>
       <div class="suggestion-height">${h.height}m</div>
     </div>`;
@@ -2817,6 +2820,7 @@ async function saveAscent() {
 function toast(msg) {
   const t = document.createElement('div');
   t.style.cssText = `position:fixed;bottom:1.5rem;right:1.5rem;background:var(--forest);color:white;padding:0.7rem 1.2rem;border-radius:4px;font-size:0.875rem;font-weight:500;z-index:9999;box-shadow:var(--shadow-md);animation:fadeUp 0.3s forwards`;
+  t.setAttribute('role','status'); t.setAttribute('aria-live','polite');
   t.textContent = msg;
   document.body.appendChild(t);
   setTimeout(() => t.remove(), 2800);
@@ -3416,7 +3420,7 @@ function showImportPreview() {
   // Summary bar
   document.getElementById('import-summary').innerHTML = `
     <span style="color:var(--forest);font-weight:500">✓ ${matched.length} matched</span>
-    ${unmatched.length > 0 ? `<span style="color:var(--earth)">⚠ ${unmatched.length} not found</span>` : ''}
+    ${unmatched.length > 0 ? `<span style="color:var(--contour-ink,#945423)">⚠ ${unmatched.length} not found</span>` : ''}
     ${existing.length > 0  ? `<span style="color:var(--muted)">↩ ${existing.length} already logged</span>` : ''}
     <span style="color:var(--light-muted)">${importPreviewData.length} rows total</span>
   `;
@@ -3713,7 +3717,7 @@ function applyPremiumUI(premium) {
         <span style="display:block;color:var(--muted);margin-top:0.2rem">Manage plan</span>
       </button>`;
     } else {
-      wrap.innerHTML = `<div class="sidebar-upgrade" onclick="openPricingModal('sidebar')">
+      wrap.innerHTML = `<div class="sidebar-upgrade" role="button" tabindex="0" onclick="openPricingModal('sidebar')">
         <div class="sidebar-upgrade-title">⛰ Unlock all lists</div>
         <div class="sidebar-upgrade-sub">Corbetts, Wainwrights, Hewitts & more from £1 a month</div>
       </div>`;
@@ -4321,7 +4325,7 @@ function syncSummary(r) {
   let msg = found || (r.incremental ? 'Up to date — no new summits since your last sync' : 'Strava scanned — no summits found in your walks');
   if (r.unsaved) msg += `. ${r.unsaved} summit${r.unsaved !== 1 ? 's' : ''} couldn't be saved yet; Summit will retry`;
   if (r.hitLimit) {
-    return msg + ` · <a href="#" onclick="openPricingModal('full history');return false" style="color:var(--earth);font-weight:500;text-decoration:underline">Unlock full history</a>`;
+    return msg + ` · <a href="#" onclick="openPricingModal('full history');return false" style="color:var(--contour-ink,#945423);font-weight:500;text-decoration:underline">Unlock full history</a>`;
   }
   return msg + link('Full re-scan', 'resync(true)');
 }
@@ -4367,7 +4371,7 @@ function updateRecentAscents() {
   }
 
   feed.innerHTML = recent.map(h => `
-    <div class="activity-row" onclick="openHill(${h.id})" style="cursor:pointer">
+    <div class="activity-row" role="button" tabindex="0" onclick="openHill(${h.id})" style="cursor:pointer">
       <div class="activity-dot ${h.source === 'strava' ? 'ad-strava' : 'ad-manual'}">
         ${h.source === 'strava' ? '⚡' : '✎'}
       </div>
@@ -4503,7 +4507,7 @@ function updateBadges() {
 
     // Not started — show locked, dim
     return `
-      <div class="badge-row" style="opacity:0.55">
+      <div class="badge-row">
         <div class="badge-icon locked">${b.icon}</div>
         <div style="flex:1">
           <div class="badge-name" style="color:var(--muted)">${b.name}</div>

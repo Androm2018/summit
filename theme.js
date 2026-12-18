@@ -45,3 +45,10 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();
+
+// Keyboard support for clickable non-button elements (role="button")
+document.addEventListener('keydown', e => {
+  const el = e.target;
+  if (!(el instanceof HTMLElement) || el.getAttribute('role') !== 'button' || el.tagName === 'BUTTON') return;
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); }
+});

@@ -2,7 +2,7 @@
    Same "Landranger" palette as the landing page. */
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --map:#F2F3EC;--paper:#FBFBF5;--ink:#1E2A2F;--ink-2:#47555A;--ink-3:#6E7A7D;
+  --map:#F2F3EC;--paper:#FBFBF5;--ink:#1E2A2F;--ink-2:#47555A;--ink-3:#5C6669;
   --contour:#B9692C;--loch:#2C6E9C;--loch-lt:#BFD6E3;--route:#A3246A;--wood:#3D6A47;--rule:#CDD1C4;
   --disp:'Barlow Condensed','Arial Narrow',sans-serif;--text-f:'Barlow',system-ui,sans-serif;
 }
@@ -43,7 +43,7 @@ h3{font-family:var(--disp);font-weight:600;font-size:1.3rem;line-height:1.2}
 /* list badges */
 .p-tags{display:flex;gap:.35rem;flex-wrap:wrap}
 .p-tag{font-size:.8rem;font-weight:600;padding:.08rem .45rem;border:1px solid currentColor;border-radius:2px;color:var(--ink-2);white-space:nowrap}
-.p-tag.M{color:var(--loch)}.p-tag.C{color:var(--wood)}.p-tag.G{color:var(--contour)}.p-tag.W{color:var(--route)}
+.p-tag.M{color:var(--loch)}.p-tag.C{color:var(--wood)}.p-tag.G{color:var(--contour-ink,#945423)}.p-tag.W{color:var(--route)}
 
 /* logbook table */
 .p-log{width:100%;border-collapse:collapse;font-size:1rem}

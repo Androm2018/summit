@@ -20,7 +20,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
   --paper:#F2F3EC;--canvas:#FBFBF5;--forest:#2F5E40;--text:#1E2A2F;
-  --muted:#5C6966;--border:#CDD1C4;--light-muted:#8A9592;
+  --muted:#5C6966;--border:#CDD1C4;--light-muted:#5D6664;
   --shadow-md:0 4px 16px rgba(30,42,47,0.1);
 }
 body{font-family:'Barlow',system-ui,sans-serif;background:var(--paper);color:var(--text);line-height:1.7;overflow-x:hidden}
@@ -35,7 +35,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(242,243,236,
 h1{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:clamp(2.4rem,4vw,3.6rem);font-weight:700;line-height:1.1;letter-spacing:-0.02em;margin-bottom:1.2rem;color:var(--text)}
 h1 em{color:#3a6e8a;font-style:italic}
 .hero-sub{font-size:1rem;color:var(--muted);line-height:1.75;max-width:460px;margin-bottom:2rem;font-weight:400}
-.strava-btn{display:inline-flex;align-items:center;gap:0.75rem;background:#FC4C02;color:white;border:none;padding:0.9rem 1.8rem;border-radius:3px;font-size:0.95rem;font-weight:500;cursor:pointer;font-family:'Barlow',system-ui,sans-serif;box-shadow:0 4px 16px rgba(252,76,2,0.25);margin-bottom:0.75rem}
+.strava-btn{display:inline-flex;align-items:center;gap:0.75rem;background:#D44002;color:white;border:none;padding:0.9rem 1.8rem;border-radius:3px;font-size:0.95rem;font-weight:500;cursor:pointer;font-family:'Barlow',system-ui,sans-serif;box-shadow:0 4px 16px rgba(252,76,2,0.25);margin-bottom:0.75rem}
 .hero-note{font-size:0.78rem;color:var(--light-muted);display:block}
 .strava-btn svg{width:20px;height:20px;fill:white}
 .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:0.8rem;background:var(--canvas);border:1px solid var(--border);border-radius:3px;padding:1.2rem}
@@ -89,6 +89,7 @@ footer a{color:rgba(255,255,255,0.5);text-decoration:none;margin:0 0.75rem}
     <button class="nav-cta" onclick="window.location.href='/'">Get started</button>
   </div>
 </nav>
+<main id="main">
 
 <div class="hero">
   <div>
@@ -144,6 +145,7 @@ footer a{color:rgba(255,255,255,0.5);text-decoration:none;margin:0 0.75rem}
   </button>
 </div>
 
+</main>
 <footer>
   <a href="/">Summit</a>
   <a href="/privacy.html">Privacy</a>

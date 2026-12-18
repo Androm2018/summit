@@ -7,7 +7,7 @@ html[data-theme="night"]{
   /* app + landing page (index.html) */
   --paper:#0E1517;--paper-mid:#142023;--paper-dark:#1A2A2E;--canvas:#142023;
   --forest:#4F9467;--forest-deep:#0A1113;--moss:#5E9B70;--sage:#7FBF8E;--sage-lt:#3E6A4E;
-  --earth:#F0A35E;--contour:#F0A35E;--contour-lt:rgba(240,163,94,.35);
+  --earth:#F0A35E;--contour:#F0A35E;--contour-ink:#F0A35E;--contour-lt:rgba(240,163,94,.35);
   --text:#E9EEEA;--text-mid:#C3CFD1;--muted:#9AABAE;--light-muted:#7D8F93;
   --border:#2A4047;--border-lt:#223439;
   --water:#6FB3DE;--water-lt:rgba(111,179,222,.14);--path:#F08A4B;
@@ -95,7 +95,7 @@ html[data-theme="night"] main p{color:#C3CFD1}
 html[data-theme="night"] body > nav a[style*="#1E2A2F"]{color:#E9EEEA!important}
 html[data-theme="night"] body > nav a[style*="#5C6966"]{color:#B7C6C9!important}
 html[data-theme="night"] [style*="border-bottom:1px solid #CDD1C4"]{border-bottom-color:#2A4047!important}
-html[data-theme="night"] .strava-btn{background:#FC4C02;color:#fff}
+html[data-theme="night"] .strava-btn{background:#D44002;color:#fff}
 
 /* example logbook filter */
 html[data-theme="night"] .d-filter button{background:#142023;border-color:#2A4047;color:#E9EEEA}
@@ -105,7 +105,7 @@ html[data-theme="night"] .d-filter button[aria-pressed="true"]{background:#E9EEE
 html[data-theme="night"] .btn-forest,html[data-theme="night"] .btn-modal-primary,html[data-theme="night"] .plan-badge,
 html[data-theme="night"] .empty-state-btn,html[data-theme="night"] .log-full-btn,html[data-theme="night"] .ftog-btn.active,
 html[data-theme="night"] .follow-btn:hover,html[data-theme="night"] .lb-avatar{color:#0A1113!important}
-html[data-theme="night"] .strava-btn{color:#fff;background:#E04400}
+html[data-theme="night"] .strava-btn{color:#fff;background:#D44002}
 html[data-theme="night"] .strava-pill,html[data-theme="night"] .strava-connected{color:#FF8A57!important}
 html[data-theme="night"] .leaflet-control-attribution{background:rgba(14,21,23,.8)!important;color:#9AABAE}
 html[data-theme="night"] .leaflet-control-attribution a{color:#6FB3DE}
@@ -131,3 +131,27 @@ html[data-theme="night"] .leaflet-control-attribution a{color:#6FB3DE}
   .d-filter button{min-height:44px}
   .p-crumbs a{display:inline-block;padding:.5rem 0}
 }
+
+/* ── Accessibility & feel (audit, Dec 2026) ── */
+:root{--contour-ink:#945423}
+html{-webkit-text-size-adjust:100%}
+a,button,[role="button"],input,select,textarea,label{touch-action:manipulation}
+button,[role="button"]{-webkit-tap-highlight-color:rgba(44,110,156,.15)}
+:focus-visible{outline:3px solid #2C6E9C;outline-offset:2px;border-radius:2px}
+html[data-theme="night"] :focus-visible{outline-color:#6FB3DE}
+.form-input:focus-visible,.filter-sel:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #2C6E9C;outline-offset:1px}
+[role="button"]{cursor:pointer}
+h1,h2,h3,.page-title{text-wrap:balance}
+p{text-wrap:pretty}
+.nav-count,.stat-num,.stat-value,.munro-table td,.p-stat,.badge-progress{font-variant-numeric:tabular-nums}
+.modal,.modal-overlay,[role="dialog"]{overscroll-behavior:contain}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip-link{position:absolute;left:.5rem;top:-3rem;z-index:10000;background:#1E2A2F;color:#fff;padding:.6rem 1rem;border-radius:3px;font-size:.9rem;text-decoration:none}
+.skip-link:focus{top:.5rem}
+html[data-theme="night"]{--forest-text:#6FB088}
+html[data-theme="night"] .nav-item.active,html[data-theme="night"] .nav-item.active .nav-count{color:#7FBF8E}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+
+a.back{display:inline-flex;align-items:center;min-height:44px}
