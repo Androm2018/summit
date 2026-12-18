@@ -451,6 +451,52 @@ export default {
     }
 
     // Check premium status (frontend calls this on load)
+    // ── Subscription details for the signed-in user ──
+    if (url.pathname === '/api/stripe/subscription' && request.method === 'GET') {
+      const me = await authUser();
+      if (!me) return unauthorised();
+      const user = await getUserById(me.id);
+      if (!user) return json({ error: 'User not found' }, 404);
+      const out = {
+        premium: !!user.premium,
+        plan: user.premium_type || null,
+        can_manage: !!user.stripe_customer_id && user.premium_type !== 'complimentary',
+      };
+      if (user.stripe_subscription_id) {
+        const s = await stripe('GET', `/subscriptions/${user.stripe_subscription_id}`);
+        if (s.ok) {
+          const sub = s.data;
+          const item = sub.items?.data?.[0];
+          const price = item?.price;
+          out.status = sub.status;
+          out.cancel_at_period_end = !!sub.cancel_at_period_end;
+          out.current_period_end = sub.current_period_end || item?.current_period_end || null;
+          out.cancel_at = sub.cancel_at || null;
+          out.amount = price?.unit_amount ?? null;
+          out.currency = price?.currency || 'gbp';
+          out.interval = price?.recurring?.interval || null;
+        }
+      }
+      return json(out);
+    }
+
+    // ── Stripe customer portal: change card, see invoices, cancel ──
+    if (url.pathname === '/api/stripe/portal' && request.method === 'POST') {
+      const me = await authUser();
+      if (!me) return unauthorised();
+      const user = await getUserById(me.id);
+      if (!user?.stripe_customer_id) return json({ error: 'No billing account found for this login' }, 400);
+      const p = await stripe('POST', '/billing_portal/sessions', {
+        customer: user.stripe_customer_id,
+        return_url: `${APP_URL}/?page=settings`,
+      });
+      if (!p.ok) {
+        console.error('Portal error:', JSON.stringify(p.data));
+        return json({ error: p.data?.error?.message || 'Could not open billing' }, 502);
+      }
+      return json({ url: p.data.url });
+    }
+
     if (url.pathname === '/api/stripe/status' && request.method === 'GET') {
       const userId = url.searchParams.get('user_id');
       if (!userId) return json({ premium: false });

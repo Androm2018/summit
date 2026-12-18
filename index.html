@@ -1774,6 +1774,19 @@ textarea.form-input{resize:vertical;min-height:80px}
             </div>
           </div>
 
+          <!-- Plan & billing, for premium users -->
+          <div id="settings-plan" class="card" style="margin-bottom:1.2rem;display:none">
+            <div class="card-header"><span class="card-title">Your plan</span></div>
+            <div class="card-body">
+              <div id="plan-summary" style="font-size:0.9rem;color:var(--text);margin-bottom:0.3rem">Summit Premium</div>
+              <div id="plan-detail" style="font-size:0.8rem;color:var(--muted);line-height:1.5">Checking your billing…</div>
+              <div id="plan-actions" style="margin-top:0.9rem;display:none">
+                <button class="btn-forest" id="plan-manage-btn" onclick="openBillingPortal()" style="font-size:0.82rem;padding:0.5rem 1rem">Manage or cancel subscription</button>
+                <div style="font-size:0.72rem;color:var(--muted);margin-top:0.5rem">Opens Stripe, our payment provider, where you can change your card, download receipts or cancel. If you cancel, Premium stays on until the end of the period you've paid for.</div>
+              </div>
+            </div>
+          </div>
+
           <div class="card" style="margin-bottom:1.2rem">
             <div class="card-header"><span class="card-title">Lists I'm Tracking</span></div>
             <div class="card-body" style="padding:0">
@@ -2172,6 +2185,11 @@ function enterApp() {
   updateListView();
   updateDashboard();
   renderMap();
+  const want = new URLSearchParams(location.search).get('page');
+  if (want === 'settings') {
+    showPage('settings');
+    history.replaceState(null, '', location.pathname + location.hash);
+  }
 }
 
 function showPage(p) {
@@ -2998,6 +3016,71 @@ async function triggerInstall() {
     toast('Tap the Share button, then "Add to Home Screen"');
   }
 }
+const PLAN_LABELS = { monthly:'Monthly', annual:'Annual', lifetime:'Lifetime', complimentary:'Complimentary' };
+function fmtDay(ts) {
+  return new Date(ts * 1000).toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
+}
+async function renderPlanCard() {
+  const card = document.getElementById('settings-plan');
+  if (!card) return;
+  if (!isPremium()) { card.style.display = 'none'; return; }
+  card.style.display = '';
+  const session = getSession();
+  const sum = document.getElementById('plan-summary');
+  const det = document.getElementById('plan-detail');
+  const act = document.getElementById('plan-actions');
+  const label = PLAN_LABELS[session?.premium_type] || 'Premium';
+  sum.innerHTML = `<strong>Summit ${label}</strong> <span class="premium-badge">PRO</span>`;
+  det.textContent = 'Checking your billing…';
+  act.style.display = 'none';
+  try {
+    const token = await getValidToken(session);
+    const res = await fetch(`${WORKER}/api/stripe/subscription`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const d = await res.json();
+    const plan = d.plan || session?.premium_type;
+    sum.innerHTML = `<strong>Summit ${PLAN_LABELS[plan] || 'Premium'}</strong> <span class="premium-badge">PRO</span>`;
+    if (plan === 'complimentary') {
+      det.textContent = 'A free Premium account from Summit. There is nothing to pay or cancel.';
+    } else if (plan === 'lifetime') {
+      det.textContent = 'Paid once. Premium is yours for good, with no renewals.';
+    } else if (d.status) {
+      const price = d.amount != null ? `£${(d.amount / 100).toFixed(2)} a ${d.interval || 'period'}` : '';
+      const end = d.cancel_at || d.current_period_end;
+      if (d.cancel_at_period_end || d.cancel_at) {
+        det.textContent = `Cancelled. Premium stays on until ${end ? fmtDay(end) : 'the end of this period'}, then your account moves to the free plan. You won't be charged again.`;
+      } else if (d.status === 'past_due' || d.status === 'unpaid') {
+        det.textContent = `Your last payment didn't go through. Update your card to keep Premium.`;
+      } else {
+        det.textContent = `${price}${price && end ? '. ' : ''}${end ? 'Renews on ' + fmtDay(end) + '.' : ''}`;
+      }
+    } else {
+      det.textContent = 'Premium is active on this account.';
+    }
+    if (d.can_manage) {
+      act.style.display = '';
+      document.getElementById('plan-manage-btn').textContent =
+        plan === 'lifetime' ? 'View receipts' : (d.cancel_at_period_end ? 'Manage subscription' : 'Manage or cancel subscription');
+    }
+  } catch (e) {
+    det.textContent = "Premium is active. Billing details couldn't load right now; try again in a moment.";
+  }
+}
+async function openBillingPortal() {
+  const btn = document.getElementById('plan-manage-btn');
+  const old = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Opening Stripe…';
+  try {
+    const token = await getValidToken(getSession());
+    const res = await fetch(`${WORKER}/api/stripe/portal`, { method:'POST', headers: { Authorization: `Bearer ${token}` } });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok || !d.url) throw new Error(d.error || 'Could not open billing');
+    location.href = d.url;
+  } catch (e) {
+    toast("Billing couldn't open. Email hello@summitapp.uk and we'll sort it.");
+    btn.disabled = false; btn.textContent = old;
+  }
+}
 function updateSettingsPage() {
   const settings = getSettings();
   const session  = getSession();
@@ -3005,6 +3088,7 @@ function updateSettingsPage() {
   // Show/hide upgrade banner
   const banner = document.getElementById('settings-upgrade-banner');
   if (banner) banner.style.display = isPremium() ? 'none' : '';
+  renderPlanCard();
 
   // Public profile toggle — read from session
   const pubToggle = document.getElementById('settings-public-profile');
@@ -3620,9 +3704,10 @@ function applyPremiumUI(premium) {
       const typeLabel = session?.premium_type
         ? ({ monthly:'Monthly', annual:'Annual', lifetime:'Lifetime', complimentary:'Complimentary' }[session.premium_type] || 'Premium')
         : 'Premium';
-      wrap.innerHTML = `<div style="margin:0.75rem 0.5rem 0;padding:0.6rem 0.9rem;font-size:0.72rem;color:var(--forest);text-align:center">
+      wrap.innerHTML = `<button onclick="showPage('settings')" title="Manage your plan" style="display:block;width:calc(100% - 1rem);margin:0.75rem 0.5rem 0;padding:0.6rem 0.9rem;font-size:0.72rem;color:var(--forest);text-align:center;background:none;border:1px dashed rgba(45,90,61,0.3);border-radius:6px;cursor:pointer;font-family:inherit">
         ✓ <strong>Summit ${typeLabel}</strong><span class="premium-badge">PRO</span>
-      </div>`;
+        <span style="display:block;color:var(--muted);margin-top:0.2rem">Manage plan</span>
+      </button>`;
     } else {
       wrap.innerHTML = `<div class="sidebar-upgrade" onclick="openPricingModal('sidebar')">
         <div class="sidebar-upgrade-title">⛰ Unlock all lists</div>
