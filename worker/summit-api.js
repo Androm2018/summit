@@ -16,7 +16,7 @@ const PRICES = {
 // Current subscription prices, in pence. Checkout charges these directly,
 // attached to the same Stripe product as the old price, so no new Stripe price is needed.
 const PLAN_PRICES = {
-  monthly: { amount: 100, interval: 'month', name: 'Summit Premium (monthly)' },
+  monthly: { amount: 299, interval: 'month', name: 'Summit Premium (monthly)' },
   annual:  { amount: 999, interval: 'year',  name: 'Summit Premium (annual)' },
   lifetime:{ amount: 9500, interval: null,   name: 'Summit Premium (lifetime)' },
 };
@@ -500,6 +500,32 @@ export default {
     }
 
     // Check premium status (frontend calls this on load)
+    // ── MAP TILES: Ordnance Survey Outdoor via OS Maps API (key kept server-side) ──
+    // Until OS_API_KEY is set, tiles fall back to the previous provider so the map never goes blank.
+    if (url.pathname === '/tiles/status') {
+      return json({ provider: env.OS_API_KEY ? 'os' : 'fallback' });
+    }
+    {
+      const tm = url.pathname.match(/^\/tiles\/os\/(\d{1,2})\/(\d+)\/(\d+)\.png$/);
+      if (tm && request.method === 'GET') {
+        const [, z, x, y] = tm;
+        const ref = request.headers.get('Referer') || request.headers.get('Origin') || '';
+        if (!/^https:\/\/(www\.)?summitapp\.uk(\/|$)/.test(ref)) return new Response('Forbidden', { status: 403 });
+        if (!env.OS_API_KEY) {
+          return Response.redirect(`https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/${z}/${y}/${x}`, 302);
+        }
+        const zi = +z;
+        if (zi < 7 || zi > 16) return new Response('Zoom out of range', { status: 404 });
+        const up = await fetch(`https://api.os.uk/maps/raster/v1/zxy/Outdoor_3857/${z}/${x}/${y}.png?key=${encodeURIComponent(env.OS_API_KEY)}`);
+        if (!up.ok) return new Response('Tile unavailable', { status: up.status === 400 ? 404 : up.status });
+        return new Response(up.body, { headers: {
+          'Content-Type': 'image/png',
+          'Cache-Control': 'public, max-age=604800',
+          'Access-Control-Allow-Origin': APP_URL,
+        } });
+      }
+    }
+
     // ── DELETE ACCOUNT: everything Summit holds about the signed-in user ──
     if (url.pathname === '/api/account' && request.method === 'DELETE') {
       const me = await authUser();

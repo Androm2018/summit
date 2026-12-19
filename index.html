@@ -1214,15 +1214,15 @@ textarea.form-input{resize:vertical;min-height:80px}
   </section>
 
   <section class="hp-price" id="pricing" aria-labelledby="price-h">
-    <h2 class="hp-h2" id="price-h">Free for Munros. £1 for the rest.</h2>
+    <h2 class="hp-h2" id="price-h">Free for Munros. £9.99 a year for the rest.</h2>
     <div class="hp-plans">
       <div class="hp-plan"><h3>Free</h3><p class="hp-amt">£0</p><p class="hp-per">for good</p>
         <ul><li>Munros (282 hills)</li><li>Your whole Strava history</li><li>Log ascents by hand</li></ul>
         <button type="button" class="hp-pill hp-ghost" onclick="getStarted()">Get started free</button></div>
-      <div class="hp-plan hp-best"><span class="hp-tag">Best value</span><h3>Annual</h3><p class="hp-amt">£9.99</p><p class="hp-per">a year, 17% less than monthly</p>
+      <div class="hp-plan hp-best"><span class="hp-tag">Best value</span><h3>Annual</h3><p class="hp-amt">£9.99</p><p class="hp-per">a year, under 84p a month</p>
         <ul><li>All 13 hill lists</li><li>Badges and full leaderboard</li><li>Excel import</li></ul>
         <button type="button" class="hp-pill" onclick="getStarted()">Start free, upgrade in the app</button></div>
-      <div class="hp-plan"><h3>Monthly</h3><p class="hp-amt">£1</p><p class="hp-per">a month, cancel any time</p>
+      <div class="hp-plan"><h3>Monthly</h3><p class="hp-amt">£2.99</p><p class="hp-per">a month, cancel any time</p>
         <ul><li>All 13 hill lists</li><li>Badges and full leaderboard</li><li>Excel import</li></ul>
         <button type="button" class="hp-pill hp-ghost" onclick="getStarted()">Start free</button></div>
       <div class="hp-plan"><h3>Lifetime</h3><p class="hp-amt">£95</p><p class="hp-per">once, yours for good</p>
@@ -1505,7 +1505,7 @@ textarea.form-input{resize:vertical;min-height:80px}
               <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
                 <div>
                   <div style="font-size:0.95rem;font-weight:600;color:var(--forest);margin-bottom:0.3rem">⛰ Upgrade to Summit Premium</div>
-                  <div style="font-size:0.82rem;color:var(--muted)">Unlock Corbetts, Grahams, Wainwrights, Hewitts, Marilyns and more. From £1 a month.</div>
+                  <div style="font-size:0.82rem;color:var(--muted)">Unlock Corbetts, Grahams, Wainwrights, Hewitts, Marilyns and more. From £9.99 a year.</div>
                 </div>
                 <button class="btn-forest" onclick="openPricingModal('profile')" style="white-space:nowrap;flex-shrink:0">View plans</button>
               </div>
@@ -1634,7 +1634,7 @@ textarea.form-input{resize:vertical;min-height:80px}
             <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
               <div>
                 <div style="font-size:0.9rem;font-weight:600;color:var(--forest);margin-bottom:0.25rem">⛰ Unlock all 13 lists</div>
-                <div style="font-size:0.78rem;color:var(--muted)">Corbetts, Wainwrights, Hewitts, Marilyns & more · from £1 a month</div>
+                <div style="font-size:0.78rem;color:var(--muted)">Corbetts, Wainwrights, Hewitts, Marilyns & more · from £9.99 a year</div>
               </div>
               <button class="btn-forest" onclick="openPricingModal('settings')" style="white-space:nowrap;flex-shrink:0;font-size:0.82rem;padding:0.5rem 1rem">Upgrade</button>
             </div>
@@ -1848,7 +1848,7 @@ textarea.form-input{resize:vertical;min-height:80px}
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.65rem;margin-bottom:1.2rem" class="pricing-grid-mobile">
       <div class="plan-card" id="plan-monthly" role="button" tabindex="0" onclick="selectPlan('monthly')">
         <div class="plan-name">Monthly</div>
-        <div class="plan-price">£1</div>
+        <div class="plan-price">£2.99</div>
         <div class="plan-period">per month</div>
         <div class="plan-note">Cancel anytime</div>
       </div>
@@ -1857,7 +1857,7 @@ textarea.form-input{resize:vertical;min-height:80px}
         <div class="plan-name">Annual</div>
         <div class="plan-price">£9.99</div>
         <div class="plan-period">per year</div>
-        <div class="plan-note">Save 17%</div>
+        <div class="plan-note">Save 72%</div>
       </div>
       <div class="plan-card" id="plan-lifetime" role="button" tabindex="0" onclick="selectPlan('lifetime')">
         <div class="plan-name">Lifetime</div>
@@ -2245,10 +2245,18 @@ function renderMap() {
       L.control.zoom({ position: 'bottomright' }).addTo(leafletMap);
     }
 
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
-      maxZoom: 18,
-      attribution: 'Tiles © <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> and its data providers, incl. Ordnance Survey · Hills: <a href="https://www.hills-database.co.uk" target="_blank" rel="noopener">DoBIH</a> CC BY 4.0 · <a href="/credits.html" target="_blank">Credits</a>',
+    const OS_ATTR = 'Map: Contains OS data © Crown copyright and database rights 2026 · Hills: <a href="https://www.hills-database.co.uk" target="_blank" rel="noopener">DoBIH</a> CC BY 4.0 · <a href="/credits.html" target="_blank">Credits</a>';
+    const FALLBACK_ATTR = 'Tiles © <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> and its data providers · Hills: <a href="https://www.hills-database.co.uk" target="_blank" rel="noopener">DoBIH</a> CC BY 4.0 · <a href="/credits.html" target="_blank">Credits</a>';
+    const baseLayer = L.tileLayer(`${WORKER}/tiles/os/{z}/{x}/{y}.png`, {
+      minZoom: 5, maxZoom: 18, minNativeZoom: 7, maxNativeZoom: 16,
+      attribution: FALLBACK_ATTR,
     }).addTo(leafletMap);
+    fetch(`${WORKER}/tiles/status`).then(r => r.json()).then(d => {
+      if (d.provider === 'os') {
+        leafletMap.attributionControl.removeAttribution(FALLBACK_ATTR);
+        leafletMap.attributionControl.addAttribution(OS_ATTR);
+      }
+    }).catch(() => {});
 
     mapMarkerLayer = L.layerGroup().addTo(leafletMap);
 
@@ -3630,7 +3638,7 @@ function applyPremiumUI(premium) {
     } else {
       wrap.innerHTML = `<div class="sidebar-upgrade" role="button" tabindex="0" onclick="openPricingModal('sidebar')">
         <div class="sidebar-upgrade-title">⛰ Unlock all lists</div>
-        <div class="sidebar-upgrade-sub">Corbetts, Wainwrights, Hewitts & more from £1 a month</div>
+        <div class="sidebar-upgrade-sub">Corbetts, Wainwrights, Hewitts & more from £9.99 a year</div>
       </div>`;
     }
   }
@@ -3675,7 +3683,7 @@ function selectPlan(plan) {
     if (el) el.classList.toggle('selected', p === plan);
   });
   const btn = document.getElementById('pricing-cta-btn');
-  const labels = { monthly: 'Subscribe for £1 a month →', annual: 'Subscribe for £9.99 a year →', lifetime: 'Buy lifetime access for £95 →' };
+  const labels = { monthly: 'Subscribe for £2.99 a month →', annual: 'Subscribe for £9.99 a year →', lifetime: 'Buy lifetime access for £95 →' };
   if (btn) btn.textContent = labels[plan] || 'Continue to payment →';
 }
 
