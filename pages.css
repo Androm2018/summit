@@ -100,3 +100,8 @@ h3{font-family:var(--disp);font-weight:600;font-size:1.3rem;line-height:1.2}
 
 /* photo banner at the top of a page */
 .p-banner{width:100%;height:clamp(180px,26vw,320px);object-fit:cover;display:block;border-radius:6px;margin-bottom:1.8rem;background:var(--paper)}
+
+/* hill page questions */
+.p-faq{margin-top:2rem}
+.p-faq h3{font-size:1.08rem;margin:1.1rem 0 .2rem}
+.p-faq p{margin:0;max-width:62ch}

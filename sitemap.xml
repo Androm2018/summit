@@ -10,6 +10,7 @@
   <url><loc>https://summitapp.uk/year.html</loc><lastmod>2026-12-19</lastmod><priority>0.7</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://summitapp.uk/demo.html</loc><lastmod>2026-12-19</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://summitapp.uk/hills/</loc><lastmod>2026-12-19</lastmod><priority>0.8</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://summitapp.uk/lists/</loc><lastmod>2026-12-19</lastmod><priority>0.9</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://summitapp.uk/contact.html</loc><lastmod>2026-12-19</lastmod><priority>0.5</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://summitapp.uk/privacy.html</loc><lastmod>2026-12-19</lastmod><priority>0.3</priority><changefreq>yearly</changefreq></url>
   <url><loc>https://summitapp.uk/credits.html</loc><lastmod>2026-12-19</lastmod><priority>0.2</priority><changefreq>yearly</changefreq></url>
@@ -19,6 +20,19 @@
   <url><loc>https://summitapp.uk/blog/best-munro-bagging-apps.html</loc><lastmod>2026-12-19</lastmod><priority>0.8</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://summitapp.uk/blog/munro-vs-corbett.html</loc><lastmod>2026-12-19</lastmod><priority>0.8</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://summitapp.uk/blog/how-many-munros-have-i-climbed.html</loc><lastmod>2026-12-19</lastmod><priority>0.8</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://summitapp.uk/lists/munros.html</loc><lastmod>2026-12-19</lastmod><priority>0.8</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://summitapp.uk/lists/corbetts.html</loc><lastmod>2026-12-19</lastmod><priority>0.8</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://summitapp.uk/lists/grahams.html</loc><lastmod>2026-12-19</lastmod><priority>0.8</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://summitapp.uk/lists/donalds.html</loc><lastmod>2026-12-19</lastmod><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://summitapp.uk/lists/furths.html</loc><lastmod>2026-12-19</lastmod><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://summitapp.uk/lists/wainwrights.html</loc><lastmod>2026-12-19</lastmod><priority>0.8</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://summitapp.uk/lists/outlying-wainwrights.html</loc><lastmod>2026-12-19</lastmod><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://summitapp.uk/lists/hewitts.html</loc><lastmod>2026-12-19</lastmod><priority>0.8</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://summitapp.uk/lists/nuttalls.html</loc><lastmod>2026-12-19</lastmod><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://summitapp.uk/lists/birketts.html</loc><lastmod>2026-12-19</lastmod><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://summitapp.uk/lists/synges.html</loc><lastmod>2026-12-19</lastmod><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://summitapp.uk/lists/munro-tops.html</loc><lastmod>2026-12-19</lastmod><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://summitapp.uk/lists/marilyns.html</loc><lastmod>2026-12-19</lastmod><priority>0.8</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://summitapp.uk/hills/a-bheinn-bhan-1371.html</loc><lastmod>2026-12-19</lastmod><priority>0.4</priority><changefreq>yearly</changefreq></url>
   <url><loc>https://summitapp.uk/hills/a-bhuidheanach-bheag-390.html</loc><lastmod>2026-12-19</lastmod><priority>0.6</priority><changefreq>yearly</changefreq></url>
   <url><loc>https://summitapp.uk/hills/a-chailleach-1043.html</loc><lastmod>2026-12-19</lastmod><priority>0.6</priority><changefreq>yearly</changefreq></url>
