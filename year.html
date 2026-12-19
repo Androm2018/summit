@@ -12,47 +12,47 @@
 <meta property="og:description" content="The summits you stood on, your biggest day and a map of it all, ready to share."/>
 <meta property="og:image" content="https://summitapp.uk/summit-og-1200x630.jpg"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/pages.css"/>
 <script defer src="/analytics.js"></script>
 <link rel="stylesheet" href="/site.css"/>
 <script src="/theme.js"></script>
 <style>
-.yr-body{background:#0E1517;color:#E9EEEA;min-height:100vh}
-.yr-body .p-nav{background:#0E1517!important;border-color:#1E2E32}
-.yr-body .p-logo,.yr-body .p-nav-links a{color:#E9EEEA}
+.yr-body{background:#0D1620;color:#E8EEF3;min-height:100vh}
+.yr-body .p-nav{background:#0D1620!important;border-color:#1A2B3D}
+.yr-body .p-logo,.yr-body .p-nav-links a{color:#E8EEF3}
 .yr-wrap{max-width:1040px;margin:0 auto;padding:1.4rem 4% 3rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,26rem);gap:2.5rem;align-items:start}
-.yr-side h1{font-family:var(--disp);font-size:clamp(2.4rem,4.4vw,3.6rem);line-height:.95;margin:.6rem 0 1rem;color:#E9EEEA}
-.yr-side p{color:#B7C6C9;max-width:30em}
+.yr-side h1{font-family:var(--disp);font-size:clamp(2.4rem,4.4vw,3.6rem);line-height:.95;margin:.6rem 0 1rem;color:#E8EEF3}
+.yr-side p{color:#C3CFDA;max-width:30em}
 .yr-pick{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.2rem 0 .6rem}
-.yr-pick button{font:500 .95rem var(--text-f);background:#142023;border:1px solid #2A4047;color:#E9EEEA;padding:.55rem .9rem;border-radius:999px;cursor:pointer;min-height:44px}
-.yr-pick button[aria-pressed="true"]{background:#F0A35E;border-color:#F0A35E;color:#1A1208}
-.yr-label{font-size:.85rem;color:#8DA0A4;margin-top:1rem}
-.yr-note{font-size:.92rem;color:#8DA0A4;margin-top:1rem}
+.yr-pick button{font:500 .95rem var(--text-f);background:#132131;border:1px solid #24364A;color:#E8EEF3;padding:.55rem .9rem;border-radius:999px;cursor:pointer;min-height:44px}
+.yr-pick button[aria-pressed="true"]{background:#C9A3D6;border-color:#C9A3D6;color:#10263F}
+.yr-label{font-size:.85rem;color:#A9B8C6;margin-top:1rem}
+.yr-note{font-size:.92rem;color:#A9B8C6;margin-top:1rem}
 .yr-note a{color:#6FB3DE}
 /* the story */
-.yr-stage{position:relative;width:100%;max-width:26rem;aspect-ratio:9/16;max-height:calc(100vh - 7rem);margin:0 auto;border-radius:22px;overflow:hidden;background:#101B1E;box-shadow:0 30px 80px rgba(0,0,0,.5);isolation:isolate}
+.yr-stage{position:relative;width:100%;max-width:26rem;aspect-ratio:9/16;max-height:calc(100vh - 7rem);margin:0 auto;border-radius:22px;overflow:hidden;background:#0F1A26;box-shadow:0 30px 80px rgba(0,0,0,.5);isolation:isolate}
 .yr-bars{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:4px;z-index:5}
 .yr-bars span{flex:1;height:3px;border-radius:2px;background:rgba(233,238,234,.25);overflow:hidden}
-.yr-bars span i{display:block;height:100%;width:0;background:#E9EEEA}
+.yr-bars span i{display:block;height:100%;width:0;background:#E8EEF3}
 .yr-bars span.done i{width:100%}
 .yr-bars span.on i{animation:yrfill var(--dur,6s) linear forwards}
 @keyframes yrfill{to{width:100%}}
 .yr-slide{position:absolute;inset:0;padding:3.2rem 1.6rem 3rem;display:flex;flex-direction:column;justify-content:center;gap:.8rem;animation:yrin .5s ease both}
 @keyframes yrin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .yr-bg{position:absolute;inset:0;z-index:-1;opacity:.55}
-.yr-kick{font-size:.95rem;color:#F0A35E;font-weight:600}
+.yr-kick{font-size:.95rem;color:#C9A3D6;font-weight:600}
 .yr-big{font-family:var(--disp);font-weight:700;font-size:clamp(4.5rem,24vw,7.5rem);line-height:.85;letter-spacing:-.01em}
 .yr-h{font-family:var(--disp);font-weight:700;font-size:clamp(1.9rem,8.5vw,2.6rem);line-height:1}
-.yr-p{font-size:1.05rem;color:#C3CFD1;line-height:1.45}
+.yr-p{font-size:1.05rem;color:#C3CFDA;line-height:1.45}
 .yr-list{list-style:none;display:grid;gap:.45rem;margin-top:.4rem}
 .yr-list li{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid rgba(233,238,234,.12);padding-bottom:.4rem;font-size:1rem}
 .yr-list li b{font-family:var(--disp);font-size:1.3rem}
 .yr-months{display:flex;align-items:flex-end;gap:5px;height:9rem;margin-top:.8rem}
 .yr-months div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
-.yr-months i{display:block;width:100%;background:#2F4A52;border-radius:3px 3px 0 0;min-height:2px}
-.yr-months i.top{background:#F0A35E}
-.yr-months small{font-size:.7rem;color:#8DA0A4}
+.yr-months i{display:block;width:100%;background:#2A4560;border-radius:3px 3px 0 0;min-height:2px}
+.yr-months i.top{background:#C9A3D6}
+.yr-months small{font-size:.7rem;color:#A9B8C6}
 .yr-map{width:100%;flex:1;min-height:0}
 .yr-nav{position:absolute;inset:0;display:flex;z-index:4}
 .yr-nav button{flex:1;background:none;border:0;cursor:pointer;color:transparent}
@@ -60,10 +60,10 @@
 .yr-nav button:focus-visible{outline:3px solid #6FB3DE;outline-offset:-6px}
 .yr-share{position:relative;z-index:6;display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
 .yr-share button,.yr-share a{font:600 1rem var(--text-f);border:0;border-radius:12px;padding:.8rem 1.1rem;cursor:pointer;text-decoration:none;min-height:44px}
-.yr-share .main{background:#F0A35E;color:#1A1208}
-.yr-share .alt{background:#24373C;color:#E9EEEA}
+.yr-share .main{background:#C9A3D6;color:#10263F}
+.yr-share .alt{background:#203247;color:#E8EEF3}
 .yr-empty{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:2rem;gap:1rem;text-align:left}
-.yr-foot{position:absolute;left:1.6rem;bottom:1.1rem;font-size:.8rem;color:#8DA0A4;z-index:3}
+.yr-foot{position:absolute;left:1.6rem;bottom:1.1rem;font-size:.8rem;color:#A9B8C6;z-index:3}
 @media (max-width:820px){
   .yr-wrap{grid-template-columns:minmax(0,1fr);gap:1.2rem;padding-top:.8rem}
   .yr-side h1{font-size:2.2rem;margin-top:0}
@@ -174,7 +174,7 @@ function buildStats(all, Y) {
 }
 
 // faint contour rings behind a slide
-const rings = (cx, cy, c = '#2F4A52') => `<svg class="yr-bg" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="${c}" stroke-width="1">${[40,80,125,175,230,290,355].map((r, i) => `<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r * .72}" ${i === 3 ? 'stroke="#B9692C" stroke-opacity=".8"' : ''}/>`).join('')}</g></svg>`;
+const rings = (cx, cy, c = '#2A4560') => `<svg class="yr-bg" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="${c}" stroke-width="1">${[40,80,125,175,230,290,355].map((r, i) => `<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r * .72}" ${i === 3 ? 'stroke="#9C6AAE" stroke-opacity=".8"' : ''}/>`).join('')}</g></svg>`;
 
 function mapSvg(st, w = 300, h = 380) {
   const lat0 = 51.3, lat1 = 58.8, lng0 = -10.6, lng1 = 1.9, k = Math.cos(55 * Math.PI / 180);
@@ -182,8 +182,8 @@ function mapSvg(st, w = 300, h = 380) {
   const ox = (w - (lng1 - lng0) * k * s) / 2, oy = (h - (lat1 - lat0) * s) / 2;
   const P = hh => [ox + (hh.lng - lng0) * k * s, oy + (lat1 - hh.lat) * s];
   const all = HILLS.map(hh => { const [x, y] = P(hh); return `M${x.toFixed(1)} ${y.toFixed(1)}h.01`; }).join('');
-  const mine = st.hills.map(hh => { const [x, y] = P(hh); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="#F0A35E"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="#F0A35E" opacity=".18"/>`; }).join('');
-  return `<svg class="yr-map" viewBox="0 0 ${w} ${h}" role="img" aria-label="Map of the ${st.hills.length} hills you climbed in ${st.Y}"><path d="${all}" stroke="#3E5C64" stroke-width="2.2" stroke-linecap="round"/>${mine}</svg>`;
+  const mine = st.hills.map(hh => { const [x, y] = P(hh); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="#C9A3D6"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="#C9A3D6" opacity=".18"/>`; }).join('');
+  return `<svg class="yr-map" viewBox="0 0 ${w} ${h}" role="img" aria-label="Map of the ${st.hills.length} hills you climbed in ${st.Y}"><path d="${all}" stroke="#3A5878" stroke-width="2.2" stroke-linecap="round"/>${mine}</svg>`;
 }
 
 function buildSlides(st, example) {
@@ -257,24 +257,24 @@ async function drawImage() {
   const st = STATS, W = 1080, H = 1920, c = document.createElement('canvas');
   c.width = W; c.height = H;
   const g = c.getContext('2d');
-  g.fillStyle = '#0E1517'; g.fillRect(0, 0, W, H);
-  g.strokeStyle = '#22363B'; g.lineWidth = 2;
+  g.fillStyle = '#0D1620'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#1F3045'; g.lineWidth = 2;
   for (const r of [120, 240, 370, 510, 660, 820]) { g.beginPath(); g.ellipse(820, 420, r, r * .72, 0, 0, Math.PI * 2); g.stroke(); }
-  g.strokeStyle = '#B9692C'; g.globalAlpha = .7; g.beginPath(); g.ellipse(820, 420, 510, 367, 0, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1;
+  g.strokeStyle = '#9C6AAE'; g.globalAlpha = .7; g.beginPath(); g.ellipse(820, 420, 510, 367, 0, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1;
   const t = (txt, x, y, font, color, align = 'left') => { g.font = font; g.fillStyle = color; g.textAlign = align; g.fillText(txt, x, y); };
-  t(`${st.Y} on the hills`, 90, 230, '600 54px Barlow', '#F0A35E');
-  t(String(st.hills.length), 80, 560, '700 360px "Barlow Condensed"', '#E9EEEA');
-  t(st.hills.length === 1 ? 'summit' : 'summits', 90, 660, '700 96px "Barlow Condensed"', '#E9EEEA');
+  t(`${st.Y} on the hills`, 90, 230, '600 54px Barlow', '#C9A3D6');
+  t(String(st.hills.length), 80, 560, '700 360px "Barlow Condensed"', '#E8EEF3');
+  t(st.hills.length === 1 ? 'summit' : 'summits', 90, 660, '700 96px "Barlow Condensed"', '#E8EEF3');
   const rows = [[`${st.dayList.length}`, 'days out'], [`${fmt(Math.round(st.highest.height))} m`, `highest: ${st.highest.name}`], [`${st.newHills.length}`, 'new to me']];
-  rows.forEach(([a, b], i) => { const y = 800 + i * 120; t(a, 90, y, '700 84px "Barlow Condensed"', '#E9EEEA'); g.font = '500 38px Barlow'; let label = b; while (g.measureText(label).width > 560 && label.length > 8) label = label.slice(0, -2); if (label !== b) label += '…'; t(label, 420, y - 8, '500 38px Barlow', '#B7C6C9'); });
+  rows.forEach(([a, b], i) => { const y = 800 + i * 120; t(a, 90, y, '700 84px "Barlow Condensed"', '#E8EEF3'); g.font = '500 38px Barlow'; let label = b; while (g.measureText(label).width > 560 && label.length > 8) label = label.slice(0, -2); if (label !== b) label += '…'; t(label, 420, y - 8, '500 38px Barlow', '#C3CFDA'); });
   // dot map
   const lat0 = 51.3, lat1 = 58.8, lng0 = -10.6, lng1 = 1.9, k = Math.cos(55 * Math.PI / 180), mw = 900, mh = 620, s = Math.min(mw / ((lng1 - lng0) * k), mh / (lat1 - lat0));
   const ox = 90 + (mw - (lng1 - lng0) * k * s) / 2, oy = 1140;
   const P = hh => [ox + (hh.lng - lng0) * k * s, oy + (lat1 - hh.lat) * s];
-  g.fillStyle = '#34515A'; for (const hh of HILLS) { const [x, y] = P(hh); g.fillRect(x - 1.5, y - 1.5, 3, 3); }
-  for (const hh of st.hills) { const [x, y] = P(hh); g.fillStyle = 'rgba(240,163,94,.2)'; g.beginPath(); g.arc(x, y, 18, 0, 7); g.fill(); g.fillStyle = '#F0A35E'; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); }
-  t('Summit', 90, 1840, '700 64px "Barlow Condensed"', '#E9EEEA');
-  t('summitapp.uk', W - 90, 1840, '500 40px Barlow', '#8DA0A4', 'right');
+  g.fillStyle = '#30506E'; for (const hh of HILLS) { const [x, y] = P(hh); g.fillRect(x - 1.5, y - 1.5, 3, 3); }
+  for (const hh of st.hills) { const [x, y] = P(hh); g.fillStyle = 'rgba(201,163,214,.2)'; g.beginPath(); g.arc(x, y, 18, 0, 7); g.fill(); g.fillStyle = '#C9A3D6'; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); }
+  t('Summit', 90, 1840, '700 64px "Barlow Condensed"', '#E8EEF3');
+  t('summitapp.uk', W - 90, 1840, '500 40px Barlow', '#A9B8C6', 'right');
   return new Promise(r => c.toBlob(r, 'image/png'));
 }
 async function share() {

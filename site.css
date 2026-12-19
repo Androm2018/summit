@@ -4,58 +4,58 @@
 
 html[data-theme="night"]{
   color-scheme:dark;
-  /* app + landing page (index.html) */
-  --paper:#0E1517;--paper-mid:#142023;--paper-dark:#1A2A2E;--canvas:#142023;
-  --forest:#4F9467;--forest-deep:#0A1113;--moss:#5E9B70;--sage:#7FBF8E;--sage-lt:#3E6A4E;
-  --earth:#F0A35E;--contour:#F0A35E;--contour-ink:#F0A35E;--contour-lt:rgba(240,163,94,.35);
-  --text:#E9EEEA;--text-mid:#C3CFD1;--muted:#9AABAE;--light-muted:#7D8F93;
-  --border:#2A4047;--border-lt:#223439;
-  --water:#6FB3DE;--water-lt:rgba(111,179,222,.14);--path:#F08A4B;
-  --bagged-bg:rgba(127,191,142,.1);
+  /* app + shared pages: navy night (Dec 2026 brand) */
+  --paper:#0D1620;--paper-mid:#132131;--paper-dark:#1A2B3D;--canvas:#132131;
+  --forest:#9CC3EC;--forest-deep:#060C13;--moss:#8FC79F;--sage:#7FBF8E;--sage-lt:#2F5A40;
+  --earth:#C9A3D6;--contour:#F0A35E;--contour-lt:rgba(240,163,94,.35);--contour-ink:#E2B8EE;
+  --text:#E8EEF3;--text-mid:#C3CFDA;--muted:#A9B8C6;--light-muted:#93A4B4;
+  --border:#24364A;--border-lt:#1C2C3E;
+  --water:#7DB8EA;--water-lt:rgba(125,184,234,.14);--path:#F08A4B;
+  --bagged-bg:rgba(143,199,159,.1);
   --shadow-sm:0 1px 4px rgba(0,0,0,.4);--shadow-md:0 4px 16px rgba(0,0,0,.45);--shadow-lg:0 8px 32px rgba(0,0,0,.5);
-  /* summit-theme.css + pages.css */
-  --map:#0E1517;--paper:#0E1517;--ink:#E9EEEA;--ink-2:#B7C6C9;--ink-3:#8DA0A4;
-  --loch:#6FB3DE;--loch-lt:#1D3A4A;--route:#D77AA6;--wood:#7FBF8E;--rule:#2A4047;
+  --map:#0D1620;--ink:#E8EEF3;--ink-2:#C3CFDA;--ink-3:#A9B8C6;
+  --loch:#7DB8EA;--loch-lt:#1B3550;--route:#D77AA6;--wood:#8FC79F;--rule:#24364A;
+  --heather:#C9A3D6;--saltire:#7DB8EA;
 }
 html[data-theme="night"] #landing{
-  --map:#0E1517;--map-2:#142023;--ink:#E9EEEA;--ink-2:#B7C6C9;--ink-3:#8DA0A4;
-  --contour:#F0A35E;--contour-lt:rgba(240,163,94,.35);--loch:#6FB3DE;--loch-lt:#1D3A4A;
-  --route:#D77AA6;--wood:#7FBF8E;--rule:#2A4047;
+  --map:#0D1620;--map-2:#132131;--ink:#E9EEEA;--ink-2:#B7C6C9;--ink-3:#8DA0A4;
+  --contour:#F0A35E;--contour-lt:rgba(240,163,94,.35);--loch:#6FB3DE;--loch-lt:#1B3550;
+  --route:#D77AA6;--wood:#7FBF8E;--rule:#24364A;
 }
-html[data-theme="night"] body{background:#0E1517;color:#E9EEEA}
+html[data-theme="night"] body{background:#0D1620;color:#E8EEF3}
 
 /* surfaces that were hard-coded light */
 html[data-theme="night"] #landing .landing-nav,
-html[data-theme="night"] nav[style*="position"],html[data-theme="night"] body > nav{background:rgba(14,21,23,.9)!important}
+html[data-theme="night"] nav[style*="position"],html[data-theme="night"] body > nav{background:rgba(13,22,32,.92)!important}
 html[data-theme="night"] .l-wait,html[data-theme="night"] .l-plans,html[data-theme="night"] .l-sheet,
 html[data-theme="night"] .stats-row,html[data-theme="night"] .p-nav,html[data-theme="night"] .p-drop,
-html[data-theme="night"] .p-note,html[data-theme="night"] .p-bar{background:#142023!important}
+html[data-theme="night"] .p-note,html[data-theme="night"] .p-bar{background:#132131!important}
 html[data-theme="night"] .l-sheet{box-shadow:0 18px 40px -20px rgba(0,0,0,.7)}
 html[data-theme="night"] input,html[data-theme="night"] textarea,html[data-theme="night"] select{
-  background:#0E1517;color:#E9EEEA;border-color:#3A555D}
+  background:#0D1620;color:#E9EEEA;border-color:#3A555D}
 html[data-theme="night"] input::placeholder,html[data-theme="night"] textarea::placeholder{color:#7D8F93}
 html[data-theme="night"] .l-wait-btn,html[data-theme="night"] .p-btn,
-html[data-theme="night"] .nav-cta,html[data-theme="night"] .p-nav-links .p-cta{background:#F0A35E!important;color:#1A1208!important}
+html[data-theme="night"] .nav-cta,html[data-theme="night"] .p-nav-links .p-cta{background:#E8EEF3!important;color:#0D1620!important}
 html[data-theme="night"] .l-wait-btn:hover,html[data-theme="night"] .p-btn:hover,
 html[data-theme="night"] .nav-cta:hover,html[data-theme="night"] .p-nav-links .p-cta:hover{background:#F6B77B!important}
-html[data-theme="night"] .p-btn-quiet{background:transparent!important;color:#E9EEEA!important;border-color:#E9EEEA}
+html[data-theme="night"] .p-btn-quiet{background:transparent!important;color:#E8EEF3!important;border-color:#E8EEF3}
 html[data-theme="night"] .l-wait-msg.err,html[data-theme="night"] .p-msg.err{color:#F28B82}
-html[data-theme="night"] .p-cta-box,html[data-theme="night"] .p-foot{background:#0A1113}
-html[data-theme="night"] .p-cta-box .p-btn{background:#E9EEEA!important;color:#0E1517!important}
-html[data-theme="night"] .p-drop.over{background:#1D3A4A!important}
+html[data-theme="night"] .p-cta-box,html[data-theme="night"] .p-foot{background:#060C13}
+html[data-theme="night"] .p-cta-box .p-btn{background:#E9EEEA!important;color:#0D1620!important}
+html[data-theme="night"] .p-drop.over{background:#1B3550!important}
 html[data-theme="night"] .p-tag.G{color:#F0A35E}
-html[data-theme="night"] .l-plan-main .l-plan-btn{background:#E9EEEA;border-color:#E9EEEA;color:#0E1517}
-html[data-theme="night"] .cta-btn,html[data-theme="night"] .cta-box a{background:#E9EEEA!important;color:#0E1517!important}
+html[data-theme="night"] .l-plan-main .l-plan-btn{background:#E9EEEA;border-color:#E9EEEA;color:#0D1620}
+html[data-theme="night"] .cta-btn,html[data-theme="night"] .cta-box a{background:#E9EEEA!important;color:#0D1620!important}
 
 /* white cards and panels inside the app */
 html[data-theme="night"] [style*="background:white"],html[data-theme="night"] [style*="background: white"],
-html[data-theme="night"] [style*="background:#fff"],html[data-theme="night"] [style*="background: #fff"]{background:#142023!important}
+html[data-theme="night"] [style*="background:#fff"],html[data-theme="night"] [style*="background: #fff"]{background:#132131!important}
 
 /* map tiles: darkened so the map sits in the night palette */
 html[data-theme="night"] .leaflet-tile-pane{filter:brightness(.62) invert(1) contrast(1.15) hue-rotate(190deg) saturate(.55) brightness(.92)}
-html[data-theme="night"] .leaflet-container{background:#0E1517}
-html[data-theme="night"] .leaflet-popup-content-wrapper,html[data-theme="night"] .leaflet-popup-tip{background:#142023;color:#E9EEEA}
-html[data-theme="night"] .leaflet-control-zoom a,html[data-theme="night"] .leaflet-bar a{background:#142023;color:#E9EEEA;border-color:#2A4047}
+html[data-theme="night"] .leaflet-container{background:#0D1620}
+html[data-theme="night"] .leaflet-popup-content-wrapper,html[data-theme="night"] .leaflet-popup-tip{background:#132131;color:#E9EEEA}
+html[data-theme="night"] .leaflet-control-zoom a,html[data-theme="night"] .leaflet-bar a{background:#132131;color:#E9EEEA;border-color:#24364A}
 
 /* the Strava mark: use the white version on dark ground */
 html[data-theme="night"] img[src*="pwrdBy_strava_horiz_light"]{content:url(/img/strava/api_logo_pwrdBy_strava_horiz_white.svg)}
@@ -67,25 +67,25 @@ html[data-theme="night"] img[src*="pwrdBy_strava_horiz_light"]{content:url(/img/
 .theme-toggle:hover{border-color:currentColor}
 .theme-toggle:focus-visible{outline:3px solid #6FB3DE;outline-offset:2px}
 .theme-toggle.floating{position:fixed;right:16px;bottom:16px;z-index:9999;background:#F2F3EC;color:#1E2A2F;box-shadow:0 4px 16px rgba(0,0,0,.18)}
-html[data-theme="night"] .theme-toggle.floating{background:#142023;color:#E9EEEA}
+html[data-theme="night"] .theme-toggle.floating{background:#132131;color:#E9EEEA}
 html[data-theme="night"] .theme-toggle{border-color:#3A555D}
 body:has(#landing.view.active) .theme-toggle.floating{display:none}
 
 /* landing page sections that sit on the dark ink colour in day mode */
 html[data-theme="night"] .l-how,html[data-theme="night"] .l-plan-main,html[data-theme="night"] .l-footer,
-html[data-theme="night"] .skip-link{background:#0A1113}
-html[data-theme="night"] .l-plan-main{box-shadow:0 0 0 1px #2A4047}
-html[data-theme="night"] .l-plan-btn:hover{background:#E9EEEA;color:#0E1517}
+html[data-theme="night"] .skip-link{background:#060C13}
+html[data-theme="night"] .l-plan-main{box-shadow:0 0 0 1px #24364A}
+html[data-theme="night"] .l-plan-btn:hover{background:#E9EEEA;color:#0D1620}
 /* hero map */
-html[data-theme="night"] .m-paper{fill:#142023}
+html[data-theme="night"] .m-paper{fill:#132131}
 html[data-theme="night"] .m-grid path{stroke-opacity:.12}
-html[data-theme="night"] .m-tri{fill:#142023}
-html[data-theme="night"] .m-start{fill:#0E1517}
-html[data-theme="night"] .l-entry,html[data-theme="night"] .l-notice{background:#142023}
+html[data-theme="night"] .m-tri{fill:#132131}
+html[data-theme="night"] .m-start{fill:#0D1620}
+html[data-theme="night"] .l-entry,html[data-theme="night"] .l-notice{background:#132131}
 
 /* content pages (summit-theme.css) */
 html[data-theme="night"] .cta-section,html[data-theme="night"] .cta-box,html[data-theme="night"] .blog-hero,
-html[data-theme="night"] .article-header,html[data-theme="night"] footer{background:#0A1113!important}
+html[data-theme="night"] .article-header,html[data-theme="night"] footer{background:#060C13!important}
 html[data-theme="night"] .cta-section,html[data-theme="night"] .blog-hero,html[data-theme="night"] .article-header{border-bottom:1px solid #1E2E32}
 html[data-theme="night"] footer{border-top:1px solid #1E2E32}
 html[data-theme="night"] .about-card p,html[data-theme="night"] .contact-card p,html[data-theme="night"] .faq-a,
@@ -94,17 +94,17 @@ html[data-theme="night"] .kicker{color:#9AABAE}
 html[data-theme="night"] main p{color:#C3CFD1}
 html[data-theme="night"] body > nav a[style*="#1E2A2F"]{color:#E9EEEA!important}
 html[data-theme="night"] body > nav a[style*="#5C6966"]{color:#B7C6C9!important}
-html[data-theme="night"] [style*="border-bottom:1px solid #CDD1C4"]{border-bottom-color:#2A4047!important}
+html[data-theme="night"] [style*="border-bottom:1px solid #CDD1C4"]{border-bottom-color:#24364A!important}
 html[data-theme="night"] .strava-btn{background:#D44002;color:#fff}
 
 /* example logbook filter */
-html[data-theme="night"] .d-filter button{background:#142023;border-color:#2A4047;color:#E9EEEA}
-html[data-theme="night"] .d-filter button[aria-pressed="true"]{background:#E9EEEA;border-color:#E9EEEA;color:#0E1517}
+html[data-theme="night"] .d-filter button{background:#132131;border-color:#24364A;color:#E9EEEA}
+html[data-theme="night"] .d-filter button[aria-pressed="true"]{background:#E9EEEA;border-color:#E9EEEA;color:#0D1620}
 
 /* green buttons: dark lettering keeps them readable on the brighter night green */
 html[data-theme="night"] .btn-forest,html[data-theme="night"] .btn-modal-primary,html[data-theme="night"] .plan-badge,
 html[data-theme="night"] .empty-state-btn,html[data-theme="night"] .log-full-btn,html[data-theme="night"] .ftog-btn.active,
-html[data-theme="night"] .follow-btn:hover,html[data-theme="night"] .lb-avatar{color:#0A1113!important}
+html[data-theme="night"] .follow-btn:hover,html[data-theme="night"] .lb-avatar{color:#060C13!important}
 html[data-theme="night"] .strava-btn{color:#fff;background:#D44002}
 html[data-theme="night"] .strava-pill,html[data-theme="night"] .strava-connected{color:#FF8A57!important}
 html[data-theme="night"] .leaflet-control-attribution{background:rgba(14,21,23,.8)!important;color:#9AABAE}
@@ -155,3 +155,43 @@ html[data-theme="night"] .nav-item.active,html[data-theme="night"] .nav-item.act
 }
 
 a.back{display:inline-flex;align-items:center;min-height:44px}
+
+
+/* ── Brand layer (Dec 2026): navy, heather and saltire blue on every page ──
+   Higher specificity than each page's own :root so it wins in day mode; night is defined above. */
+html:root:not([data-theme="night"]){
+  --paper:#FAFAF7;--paper-mid:#EEF0EE;--paper-dark:#E1E5E6;--canvas:#FFFFFF;
+  --forest:#10263F;--forest-deep:#0A1A2C;--moss:#3E6B4A;--sage:#6F9C7E;--sage-lt:#B7CDBE;
+  --earth:#6B3F79;--contour-ink:#6B3F79;
+  --text:#10263F;--text-mid:#2E3F52;--muted:#4A5A6B;--light-muted:#556574;
+  --border:#D8DCDF;--border-lt:#E6E9EA;
+  --water:#0065BD;--water-lt:rgba(0,101,189,.1);
+  --bagged-bg:rgba(62,107,74,.08);
+  --shadow-sm:0 1px 3px rgba(16,38,63,.06);--shadow-md:0 6px 20px rgba(16,38,63,.08);--shadow-lg:0 14px 40px rgba(16,38,63,.12);
+  --map:#F5F6F3;--ink:#10263F;--ink-2:#2E3F52;--ink-3:#4A5A6B;
+  --loch:#0065BD;--loch-lt:#CFE1F3;--wood:#3E6B4A;--rule:#D8DCDF;
+  --heather:#6B3F79;--saltire:#0065BD;
+}
+html:root{--serif-f:'Newsreader',Georgia,serif}
+body{background:var(--paper)}
+
+/* Buttons: pills, like the home page */
+.btn-forest,.btn-outline,.btn-modal-primary,.btn-modal-cancel,.p-btn,.p-btn-quiet,.cta-btn,.nav-cta,.p-cta,.strava-btn,
+.empty-state-btn,.log-full-btn,.follow-btn,.back-btn,.l-plan-btn,.l-wait-btn{border-radius:999px!important}
+.btn-forest,.btn-modal-primary,.p-btn,.cta-btn,.nav-cta,.p-cta{transition:background-color .15s,transform .15s}
+.btn-forest:active,.btn-modal-primary:active,.p-btn:active,.cta-btn:active,.nav-cta:active,.p-cta:active{transform:scale(.97)}
+html:not([data-theme="night"]) .btn-forest:hover,html:not([data-theme="night"]) .btn-modal-primary:hover{background:#071827}
+html[data-theme="night"] .btn-forest,html[data-theme="night"] .btn-modal-primary,html[data-theme="night"] .p-btn:not(.p-btn-quiet),
+html[data-theme="night"] .cta-btn,html[data-theme="night"] .nav-cta,html[data-theme="night"] .p-cta{color:#0D1620!important}
+html[data-theme="night"] .p-btn:not(.p-btn-quiet),html[data-theme="night"] .cta-btn{background:#E8EEF3!important}
+
+/* Cards: softer, rounder */
+.card,.stat-card,.p-card,.post-card,.related-card,.modal{border-radius:12px}
+.modal{overflow:hidden}
+
+/* Headings get the serif voice used on the home page */
+.page-title{letter-spacing:-.005em}
+.p-lede,.article-body blockquote{font-family:var(--serif-f)}
+
+/* Accent chips and highlights use heather, not orange */
+.lb-you-tag,.lb-avatar.is-you{background:var(--heather,#6B3F79)!important;color:#fff!important}
