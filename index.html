@@ -14,6 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
 <meta name="apple-mobile-web-app-title" content="Summit"/>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"/>
 <link rel="icon" type="image/png" sizes="192x192" href="/summit-logo-192.png"/>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
@@ -31,7 +32,7 @@
 <meta name="twitter:image" content="https://summitapp.uk/summit-og-1200x630.jpg"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -1105,25 +1106,23 @@ textarea.form-input{resize:vertical;min-height:80px}
 </style>
 <script defer src="/analytics.js"></script>
 <link rel="stylesheet" href="/site.css"/>
+<link rel="stylesheet" href="/home.css"/>
 <script src="/theme.js"></script>
+<script src="/home.js" defer></script>
 </head>
 <body>
 
 <!-- ════════════ LANDING ════════════ -->
 <a class="skip-link" href="#main">Skip to content</a>
 <div id="landing" class="view active">
-  <nav class="landing-nav" aria-label="Main">
-    <a href="#" class="logo" onclick="return false" aria-label="Summit">
-      <svg class="nav-logo-svg" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
-        <polygon points="16,5 29,27 3,27" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
-        <circle cx="16" cy="19.5" r="2.6" fill="currentColor"/>
-      </svg>
-      <span class="logo-type">Summit</span>
-    </a>
+  <nav class="hp-nav" aria-label="Main">
+    <a href="/" class="hp-brand" aria-label="Summit, home"><img src="/img/brand/summit-badge.svg" alt="" width="30" height="30"/>Summit</a>
     <div class="nav-links">
-      <a href="#pricing" class="nav-link">Pricing</a>
-      <a href="/blog.html" class="nav-link">Guides</a>
-      <button class="nav-cta" onclick="getStarted()">Get started</button>
+      <a class="hp-link hp-hide-s" href="/hills/">Hills</a>
+      <a class="hp-link hp-hide-s" href="/demo.html">Example logbook</a>
+      <a class="hp-link hp-hide-s" href="#pricing">Pricing</a>
+      <a class="hp-link hp-hide-s" href="/blog.html">Guides</a>
+      <button class="hp-pill" type="button" onclick="getStarted()">Get started</button>
     </div>
   </nav>
 <main id="main">
@@ -1133,23 +1132,30 @@ textarea.form-input{resize:vertical;min-height:80px}
     <button type="button" onclick="this.parentElement.hidden=true" aria-label="Dismiss">Dismiss</button>
   </div>
 
-  <header class="l-hero">
-    <div class="l-hero-copy">
-      <h1 class="l-h1">Every hill you’ve climbed is already in your Strava.</h1>
-      <p class="l-lede">Summit reads your GPS tracks, finds each Munro, Corbett, Wainwright and Marilyn you’ve stood on, and puts them in a logbook. Then you add who you were with and what the day was like.</p>
-      <div class="l-actions" id="waitlist">
-        <form class="l-wait" onsubmit="joinWaitlist(event)" novalidate>
-          <p class="l-wait-head">Strava connections are full for now</p>
-          <p class="l-wait-text">Strava limits how many people a new app can connect, and Summit has reached it. We’ve asked Strava for more room. Leave your email and we’ll tell you the day you can connect.</p>
-          <label for="wait-email" class="l-wait-label">Email address</label>
-          <div class="l-wait-row">
-            <input id="wait-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com"/>
-            <button type="submit" class="l-wait-btn">Join the waitlist</button>
+  <header class="hp-hero">
+    <div class="hp-drift" aria-hidden="true">
+      <div class="hp-float hp-f1" style="left:7%;top:20%;--d:13s;--r:-3deg" data-depth="18"><div class="hp-in hp-ticket"><b>Ben Nevis</b><span><i></i>1,345 m · Munro</span></div></div>
+      <div class="hp-float hp-f4" style="left:13%;top:56%;--d:16s;--r:4deg;--delay:-4s" data-depth="30"><div class="hp-in hp-tile" style="--w:128px"><img src="/img/photos/trig-dog-600.webp" alt="" width="600" height="800"/></div></div>
+      <div class="hp-float hp-s-hide" style="left:3%;top:82%;--d:12s;--r:2deg;--delay:-2s" data-depth="12"><div class="hp-in hp-ticket"><b>Catbells</b><span><i></i>451 m · Wainwright</span></div></div>
+      <div class="hp-float hp-f2" style="right:8%;top:15%;--d:15s;--r:5deg;--delay:-6s" data-depth="26"><div class="hp-in hp-tile" style="--w:112px"><img src="/img/photos/autumn-glen-600.webp" alt="" width="600" height="800"/></div></div>
+      <div class="hp-float hp-f3" style="right:5%;top:50%;--d:14s;--r:-4deg;--delay:-3s" data-depth="16"><div class="hp-in hp-ticket"><b>Schiehallion</b><span><i></i>1,083 m · Munro</span></div></div>
+      <div class="hp-float hp-s-hide" style="right:14%;top:72%;--d:17s;--r:3deg;--delay:-8s" data-depth="34"><div class="hp-in hp-tile" style="--w:136px"><img src="/img/photos/snow-trig-600.webp" alt="" width="600" height="800"/></div></div>
+      <div class="hp-float hp-s-hide" style="left:26%;top:9%;--d:18s;--r:2deg;--delay:-5s" data-depth="10"><div class="hp-in hp-ticket"><b>Tryfan</b><span><i></i>917 m · Hewitt</span></div></div>
+    </div>
+    <div class="hp-hero-copy">
+      <h1 class="hp-h1">Every hill you’ve climbed is already in your Strava.</h1>
+      <p class="hp-lede">Summit reads your GPS tracks and finds every Munro, Corbett, Wainwright and Marilyn you’ve stood on, then keeps each day in a logbook.</p>
+      <div id="waitlist" class="hp-wait">
+        <form onsubmit="joinWaitlist(event)" novalidate>
+          <label for="wait-email" class="sr-only">Email address</label>
+          <div class="hp-wait-row">
+            <input id="wait-email" name="email" type="email" autocomplete="email" spellcheck="false" required placeholder="you@example.com"/>
+            <button type="submit" class="hp-pill">Join the waitlist</button>
           </div>
-          <p class="l-wait-msg" id="wait-msg" role="status" aria-live="polite"></p>
+          <p class="hp-note">Strava connections are full for now. Leave your email and we’ll tell you the day you can connect. Or <a href="/gpx.html">drop in your Strava archive</a> today.</p>
+          <p id="wait-msg" role="status" aria-live="polite"></p>
         </form>
-        <p class="l-try">No need to wait: <a href="/gpx.html">drop in your Strava archive</a> to find every hill you’ve climbed, then <a href="/year.html">see your year on the hills</a>.</p>
-        <div class="l-signin">
+        <div class="hp-signin">
           <span>Already on Summit?</span>
           <button type="button" class="strava-official" onclick="connectStrava()" aria-label="Connect with Strava">
             <img src="/img/strava/btn_strava_connectwith_orange.svg" alt="Connect with Strava" width="193" height="48"/>
@@ -1157,250 +1163,109 @@ textarea.form-input{resize:vertical;min-height:80px}
         </div>
       </div>
     </div>
-
-    <figure class="l-map" aria-label="Example: a Strava walk from Ardvorlich reaching the summit of Ben Vorlich, logged automatically">
-      <div class="l-sheet">
-        <svg viewBox="0 0 520 420" class="l-map-svg" role="img" aria-hidden="true">
-          <rect width="520" height="420" class="m-paper"/>
-          <g class="m-grid">
-            <path d="M104 0V420M208 0V420M312 0V420M416 0V420M0 84H520M0 168H520M0 252H520M0 336H520"/>
-          </g>
-          <g class="m-contours">
-<path d="M0,214 L4,211 L8,207 L13,204 L18,200 L22,198 L28,194 L32,192 L38,189 L43,186 L48,183 L54,180 L58,178 L63,174 L63,166 L62,160 L61,152 L60,146 L58,139 L56,133 L54,127 L52,122 L49,116 L46,110 L44,105 L41,100 L39,94 L36,88 L34,82 L33,76 L33,68 L34,62 L37,56 L40,52 L44,48 L48,44 L53,40 L58,37 L63,34 L68,31 L74,28 L78,26 L84,23 L89,20 L94,17 L99,14 L104,10 L108,7 L112,4" class="cn"/>
-<path d="M520,344 L514,346 L508,348 L502,350 L496,352 L488,354 L482,355 L476,357 L469,358 L462,359 L456,360 L448,362 L442,363 L435,364 L428,365 L422,367 L416,368 L408,370 L402,372 L396,373 L390,375 L384,377 L378,378 L372,380 L365,382 L358,384 L352,385 L346,387 L340,388 L336,393 L332,397 L328,401 L324,405 L320,408 L314,412 L310,415 L305,418" class="cn"/>
-<path d="M72,420 L66,418 L60,416 L54,414 L48,412 L44,410 L38,407 L33,404 L28,400 L24,397 L20,392 L17,388 L14,383 L12,378 L9,372 L8,366 L6,358 L5,352 L4,344 L4,338 L4,330 L3,322 L3,314 L3,306 L3,298 L3,290 L4,282 L4,276 L5,268 L6,262 L8,254 L10,248 L12,243 L15,238 L18,233 L21,228 L25,224 L29,220 L33,216 L38,212 L42,209 L46,206 L52,202 L56,199 L61,196 L66,193 L71,190 L76,187 L82,184 L86,182 L88,174 L87,166 L87,158 L86,150 L86,144 L85,136 L84,128 L84,122 L84,114 L84,106 L84,99 L85,92 L87,86 L89,80 L92,74 L95,70 L98,66 L102,61 L106,57 L110,54 L114,50 L119,46 L123,42 L128,38 L132,34 L136,31 L140,27 L144,23 L148,20 L152,16 L156,11 L160,7 L164,3" class="cn"/>
-<path d="M520,310 L514,313 L508,316 L502,318 L496,319 L490,321 L484,322 L476,324 L470,325 L462,326 L456,327 L450,328 L442,330 L436,331 L430,332 L423,334 L416,336 L410,337 L404,339 L398,341 L392,343 L386,345 L380,347 L374,350 L368,352 L363,354 L357,356 L352,358 L346,360 L340,362 L334,364 L329,368 L326,373 L323,378 L320,382 L316,386 L312,390 L308,394 L303,398 L298,402 L294,405 L290,408 L284,411 L280,414 L274,417 L269,420" class="cn"/>
-<path d="M139,420 L132,418 L126,417 L120,415 L114,413 L108,411 L102,409 L96,408 L90,406 L84,404 L78,401 L72,399 L66,396 L62,394 L56,391 L52,388 L47,384 L42,380 L39,376 L36,372 L32,366 L30,362 L27,356 L25,350 L23,344 L22,338 L21,330 L20,324 L19,316 L18,308 L18,300 L18,292 L19,284 L20,277 L21,270 L23,264 L25,258 L27,252 L30,246 L32,242 L36,237 L40,232 L44,228 L48,224 L52,220 L56,217 L60,214 L65,210 L70,207 L74,204 L80,201 L85,198 L90,195 L96,192 L100,190 L106,187 L107,180 L107,172 L106,164 L106,158 L105,150 L105,142 L105,134 L105,126 L106,118 L107,112 L108,106 L110,100 L112,94 L115,88 L118,83 L121,78 L124,74 L128,69 L132,65 L136,60 L140,56 L144,52 L148,48 L152,44 L156,41 L160,37 L164,33 L168,29 L172,25 L176,21 L180,17 L184,13 L188,9 L192,5 L196,1" class="cn"/>
-<path d="M464,0 L469,2 L474,4 L480,6 L486,9 L491,12 L496,15 L500,18 L505,22 L510,26 L513,30 L517,34 L520,38" class="cn"/>
-<path d="M520,266 L517,270 L514,274 L510,278 L506,282 L501,286 L496,289 L490,292 L486,294 L480,297 L474,299 L468,301 L462,303 L456,305 L450,307 L444,308 L438,310 L431,312 L424,314 L418,316 L412,318 L406,319 L400,321 L394,323 L388,325 L382,327 L376,329 L370,331 L364,333 L358,335 L352,337 L346,339 L340,341 L334,342 L328,344 L320,346 L318,352 L316,356 L313,362 L310,367 L307,372 L304,376 L300,380 L296,384 L291,388 L286,392 L282,395 L278,398 L272,402 L268,404 L262,407 L256,410 L252,412 L246,414 L240,417 L234,419" class="cn"/>
-<path d="M520,202 L518,208 L516,214 L513,220 L511,226 L508,232 L506,237 L504,242 L500,248 L498,252 L494,257 L490,262 L486,266 L482,270 L478,273 L474,276 L468,280 L464,282 L458,285 L452,288 L446,290 L441,292 L436,294 L430,296 L424,298 L418,300 L412,302 L406,304 L400,306 L394,308 L388,310 L381,312 L374,314 L368,316 L362,318 L356,319 L350,321 L344,322 L336,324 L330,325 L324,326 L316,327 L310,328 L308,334 L306,341 L304,347 L302,352 L298,358 L296,362 L292,367 L288,372 L284,376 L280,379 L276,383 L272,386 L266,390 L262,392 L256,395 L250,398 L245,400 L240,402 L234,404 L228,406 L220,408 L214,409 L208,410 L200,411 L192,411 L184,411 L176,411 L168,410 L162,409 L155,408 L148,407 L142,405 L136,404 L129,402 L122,400 L116,398 L110,396 L104,394 L98,392 L92,390 L88,388 L82,385 L76,382 L72,380 L66,376 L62,373 L58,369 L54,365 L50,360 L47,356 L44,351 L41,346 L39,340 L37,334 L35,328 L34,322 L33,314 L32,306 L32,300 L32,293 L32,286 L34,278 L35,272 L37,266 L39,260 L42,254 L44,250 L48,244 L51,240 L54,236 L58,232 L62,228 L67,224 L72,220 L76,217 L81,214 L86,211 L91,208 L96,205 L102,202 L106,200 L112,197 L118,195 L124,192 L125,186 L124,180 L123,172 L122,164 L122,158 L121,150 L121,142 L122,134 L122,128 L123,120 L125,114 L127,108 L129,102 L132,96 L134,92 L137,86 L140,82 L144,77 L148,72 L152,68 L155,64 L159,60 L163,56 L167,52 L171,48 L175,44 L179,40 L183,36 L187,32 L191,28 L195,24 L200,20 L204,16 L208,12 L212,9 L216,6 L220,2" class="ci"/>
-<path d="M417,0 L423,2 L428,4 L434,6 L440,8 L446,10 L452,12 L458,15 L464,17 L470,20 L474,22 L480,26 L484,28 L489,32 L494,36 L498,39 L502,44 L506,48 L509,52 L512,56 L516,62 L518,66" class="ci"/>
-<path d="M379,0 L385,2 L390,4 L396,6 L402,8 L408,10 L414,12 L420,15 L426,17 L432,19 L438,21 L444,24 L450,26 L454,28 L460,31 L466,34 L470,37 L475,40 L480,44 L484,47 L488,51 L492,55 L496,60 L499,64 L502,68 L505,74 L508,79 L510,84 L513,90 L515,96 L516,102 L518,110 L519,116 L519,124 L519,132 L519,140 L518,147 L517,154 L515,160 L514,166 L512,172 L510,178 L508,184 L506,190 L504,196 L501,202 L499,208 L497,214 L494,220 L492,224 L489,230 L486,235 L483,240 L480,244 L476,250 L472,254 L468,258 L464,262 L460,265 L455,268 L450,272 L446,274 L440,277 L434,280 L430,282 L424,284 L418,287 L412,289 L406,291 L400,293 L394,295 L388,297 L382,299 L376,301 L370,302 L363,304 L356,306 L350,307 L344,308 L336,309 L330,310 L322,311 L314,311 L306,311 L298,310 L296,314 L296,320 L295,328 L293,334 L291,340 L289,346 L286,352 L283,356 L280,360 L276,365 L272,369 L268,372 L263,376 L258,380 L254,382 L248,385 L242,388 L237,390 L231,392 L224,394 L218,395 L212,397 L204,398 L198,398 L190,399 L182,398 L174,398 L168,397 L160,396 L154,395 L148,394 L140,392 L134,391 L128,389 L122,387 L116,385 L110,383 L104,381 L98,378 L93,376 L88,373 L83,370 L78,367 L74,364 L70,360 L66,356 L62,352 L58,346 L56,342 L52,336 L50,330 L48,324 L47,318 L45,312 L45,304 L44,296 L45,288 L46,280 L47,274 L49,268 L52,262 L54,257 L57,252 L60,248 L64,243 L68,238 L72,235 L76,231 L80,228 L85,224 L90,221 L95,218 L100,215 L106,212 L110,210 L116,208 L122,205 L128,203 L134,201 L140,200 L144,196 L142,190 L140,184 L139,178 L138,172 L137,164 L136,156 L136,150 L136,142 L136,136 L137,128 L138,122 L140,116 L142,110 L145,104 L148,98 L150,94 L154,88 L157,84 L160,80 L164,75 L168,70 L172,66 L176,62 L180,58 L184,54 L188,50 L192,46 L196,42 L200,38 L204,35 L208,31 L212,27 L216,24 L221,20 L226,16 L230,13 L234,10 L240,6 L244,3 L250,0" class="cn"/>
-<path d="M331,0 L338,1 L344,2 L350,4 L358,6 L364,8 L370,10 L376,12 L382,14 L388,16 L394,18 L400,20 L406,22 L412,24 L417,26 L422,28 L428,30 L434,33 L440,35 L446,38 L450,40 L456,43 L460,46 L466,50 L470,53 L474,56 L478,60 L482,64 L486,69 L489,74 L492,78 L495,84 L498,90 L500,96 L502,102 L503,108 L504,115 L505,122 L505,130 L504,138 L503,144 L502,152 L501,158 L499,164 L497,170 L496,176 L494,182 L491,188 L489,194 L487,200 L484,206 L482,211 L480,216 L476,222 L474,226 L470,232 L468,236 L464,241 L460,245 L456,249 L452,253 L448,256 L443,260 L438,264 L434,266 L428,269 L423,272 L418,274 L412,277 L406,279 L400,282 L394,284 L388,286 L382,287 L376,289 L370,291 L364,292 L356,294 L350,295 L342,296 L336,296 L328,297 L320,297 L312,297 L306,296 L298,295 L292,293 L286,291 L280,289 L280,294 L282,302 L283,308 L283,316 L282,322 L280,330 L279,336 L276,342 L274,346 L270,352 L267,356 L263,360 L259,364 L254,368 L250,370 L244,374 L240,376 L234,379 L228,381 L222,383 L216,384 L208,386 L202,387 L194,387 L186,387 L178,387 L170,387 L164,386 L156,385 L150,384 L143,382 L136,380 L130,379 L124,377 L118,374 L112,372 L107,370 L102,367 L96,364 L92,362 L87,358 L82,354 L78,350 L74,346 L71,342 L68,338 L65,332 L62,327 L60,321 L58,314 L57,308 L56,300 L56,294 L56,288 L58,280 L59,274 L62,268 L64,263 L67,258 L70,253 L74,248 L78,244 L82,240 L86,236 L90,233 L95,230 L100,227 L105,224 L110,221 L116,219 L122,216 L128,214 L134,212 L140,211 L146,210 L154,209 L162,208 L166,207 L164,202 L160,196 L158,191 L156,186 L154,180 L152,172 L151,166 L150,160 L149,152 L149,144 L150,136 L151,130 L152,124 L154,117 L156,112 L159,106 L162,100 L164,96 L168,90 L171,86 L174,82 L178,78 L182,73 L186,69 L190,65 L194,61 L198,57 L202,53 L206,49 L210,46 L214,42 L219,38 L224,34 L228,30 L232,27 L237,24 L242,20 L246,18 L252,14 L256,12 L262,9 L268,7 L274,4 L280,3 L286,1" class="cn"/>
-<path d="M200,376 L192,377 L184,377 L176,377 L168,377 L162,376 L154,375 L148,373 L142,372 L135,370 L129,368 L124,366 L118,364 L112,361 L107,358 L102,355 L97,352 L92,348 L88,344 L84,340 L81,336 L78,332 L74,326 L72,321 L70,315 L68,308 L68,302 L67,294 L68,286 L69,280 L71,274 L74,268 L76,263 L80,258 L83,254 L86,250 L90,246 L95,242 L100,238 L104,236 L110,232 L114,230 L120,227 L126,225 L132,223 L138,222 L146,220 L152,219 L160,219 L168,219 L176,220 L182,221 L188,222 L194,224 L200,226 L201,224 L196,220 L192,216 L188,212 L185,208 L182,204 L178,199 L175,194 L172,188 L170,184 L168,178 L166,172 L164,165 L163,158 L162,150 L162,142 L163,134 L164,128 L166,122 L168,116 L171,110 L174,104 L176,100 L180,94 L183,90 L186,86 L190,82 L194,77 L198,73 L202,69 L206,65 L210,61 L214,58 L218,54 L223,50 L228,46 L232,43 L236,40 L241,36 L246,33 L250,30 L256,27 L261,24 L266,22 L272,19 L278,17 L284,15 L290,14 L298,12 L304,12 L312,11 L320,12 L326,12 L334,13 L340,14 L348,16 L354,17 L360,19 L366,21 L372,22 L378,24 L384,26 L390,28 L396,30 L402,32 L408,34 L414,37 L420,39 L426,42 L431,44 L436,46 L442,49 L447,52 L452,55 L456,58 L461,62 L465,66 L469,70 L473,74 L476,78 L480,84 L482,88 L485,94 L487,100 L489,106 L490,113 L491,120 L491,128 L491,136 L490,144 L489,150 L488,156 L486,163 L484,170 L482,176 L480,182 L478,188 L476,193 L474,198 L471,204 L468,210 L466,215 L463,220 L460,224 L456,230 L453,234 L450,238 L446,242 L441,246 L437,250 L432,253 L428,256 L422,260 L418,262 L412,265 L406,268 L401,270 L396,272 L390,274 L384,276 L378,278 L370,280 L364,281 L358,282 L350,284 L344,284 L336,285 L328,285 L320,285 L313,284 L306,283 L300,282 L294,280 L288,278 L282,276 L276,273 L270,270 L265,268 L260,265 L255,262 L250,259 L248,260 L251,264 L254,268 L258,273 L261,278 L264,284 L266,290 L268,296 L269,302 L270,310 L269,318 L268,325 L266,332 L264,337 L261,342 L258,347 L254,351 L250,355 L246,359 L241,362 L236,365 L230,368 L225,370 L220,372 L212,374 L206,375 L200,376" class="cn"/>
-<path d="M342,274 L334,274 L326,274 L320,274 L312,272 L306,271 L300,270 L294,268 L288,266 L282,263 L276,260 L271,258 L266,255 L260,252 L256,250 L250,246 L246,243 L241,240 L236,236 L232,234 L227,230 L222,226 L218,223 L214,220 L210,216 L206,212 L202,208 L198,204 L194,199 L190,194 L188,190 L184,184 L182,179 L180,174 L178,168 L176,160 L175,154 L175,146 L175,138 L176,132 L178,125 L180,119 L182,114 L185,108 L188,103 L192,98 L195,94 L198,90 L202,85 L206,81 L210,77 L214,73 L218,69 L222,65 L226,62 L231,58 L236,54 L240,51 L244,48 L250,44 L254,42 L260,38 L265,36 L270,33 L276,31 L282,29 L288,27 L294,26 L302,25 L310,24 L318,24 L326,25 L334,25 L340,26 L348,28 L354,29 L360,31 L366,32 L372,34 L379,36 L385,38 L391,40 L397,42 L403,44 L408,46 L414,48 L420,51 L426,54 L430,56 L436,59 L440,62 L446,66 L450,69 L454,73 L458,77 L462,81 L466,86 L468,90 L471,96 L474,102 L476,108 L477,114 L478,122 L478,128 L478,136 L478,142 L477,150 L475,156 L474,162 L472,170 L470,176 L468,182 L466,187 L464,192 L461,198 L459,204 L456,209 L453,214 L450,219 L446,224 L443,228 L440,232 L436,236 L431,240 L427,244 L422,247 L418,250 L412,254 L408,256 L402,259 L396,262 L390,264 L384,266 L378,268 L372,269 L366,271 L360,272 L352,273 L344,274" class="cn"/>
-<path d="M200,366 L192,367 L184,368 L176,368 L168,367 L160,366 L154,365 L148,364 L140,362 L134,360 L129,358 L124,356 L118,353 L112,350 L108,347 L104,344 L99,340 L95,336 L91,332 L88,327 L85,322 L82,316 L80,310 L79,304 L78,296 L79,288 L80,282 L82,276 L85,270 L88,264 L91,260 L94,256 L99,252 L103,248 L108,245 L112,242 L118,239 L124,236 L129,234 L136,232 L142,231 L148,230 L156,229 L164,229 L172,229 L178,230 L186,232 L192,234 L198,236 L202,238 L208,241 L213,244 L218,247 L222,250 L227,254 L232,258 L236,262 L239,266 L242,270 L246,275 L249,280 L252,286 L254,292 L256,298 L257,304 L257,312 L256,320 L255,326 L252,332 L250,336 L246,342 L242,346 L238,350 L234,353 L229,356 L224,359 L218,361 L212,363 L206,365 L200,366" class="cn"/>
-<path d="M344,264 L336,264 L329,264 L322,263 L314,262 L308,261 L302,259 L296,257 L290,255 L284,253 L279,250 L274,248 L268,244 L264,242 L258,239 L254,236 L248,232 L244,229 L240,226 L234,222 L230,219 L226,215 L222,212 L218,208 L214,204 L210,200 L206,195 L202,190 L200,186 L196,180 L194,176 L192,170 L190,164 L188,156 L188,150 L188,142 L188,136 L190,128 L192,122 L194,117 L196,112 L200,106 L203,102 L206,97 L210,93 L214,88 L218,84 L222,80 L226,76 L230,73 L234,70 L239,66 L244,62 L248,59 L253,56 L258,53 L263,50 L268,48 L274,45 L280,43 L286,41 L292,39 L298,38 L306,37 L314,36 L322,36 L330,37 L338,38 L344,39 L351,40 L358,41 L364,43 L370,45 L376,46 L382,48 L388,50 L394,52 L400,54 L406,57 L412,59 L417,62 L422,64 L428,68 L432,70 L437,74 L442,78 L446,82 L450,86 L453,90 L456,95 L459,100 L461,106 L463,112 L465,118 L466,126 L466,132 L466,138 L465,146 L464,154 L463,160 L461,166 L460,172 L458,178 L456,184 L453,190 L451,196 L448,201 L445,206 L442,211 L439,216 L436,220 L432,225 L428,229 L424,233 L420,236 L415,240 L410,243 L406,246 L400,249 L394,252 L389,254 L384,256 L378,258 L371,260 L364,262 L358,263 L350,264 L344,264" class="ci"/>
-<path d="M190,358 L182,359 L174,359 L166,358 L160,358 L152,356 L146,355 L140,353 L134,351 L128,348 L124,346 L118,342 L114,340 L109,336 L105,332 L102,328 L98,323 L95,318 L92,312 L91,306 L90,300 L89,292 L90,286 L92,280 L94,274 L98,268 L101,264 L105,260 L109,256 L114,252 L118,250 L124,246 L129,244 L135,242 L142,240 L148,239 L156,238 L164,238 L172,239 L179,240 L186,242 L192,244 L197,246 L202,248 L208,252 L212,255 L217,258 L221,262 L226,266 L229,270 L232,274 L236,279 L239,284 L241,290 L243,296 L244,302 L245,310 L244,317 L242,324 L240,328 L237,334 L233,338 L229,342 L224,346 L220,349 L214,352 L208,354 L202,356 L196,357 L190,358" class="ci"/>
-<path d="M352,254 L344,255 L336,255 L328,254 L322,254 L314,252 L308,251 L302,249 L296,247 L290,244 L285,242 L280,240 L274,237 L269,234 L264,231 L260,228 L254,224 L250,221 L246,218 L240,214 L236,210 L232,207 L228,203 L224,199 L220,194 L216,190 L214,186 L210,181 L208,176 L205,170 L203,164 L201,158 L200,150 L200,145 L201,138 L202,131 L204,124 L206,119 L209,114 L212,109 L215,104 L218,100 L222,96 L226,91 L230,87 L234,84 L238,80 L243,76 L248,73 L252,70 L258,66 L262,64 L268,61 L274,58 L278,56 L284,54 L291,52 L298,50 L304,49 L312,48 L320,48 L328,48 L336,49 L344,50 L350,51 L356,52 L364,54 L370,55 L376,57 L382,59 L388,61 L394,63 L400,66 L405,68 L410,71 L416,74 L420,76 L425,80 L430,84 L434,87 L438,92 L441,96 L444,100 L447,106 L450,112 L452,118 L453,124 L454,132 L454,138 L454,144 L453,152 L452,159 L450,166 L449,172 L447,178 L445,184 L442,190 L440,194 L437,200 L434,205 L431,210 L428,214 L424,218 L420,223 L416,226 L412,230 L407,234 L402,237 L397,240 L392,243 L386,245 L380,248 L374,250 L368,251 L362,252 L354,254" class="cn"/>
-<path d="M192,348 L184,349 L176,350 L168,350 L160,349 L154,348 L148,346 L141,344 L136,342 L130,339 L125,336 L120,332 L116,329 L112,325 L108,320 L106,316 L103,310 L101,304 L101,296 L101,288 L103,282 L106,276 L108,272 L112,267 L116,263 L120,260 L126,256 L130,254 L136,252 L142,250 L150,248 L156,247 L164,247 L171,248 L178,249 L184,251 L190,253 L196,256 L200,258 L206,262 L210,265 L214,268 L218,272 L222,277 L225,282 L228,287 L230,292 L232,299 L233,306 L232,314 L230,320 L228,325 L224,330 L221,334 L216,338 L212,341 L206,344 L200,346 L194,348" class="cn"/>
-<path d="M356,244 L348,245 L340,245 L332,245 L324,244 L318,243 L312,242 L305,240 L299,238 L294,236 L288,233 L282,230 L278,228 L272,225 L268,222 L262,218 L258,215 L254,212 L249,208 L244,204 L240,200 L236,196 L232,192 L229,188 L226,184 L222,178 L220,174 L217,168 L215,162 L214,156 L213,148 L213,140 L214,134 L216,127 L218,122 L221,116 L224,112 L228,106 L231,102 L235,98 L239,94 L244,90 L248,86 L252,83 L257,80 L262,77 L267,74 L272,71 L278,69 L284,66 L290,64 L296,63 L302,61 L310,60 L316,60 L324,59 L332,60 L338,60 L346,61 L352,62 L360,64 L366,65 L372,67 L378,69 L384,71 L390,73 L396,76 L400,78 L406,81 L411,84 L416,88 L420,91 L424,95 L428,99 L432,104 L434,108 L437,114 L439,120 L441,126 L442,132 L443,140 L442,148 L442,154 L440,162 L439,168 L437,174 L435,180 L433,186 L430,192 L428,196 L424,202 L421,206 L418,210 L414,215 L410,219 L406,222 L401,226 L396,229 L392,232 L386,235 L380,238 L374,240 L368,242 L362,243 L356,244" class="cn"/>
-<path d="M184,340 L176,341 L168,341 L160,340 L154,339 L148,337 L142,335 L137,332 L132,329 L128,326 L124,322 L120,318 L116,312 L114,306 L113,300 L113,292 L114,286 L117,280 L120,275 L124,270 L128,267 L133,264 L138,261 L144,259 L150,258 L158,257 L166,257 L174,258 L180,259 L186,261 L192,264 L196,266 L201,270 L206,274 L210,278 L213,282 L216,287 L218,292 L220,298 L221,306 L220,312 L218,318 L214,324 L210,328 L206,331 L202,334 L196,337 L190,339 L184,340" class="cn"/>
-<path d="M344,236 L336,236 L330,236 L322,235 L316,233 L310,232 L304,230 L298,228 L292,225 L286,222 L282,220 L276,216 L272,214 L267,210 L262,206 L258,203 L254,200 L250,196 L246,192 L242,187 L238,182 L235,178 L232,172 L230,168 L228,162 L226,154 L226,148 L226,140 L227,134 L229,128 L232,122 L234,118 L238,112 L241,108 L245,104 L249,100 L254,96 L258,93 L262,90 L268,86 L272,84 L278,81 L284,78 L290,76 L296,74 L302,73 L308,72 L316,71 L324,71 L332,71 L340,71 L346,72 L354,73 L360,75 L366,76 L372,78 L378,80 L384,82 L390,85 L395,88 L400,91 L405,94 L410,98 L414,102 L418,106 L421,110 L424,116 L426,120 L428,126 L430,133 L431,140 L431,148 L430,156 L429,162 L428,168 L426,175 L424,180 L421,186 L418,192 L416,196 L412,202 L408,206 L405,210 L401,214 L396,218 L392,221 L387,224 L382,226 L376,229 L370,231 L364,233 L358,234 L350,236 L344,236" class="cn"/>
-<path d="M182,330 L174,331 L166,331 L158,330 L152,328 L146,326 L142,324 L137,320 L133,316 L130,312 L127,306 L125,300 L125,292 L127,286 L130,281 L134,277 L138,274 L144,270 L150,268 L156,267 L164,266 L172,267 L178,269 L184,271 L190,274 L194,277 L198,280 L202,285 L205,290 L207,296 L208,302 L208,308 L206,314 L202,319 L198,323 L194,326 L188,329 L182,330" class="cn"/>
-<path d="M350,226 L342,227 L334,227 L327,226 L320,225 L314,223 L308,222 L302,219 L296,217 L291,214 L286,211 L280,208 L276,205 L272,202 L267,198 L262,194 L258,190 L255,186 L252,182 L248,177 L245,172 L242,166 L240,160 L239,154 L239,146 L240,138 L241,132 L244,126 L246,122 L250,116 L254,112 L258,108 L262,104 L266,101 L270,98 L276,94 L281,92 L286,90 L292,87 L298,85 L304,84 L312,82 L318,82 L326,81 L334,81 L341,82 L348,83 L354,84 L362,86 L368,88 L374,90 L379,92 L384,94 L390,98 L394,101 L399,104 L403,108 L407,112 L410,117 L413,122 L416,128 L418,134 L419,140 L420,148 L419,156 L418,164 L416,170 L414,176 L412,182 L410,186 L406,192 L404,196 L400,200 L396,205 L392,208 L387,212 L382,215 L377,218 L372,220 L366,223 L360,224 L352,226" class="cn"/>
-<path d="M176,320 L168,321 L161,320 L155,318 L150,315 L146,312 L142,307 L140,302 L140,294 L142,289 L146,284 L150,281 L156,279 L162,278 L170,278 L176,279 L182,282 L186,285 L190,289 L193,294 L195,300 L194,306 L191,312 L186,316 L182,318 L176,320" class="cn"/>
-<path d="M352,216 L344,217 L336,217 L328,217 L322,216 L316,214 L309,212 L304,210 L298,207 L292,204 L288,202 L283,198 L278,194 L274,191 L270,187 L266,183 L262,178 L260,174 L256,168 L254,162 L253,156 L252,150 L252,144 L254,136 L256,131 L259,126 L262,121 L266,117 L270,113 L274,109 L279,106 L284,103 L290,100 L295,98 L301,96 L308,94 L314,93 L322,92 L328,92 L334,92 L342,93 L350,94 L356,95 L362,97 L368,99 L374,102 L378,104 L384,108 L388,111 L392,114 L396,119 L400,124 L402,128 L405,134 L407,140 L408,148 L408,156 L407,164 L405,170 L403,176 L400,182 L398,186 L394,191 L390,196 L386,200 L382,203 L378,206 L372,209 L366,212 L360,214 L354,216" class="ci"/>
-<path d="M168,306 L163,304 L160,298 L164,294 L172,294 L176,298 L176,302 L170,306" class="ci"/>
-<path d="M348,206 L340,207 L332,207 L325,206 L318,204 L312,203 L306,200 L302,198 L296,195 L292,192 L286,188 L282,184 L278,180 L275,176 L272,171 L269,166 L267,160 L266,154 L266,146 L267,140 L269,134 L272,130 L276,124 L280,120 L284,117 L288,114 L294,111 L300,108 L306,106 L312,104 L318,103 L326,103 L334,103 L342,103 L348,104 L354,106 L360,108 L366,111 L372,114 L376,117 L380,120 L384,124 L388,129 L391,134 L393,140 L395,146 L396,154 L395,162 L393,168 L391,174 L388,180 L385,184 L382,188 L378,192 L373,196 L368,199 L362,202 L357,204 L350,206" class="cn"/>
-<path d="M336,196 L330,196 L322,194 L316,193 L310,190 L306,188 L300,184 L296,181 L292,178 L288,173 L285,168 L282,162 L280,156 L280,148 L282,141 L284,136 L288,131 L292,127 L296,124 L302,120 L307,118 L312,116 L320,114 L326,114 L334,114 L340,114 L348,116 L354,118 L359,120 L364,123 L368,126 L372,130 L376,135 L379,140 L381,146 L382,152 L382,159 L381,166 L378,172 L376,176 L372,181 L368,185 L364,188 L358,191 L352,194 L346,195 L338,196" class="cn"/>
-<path d="M344,182 L336,183 L328,183 L322,182 L316,179 L310,176 L306,173 L302,169 L299,164 L296,158 L296,152 L297,146 L300,140 L303,136 L308,132 L312,130 L318,127 L324,126 L332,126 L338,126 L345,128 L350,130 L356,134 L360,137 L363,142 L366,148 L367,154 L366,162 L364,167 L361,172 L356,176 L352,179 L346,182" class="cn"/>
-<path d="M334,166 L328,166 L322,163 L318,160 L315,154 L316,148 L320,144 L326,141 L334,141 L340,143 L344,146 L347,152 L346,158 L342,163 L336,166" class="cn"/>
-          </g>
-          <path class="m-loch" d="M0,372 C70,360 120,388 190,384 C260,380 300,398 380,392 C440,388 480,402 520,398 L520,420 L0,420 Z"/>
-          <text x="236" y="404" class="m-label m-water">Loch Earn</text>
-          <text x="226" y="214" class="m-label m-hgt">750</text>
-          <text x="392" y="250" class="m-label m-hgt">500</text>
-          <path class="m-track" d="M64,382 L80,371 L97,366 L112,357 L131,352 L150,348 L166,341 L183,338 L199,329 L214,318 L226,309 L238,296 L251,283 L262,270 L270,257 L281,244 L289,230 L296,218 L303,206 L309,193 L316,181 L322,169 L327,158 L330,150"/>
-          <circle cx="64" cy="382" r="4.5" class="m-start"/>
-          <text x="74" y="401" class="m-label">Ardvorlich</text>
-          <g class="m-trig" transform="translate(330 150)">
-            <circle r="18" class="m-pulse"/>
-            <polygon points="0,-9 8.5,6 -8.5,6" class="m-tri"/>
-            <circle r="1.9" cy="1.4" class="m-dot"/>
-          </g>
-          <text x="346" y="140" class="m-label m-peak">Ben Vorlich</text>
-          <text x="346" y="156" class="m-label m-hgt">985</text>
-        </svg>
-      </div>
-      <figcaption class="l-entry">
-        <span class="l-tick" aria-hidden="true">
-          <svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"/></svg>
-        </span>
-        <span class="l-entry-main">
-          <strong>Ben Vorlich</strong>
-          <span>Munro, 985 m. Found in your walk from Ardvorlich.</span>
-        </span>
-        <span class="l-entry-date">14 Sep 2025</span>
-      </figcaption>
-    </figure>
+    <a class="hp-scrollcue" href="#lists">Scroll ↓</a>
   </header>
 
-  <section class="l-lists" aria-label="Hill lists covered">
-    <p><strong>3,396 hills across 13 lists</strong>, from the Database of British and Irish Hills: Munros, Corbetts, Grahams, Wainwrights, Hewitts, Nuttalls, Birketts, Synges, Marilyns and more.</p>
-  </section>
-
-  <section class="l-features">
-    <div class="l-wrap">
-      <h2 class="l-h2">A logbook, not just a tick list</h2>
-      <dl class="l-feat-list">
-        <div>
-          <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M6 15l4-5 3 3 5-7"/></svg>Years of walks, found at once</dt>
-          <dd>Connect Strava once. Summit checks every GPS track you’ve recorded and logs each summit you passed within 150 m. No typing in old walks.</dd>
-        </div>
-        <div>
-          <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z M9 10h7M9 14h7"/></svg>Every ascent kept separately</dt>
-          <dd>Climbed the same hill twice? Both days stay in your logbook, each with its own companions, conditions and notes.</dd>
-        </div>
-        <div>
-          <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c3-1 4-5 8-5s5 3 10 2M3 13c3-1 5-5 9-5s5 2 9 1"/></svg>Your hills on a contour map</dt>
-          <dd>See what you’ve climbed and what’s left on a topographic map. Filter by list, region or whether you’ve been up it.</dd>
-        </div>
-        <div>
-          <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20V10M12 20V5M17 20v-7"/></svg>Leaderboard and friends</dt>
-          <dd>Follow friends, compare tallies with other UK hillwalkers and see who finishes a round first.</dd>
-        </div>
-        <div>
-          <dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="5"/><path d="M9 14l-2 7 5-3 5 3-2-7"/></svg>Badges for the classic rounds</dt>
-          <dd>Three Peaks, Welsh High Peaks, Yorkshire Three Peaks and more, with progress towards each one.</dd>
-        </div>
-        <div>
-          <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M10 4v16"/></svg>Bring your spreadsheet</dt>
-          <dd>Already keep a list in Excel? Fill in our template and upload it. You can export everything again whenever you like.</dd>
-        </div>
-      </dl>
+  <section class="hp-mark" id="lists" aria-labelledby="lists-h">
+    <h2 id="lists-h" class="sr-only">The hill lists Summit tracks</h2>
+    <div class="hp-word" aria-hidden="true"><span>S</span><span>U</span><span>M</span><span>M</span><span>I</span><span>T</span></div>
+    <div class="hp-wide"><img src="/img/photos/heather-path-1800.webp" srcset="/img/photos/heather-path-1000.webp 1000w, /img/photos/heather-path-1800.webp 1800w" sizes="100vw" alt="A stony path through heather, with hills stretching to the horizon" width="1800" height="1350" loading="lazy"/></div>
+    <div class="hp-band">
+      <p class="hp-small">3,396 hills on 13 lists, from the Database of British and Irish Hills</p>
+      <ul>
+        <li>Munros<small>282</small></li><li>Corbetts<small>222</small></li><li>Grahams<small>231</small></li><li>Donalds<small>89</small></li>
+        <li>Wainwrights<small>214</small></li><li>Hewitts<small>523</small></li><li>Nuttalls<small>442</small></li><li>Marilyns<small>2,009</small></li>
+      </ul>
     </div>
   </section>
 
-  <section class="l-photos" aria-labelledby="photos-h">
-    <div class="l-wrap">
-      <h2 class="l-h2" id="photos-h">The days you’ll want to remember</h2>
-      <p class="l-photos-sub">A tick list forgets the fogbow, the cloud sitting in the glen and the walk out at sunset. A logbook keeps the day.</p>
-      <div class="l-photo-grid">
-        <img class="l-ph-wide" src="/img/photos/fogbow-1800.webp" srcset="/img/photos/fogbow-1000.webp 1000w, /img/photos/fogbow-1800.webp 1800w" sizes="(max-width:1120px) 100vw, 1120px" width="1800" height="1350" loading="lazy" decoding="async" alt="A fogbow arching over a misty summit ridge, with a walker’s shadow on the path"/>
-        <img src="/img/photos/inversion-1000.webp" srcset="/img/photos/inversion-600.webp 600w, /img/photos/inversion-1000.webp 1000w" sizes="(max-width:700px) 100vw, 370px" width="1000" height="1333" loading="lazy" decoding="async" alt="Cloud pouring over a rocky hill under a deep blue sky, a lone walker on the grassy ridge below"/>
-        <img src="/img/photos/sunset-river-1000.webp" srcset="/img/photos/sunset-river-600.webp 600w, /img/photos/sunset-river-1000.webp 1000w" sizes="(max-width:700px) 100vw, 370px" width="1000" height="1333" loading="lazy" decoding="async" alt="A pink sunset over a grassy hill, with a rocky burn and larch trees in the foreground"/>
-        <img src="/img/photos/green-valley-1000.webp" srcset="/img/photos/green-valley-600.webp 600w, /img/photos/green-valley-1000.webp 1000w" sizes="(max-width:700px) 100vw, 370px" width="1000" height="1333" loading="lazy" decoding="async" alt="Steep bright-green hillsides falling into a deep gorge, with a path climbing beside it"/>
-      </div>
-    </div>
+  <section class="hp-statement">
+    <h2>A logbook for the days you want to remember.</h2>
+    <p>A tick list forgets the snow on the trig point, the cloud sitting in the glen and the walk out at sunset. Summit keeps the day: who you were with, what the weather did, and the track that got you there.</p>
   </section>
 
-  <section class="l-how" id="how">
-    <div class="l-wrap">
-      <h2 class="l-h2">From Strava to logbook in three steps</h2>
-      <ol class="l-route">
-        <li>
-          <span class="l-wp" aria-hidden="true">1</span>
-          <h3>Connect Strava</h3>
-          <p>One click. Summit asks for read-only access to your activities.</p>
-        </li>
-        <li>
-          <span class="l-wp" aria-hidden="true">2</span>
-          <h3>Summit scans your walks</h3>
-          <p>Every GPS point is checked against 3,396 British and Irish summits. Years of walks take minutes.</p>
-        </li>
-        <li>
-          <span class="l-wp l-wp-top" aria-hidden="true">
-            <svg viewBox="0 0 20 20"><polygon points="10,3 17.5,16 2.5,16"/></svg>
-          </span>
-          <h3>Your logbook is ready</h3>
-          <p>Each summit is mapped and dated. Add notes and companions to any ascent.</p>
-        </li>
-      </ol>
-    </div>
+  <section class="hp-journal" aria-label="Days on the hill">
+    <figure class="hp-shot hp-j1 hp-landscape"><div class="hp-frame"><img src="/img/photos/blue-ridge-1000.webp" alt="Wide summit plateau with a loch far below under a blue sky" width="1000" height="1333" loading="lazy"/></div><figcaption><b>The loch</b> from the top</figcaption></figure>
+    <figure class="hp-shot hp-j2 hp-tall"><div class="hp-frame"><img src="/img/photos/snow-trig-1000.webp" alt="A trig point in falling snow on a white summit" width="1000" height="1333" loading="lazy"/></div><figcaption><b>Snow</b> on the trig point</figcaption></figure>
+    <figure class="hp-shot hp-j3 hp-tall"><div class="hp-frame"><img src="/img/photos/trig-dog-1000.webp" alt="A small dog on a lead beside a trig point, farmland below" width="1000" height="1333" loading="lazy"/></div><figcaption><b>Company</b> at the top</figcaption></figure>
+    <figure class="hp-shot hp-j4 hp-tall"><div class="hp-frame"><img src="/img/photos/gorse-crag-1000.webp" alt="Yellow gorse covering a hillside below a crag at dusk" width="1000" height="1333" loading="lazy"/></div><figcaption><b>Gorse</b> in flower</figcaption></figure>
+    <figure class="hp-shot hp-j5 hp-tall"><div class="hp-frame"><img src="/img/photos/hill-burn-1000.webp" alt="A rocky burn running down a glen under low cloud" width="1000" height="1333" loading="lazy"/></div><figcaption><b>The burn</b> on the walk in</figcaption></figure>
+    <figure class="hp-shot hp-j6 hp-tall"><div class="hp-frame"><img src="/img/photos/autumn-glen-1000.webp" alt="Autumn hills catching evening light above a forested glen" width="1000" height="1333" loading="lazy"/></div><figcaption><b>Last light</b> in the glen</figcaption></figure>
+    <figure class="hp-shot hp-j7 hp-tall"><div class="hp-frame"><img src="/img/photos/loch-cloud-1000.webp" alt="Cloud pouring over hills above a long loch" width="1000" height="1333" loading="lazy"/></div><figcaption><b>Cloud</b> coming in over the loch</figcaption></figure>
   </section>
 
-  <section id="pricing" class="l-pricing">
-    <div class="l-wrap">
-      <h2 class="l-h2">Free for Munros. £9.99 a year for every list.</h2>
-      <p class="l-sub">Your whole Strava history is free. Upgrading unlocks all 13 hill lists, from Corbetts to Hewitts and Synges, plus badges and the full leaderboard.</p>
+  <div class="hp-marquee" aria-hidden="true"><div class="hp-track" id="hp-track"></div></div>
 
-      <div class="l-plans">
-        <div class="l-plan">
-          <h3>Free</h3>
-          <p class="l-price">£0</p>
-          <p class="l-per">for good</p>
-          <ul>
-            <li>Munros (282 hills)</li>
-            <li>Strava summit detection</li>
-            <li>Log ascents by hand</li>
-            <li>Your whole Strava history</li>
-            <li class="l-no">Other lists locked</li>
-          </ul>
-          <button onclick="getStarted()" class="l-plan-btn">Get started free</button>
-        </div>
-
-        <div class="l-plan l-plan-main">
-          <p class="l-plan-flag">Most popular</p>
-          <h3>Annual</h3>
-          <p class="l-price">£9.99</p>
-          <p class="l-per">a year, 17% less than monthly</p>
-          <ul>
-            <li>All 13 hill lists</li>
-            <li>Full leaderboard</li>
-            <li>Excel import</li>
-            <li>Badges and awards</li>
-            <li>Priority support</li>
-          </ul>
-          <button onclick="getStarted()" class="l-plan-btn">Start free, upgrade in the app</button>
-        </div>
-
-        <div class="l-plan">
-          <h3>Monthly</h3>
-          <p class="l-price">£1</p>
-          <p class="l-per">a month, cancel any time</p>
-          <ul>
-            <li>All 13 hill lists</li>
-            <li>Full leaderboard</li>
-            <li>Excel import</li>
-            <li>Badges and awards</li>
-            <li>14-day money-back guarantee</li>
-          </ul>
-          <button onclick="getStarted()" class="l-plan-btn">Start free, upgrade in the app</button>
-        </div>
-      </div>
-
-      <p class="l-lifetime">Rather pay once? <a href="#" onclick="getStarted();return false">Lifetime access is £95.</a></p>
-      <p class="l-fine">Payments are handled securely by Stripe, with a 14-day money-back guarantee. <a href="/terms.html">Terms</a>, <a href="/privacy.html">Privacy</a> and <a href="/contact.html">Contact</a>.</p>
-    </div>
+  <section class="hp-how" id="how" aria-labelledby="how-h">
+    <h2 class="hp-h2" id="how-h">How it works</h2>
+    <ol class="hp-rail" tabindex="0" aria-label="Steps. Scroll sideways for more.">
+      <li class="hp-step"><span class="hp-n">1</span><h3>Connect Strava</h3><p>One tap. Summit asks for read-only access to your activities and never posts anything.</p>
+        <div class="hp-vis"><svg viewBox="0 0 220 70" width="220" height="70" aria-hidden="true"><rect x="1" y="1" width="218" height="68" rx="34" fill="none" stroke="currentColor" stroke-opacity=".25"/><circle cx="35" cy="35" r="20" fill="#10263F"/><path d="M29 35l5 5 9-10" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/><text x="66" y="40" font-family="Barlow" font-size="15" fill="currentColor">Connected</text></svg></div></li>
+      <li class="hp-step"><span class="hp-n">2</span><h3>Every summit, found</h3><p>Your whole history is checked against 3,396 hills. A walk counts when your track passes within 150 m of the top.</p>
+        <div class="hp-vis"><svg viewBox="0 0 220 90" width="220" height="90" aria-hidden="true"><g fill="none" stroke="#6B3F79" stroke-opacity=".55"><ellipse cx="150" cy="45" rx="60" ry="38"/><ellipse cx="150" cy="45" rx="40" ry="25"/><ellipse cx="150" cy="45" rx="20" ry="12"/></g><path d="M8 82C50 70 80 74 110 60S140 47 150 45" stroke="#0065BD" stroke-width="3" fill="none"/><path d="M150 37l7 12h-14z" fill="none" stroke="currentColor" stroke-width="2"/></svg></div></li>
+      <li class="hp-step"><span class="hp-n">3</span><h3>Add the story</h3><p>Who came, what the weather did, a note for later. Climb a hill twice and both days are kept.</p>
+        <div class="hp-vis"><svg viewBox="0 0 220 70" width="220" height="70" aria-hidden="true"><rect x="1" y="1" width="218" height="68" rx="8" fill="none" stroke="currentColor" stroke-opacity=".25"/><text x="14" y="29" font-family="Newsreader, Georgia, serif" font-size="16" fill="currentColor">Schiehallion</text><text x="14" y="50" font-family="Barlow" font-size="12" fill="currentColor" fill-opacity=".7">with Sam · clear, cold, worth it</text></svg></div></li>
+      <li class="hp-step"><span class="hp-n">4</span><h3>Your year, told back</h3><p>Every January: your hills, your biggest day and how high you climbed, ready to share.</p>
+        <div class="hp-vis"><a href="/year.html?source=example" style="text-decoration:none"><svg viewBox="0 0 220 60" width="220" height="60" aria-hidden="true"><text x="0" y="46" font-family="Barlow Condensed" font-weight="700" font-size="46" fill="currentColor">24,810 m</text></svg><span class="sr-only">See an example year in review</span></a></div></li>
+    </ol>
+    <ul class="hp-extras">
+      <li>Your hills on a contour map</li><li>Badges for the classic rounds</li><li>Follow friends and compare tallies</li><li>Bring your spreadsheet, export any time</li>
+    </ul>
   </section>
 
-  <section class="l-giving">
-    <div class="l-wrap l-giving-inner">
-      <div>
-        <h2 class="l-h2">10% goes back to the hills</h2>
-        <p>Every subscription funds two charities, 5% each, paid quarterly.</p>
-      </div>
-      <dl class="l-totals">
-        <div>
-          <dt><a href="https://www.scottishmountainrescue.org" target="_blank" rel="noopener">Scottish Mountain Rescue</a></dt>
-          <dd id="mrs-total">£0</dd>
-        </div>
-        <div>
-          <dt><a href="https://www.scottishwildlifetrust.org.uk" target="_blank" rel="noopener">Scottish Wildlife Trust</a></dt>
-          <dd id="swt-total">£0</dd>
-        </div>
-      </dl>
+  <section class="hp-price" id="pricing" aria-labelledby="price-h">
+    <h2 class="hp-h2" id="price-h">Free for Munros. £1 for the rest.</h2>
+    <div class="hp-plans">
+      <div class="hp-plan"><h3>Free</h3><p class="hp-amt">£0</p><p class="hp-per">for good</p>
+        <ul><li>Munros (282 hills)</li><li>Your whole Strava history</li><li>Log ascents by hand</li></ul>
+        <button type="button" class="hp-pill hp-ghost" onclick="getStarted()">Get started free</button></div>
+      <div class="hp-plan hp-best"><span class="hp-tag">Best value</span><h3>Annual</h3><p class="hp-amt">£9.99</p><p class="hp-per">a year, 17% less than monthly</p>
+        <ul><li>All 13 hill lists</li><li>Badges and full leaderboard</li><li>Excel import</li></ul>
+        <button type="button" class="hp-pill" onclick="getStarted()">Start free, upgrade in the app</button></div>
+      <div class="hp-plan"><h3>Monthly</h3><p class="hp-amt">£1</p><p class="hp-per">a month, cancel any time</p>
+        <ul><li>All 13 hill lists</li><li>Badges and full leaderboard</li><li>Excel import</li></ul>
+        <button type="button" class="hp-pill hp-ghost" onclick="getStarted()">Start free</button></div>
+      <div class="hp-plan"><h3>Lifetime</h3><p class="hp-amt">£95</p><p class="hp-per">once, yours for good</p>
+        <ul><li>Everything in Annual</li><li>No renewals, ever</li></ul>
+        <button type="button" class="hp-pill hp-ghost" onclick="getStarted()">Start free</button></div>
     </div>
+    <p class="hp-fine">Payments are handled by Stripe, with a 14-day money-back guarantee. Cancel any time from Settings. <a href="/terms.html">Terms</a>, <a href="/privacy.html">Privacy</a> and <a href="/contact.html">Contact</a>.</p>
+  </section>
+
+  <section class="hp-giving" aria-labelledby="give-h">
+    <div><h2 id="give-h">10% goes back to the hills.</h2><p>Every subscription funds two Scottish charities, 5% each, paid quarterly.</p></div>
+    <dl>
+      <div><dt><a href="https://www.scottishmountainrescue.org" target="_blank" rel="noopener">Scottish Mountain Rescue</a></dt><dd id="mrs-total">£0</dd></div>
+      <div><dt><a href="https://www.scottishwildlifetrust.org.uk" target="_blank" rel="noopener">Scottish Wildlife Trust</a></dt><dd id="swt-total">£0</dd></div>
+    </dl>
   </section>
 
   </main>
-  <footer class="l-footer">
-    <div class="l-wrap l-footer-inner">
-      <div>
-        <p class="l-footer-name">Summit</p>
-        <p>A logbook for Munros, Corbetts, Grahams, Wainwrights and Marilyns. Made in Scotland by a hillwalker.</p>
-        <p class="l-footer-small">© 2026 Summit</p>
-        <a class="l-powered" href="https://www.strava.com" target="_blank" rel="noopener"><img src="/img/strava/api_logo_pwrdBy_strava_horiz_white.svg" alt="Powered by Strava" width="216" height="22"/></a>
-      </div>
-      <nav aria-label="Hill lists">
-        <h3>Hill lists</h3>
-        <a href="/munro-tracker.html">Munro tracker</a>
-        <a href="/corbett-tracker.html">Corbett tracker</a>
-        <a href="/wainwright-tracker.html">Wainwright tracker</a>
-        <a href="/marilyn-tracker.html">Marilyn tracker</a>
-        <a href="/hill-bagging-app.html">Hill bagging app</a>
-        <a href="/hills/">Every hill, A to Z</a>
-        <a href="/gpx.html">Import your tracks</a>
-        <a href="/demo.html">Example logbook</a>
-      </nav>
-      <nav aria-label="Help and legal">
-        <h3>Help</h3>
-        <a href="/contact.html">Contact and support</a>
-        <a href="mailto:hello@summitapp.uk">hello@summitapp.uk</a>
-        <a href="/privacy.html">Privacy policy</a>
-        <a href="/terms.html">Terms of service</a>
-      </nav>
+  <footer class="hp-foot">
+    <div>
+      <h2>Start your logbook.</h2>
+      <div class="hp-cta"><button type="button" class="hp-pill" onclick="getStarted()">Join the waitlist</button><a class="hp-pill hp-ghost" href="/demo.html">See an example</a></div>
+    </div>
+    <nav aria-label="Hill lists">
+      <h3>Hill lists</h3>
+      <a href="/munro-tracker.html">Munro tracker</a>
+      <a href="/corbett-tracker.html">Corbett tracker</a>
+      <a href="/wainwright-tracker.html">Wainwright tracker</a>
+      <a href="/marilyn-tracker.html">Marilyn tracker</a>
+      <a href="/hills/">Every hill, A to Z</a>
+      <a href="/gpx.html">Import your Strava archive</a>
+    </nav>
+    <nav aria-label="Help and legal">
+      <h3>Help</h3>
+      <a href="/blog.html">Guides</a>
+      <a href="/contact.html">Contact and support</a>
+      <a href="mailto:hello@summitapp.uk">hello@summitapp.uk</a>
+      <a href="/privacy.html">Privacy policy</a>
+      <a href="/terms.html">Terms of service</a>
+    </nav>
+    <div class="hp-legal">
+      <span>© 2026 Summit · Made in Scotland by a hillwalker</span>
+      <a href="https://www.strava.com" target="_blank" rel="noopener"><img class="hp-pwr hp-day" src="/img/strava/api_logo_pwrdBy_strava_horiz_gray.svg" alt="Powered by Strava" width="216" height="22"/><img class="hp-pwr hp-night" src="/img/strava/api_logo_pwrdBy_strava_horiz_white.svg" alt="Powered by Strava" width="216" height="22"/></a>
     </div>
   </footer>
 </div>
@@ -1410,10 +1275,7 @@ textarea.form-input{resize:vertical;min-height:80px}
   <div class="app-layout">
     <aside class="sidebar">
       <div class="sidebar-logo">
-        <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <polygon points="16,5 29,27 3,27" fill="none" stroke="#2C6E9C" stroke-width="2.4" stroke-linejoin="round"/>
-  <circle cx="16" cy="19.5" r="2.6" fill="#2C6E9C"/>
-</svg>
+        <img src="/img/brand/summit-badge.svg" alt="" width="28" height="28" style="border-radius:50%"/>
         <span class="sidebar-logo-type">Summit</span>
       </div>
       <nav class="sidebar-nav">
@@ -1957,10 +1819,7 @@ textarea.form-input{resize:vertical;min-height:80px}
 
 <!-- FIRST-RUN LOADING OVERLAY -->
 <div id="loading-overlay" style="display:none;position:fixed;inset:0;background:var(--canvas);z-index:500;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem">
-  <svg width="52" height="52" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <polygon points="16,5 29,27 3,27" fill="none" stroke="#2C6E9C" stroke-width="2.4" stroke-linejoin="round"/>
-  <circle cx="16" cy="19.5" r="2.6" fill="#2C6E9C"/>
-</svg>
+  <img src="/img/brand/summit-badge.svg" alt="" width="64" height="64" style="border-radius:50%"/>
   <div style="text-align:center">
     <div style="font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:1.4rem;font-weight:700;color:var(--text);margin-bottom:0.5rem" id="loading-title">Scanning your hill history…</div>
     <div style="font-size:0.875rem;color:var(--muted)" id="loading-sub">Checking your Strava activities against 3,396 hills</div>

@@ -4,8 +4,8 @@
   "description": "Auto-detect your Munros, Corbetts, Wainwrights and Marilyns from Strava.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F2F3EC",
-  "theme_color": "#1E2A2F",
+  "background_color": "#FAFAF7",
+  "theme_color": "#10263F",
   "orientation": "portrait-primary",
   "icons": [
     {

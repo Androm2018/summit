@@ -24,9 +24,7 @@ LIST_PAGES = {"M": "/munro-tracker.html", "C": "/corbett-tracker.html",
 COUNTRIES = {"S": "Scotland", "E": "England", "W": "Wales", "I": "Ireland",
              "M": "the Isle of Man", "ES": "the England–Scotland border"}
 
-HEAD_LOGO = ('<svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">'
-             '<polygon points="16,5 29,27 3,27" fill="none" stroke="#2C6E9C" stroke-width="2.4" '
-             'stroke-linejoin="round"/><circle cx="16" cy="19.5" r="2.6" fill="#2C6E9C"/></svg>')
+HEAD_LOGO = '<img src="/img/brand/summit-badge.svg" alt="" width="28" height="28" style="border-radius:50%"/>'
 
 
 def slug(h):
