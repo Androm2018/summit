@@ -1233,11 +1233,7 @@ textarea.form-input{resize:vertical;min-height:80px}
   </section>
 
   <section class="hp-giving" aria-labelledby="give-h">
-    <div><h2 id="give-h">10% goes back to the hills.</h2><p>Every subscription funds two Scottish charities, 5% each, paid quarterly.</p></div>
-    <dl>
-      <div><dt><a href="https://www.scottishmountainrescue.org" target="_blank" rel="noopener">Scottish Mountain Rescue</a></dt><dd id="mrs-total">£0</dd></div>
-      <div><dt><a href="https://www.scottishwildlifetrust.org.uk" target="_blank" rel="noopener">Scottish Wildlife Trust</a></dt><dd id="swt-total">£0</dd></div>
-    </dl>
+    <div><h2 id="give-h">Giving back to the hills.</h2><p>We want part of what Summit earns to support Scottish mountain rescue and conservation. Once the arrangements are agreed with the charities, we’ll publish here exactly who receives what.</p></div>
   </section>
 
   </main>
@@ -1883,13 +1879,18 @@ textarea.form-input{resize:vertical;min-height:80px}
     <!-- Donation note -->
     <div style="display:flex;align-items:center;gap:0.6rem;background:rgba(45,90,61,0.06);border:1px solid rgba(45,90,61,0.15);border-radius:6px;padding:0.75rem 1rem;margin-bottom:1.2rem;font-size:0.78rem;color:var(--forest)">
       <span style="font-size:1.1rem">🌿</span>
-      <span>5% of revenue goes to <strong>Scottish Wildlife Trust</strong> + 5% to <strong>Scottish Mountain Rescue</strong></span>
+      <span>We plan to give part of Summit’s revenue to Scottish mountain rescue and conservation charities. Details will be published once agreed.</span>
     </div>
 
     <!-- Promo code -->
     <div style="margin-bottom:1.2rem">
       <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.35rem">Have a promo code?</div>
       <input class="form-input" id="promo-code-input" type="text" placeholder="Enter code (e.g. BETA3)" style="font-size:0.85rem;padding:0.5rem 0.75rem"/>
+    </div>
+
+    <div id="key-terms" role="region" aria-label="Key terms" style="border:1px solid var(--border);border-radius:10px;padding:0.8rem 1rem;margin-bottom:1rem;font-size:0.8rem;line-height:1.6;color:var(--text-mid);background:var(--canvas)">
+      <div style="font-weight:600;color:var(--text);margin-bottom:0.25rem">Key terms</div>
+      <ul id="key-terms-list" style="margin:0;padding-left:1.1rem"></ul>
     </div>
 
     <div class="modal-actions" style="flex-direction:column;gap:0.6rem">
@@ -3685,6 +3686,38 @@ function selectPlan(plan) {
   const btn = document.getElementById('pricing-cta-btn');
   const labels = { monthly: 'Subscribe for £2.99 a month →', annual: 'Subscribe for £9.99 a year →', lifetime: 'Buy lifetime access for £95 →' };
   if (btn) btn.textContent = labels[plan] || 'Continue to payment →';
+  renderKeyTerms(plan);
+}
+
+// Key terms shown before payment: price, renewal, how to cancel, refunds (UK subscription rules)
+function renewalDate(plan) {
+  const d = new Date();
+  if (plan === 'monthly') d.setMonth(d.getMonth() + 1); else d.setFullYear(d.getFullYear() + 1);
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+function renderKeyTerms(plan) {
+  const list = document.getElementById('key-terms-list');
+  if (!list) return;
+  const items = {
+    monthly: [
+      'You pay <strong>£2.99 today</strong>, then £2.99 every month on the same date (next on ' + renewalDate('monthly') + ').',
+      'It renews automatically until you cancel. We email you a reminder at least every 6 months.',
+      'Cancel any time in <strong>Settings → Your plan</strong>. Premium stays on until the end of the month you’ve paid for.',
+      'Changed your mind? Ask within 14 days for a full refund.',
+    ],
+    annual: [
+      'You pay <strong>£9.99 today</strong>, then £9.99 every year (next on ' + renewalDate('annual') + ').',
+      'It renews automatically until you cancel. We email you before each renewal.',
+      'Cancel any time in <strong>Settings → Your plan</strong>. Premium stays on until the end of the year you’ve paid for.',
+      'Changed your mind? Ask within 14 days of paying, or of a renewal, for a full refund.',
+    ],
+    lifetime: [
+      'You pay <strong>£95 once</strong>. There are no renewals and nothing to cancel.',
+      'Premium stays on for as long as Summit runs.',
+      'Changed your mind? Ask within 14 days for a full refund.',
+    ],
+  }[plan] || [];
+  list.innerHTML = items.map(t => `<li>${t}</li>`).join('');
 }
 
 async function startCheckout() {
@@ -4436,27 +4469,7 @@ function updateBadges() {
       </div>`;
   }).join('');
 }
-// ── DONATION TRACKER ──
-async function updateDonationTracker() {
-  const swtEl = document.getElementById('swt-total');
-  const mrsEl = document.getElementById('mrs-total');
-  if (!swtEl || !mrsEl) return;
 
-  try {
-    const res  = await fetch(`${WORKER}/api/donations`);
-    if (res.ok) {
-      const data = await res.json();
-      const fmt  = n => n > 0 ? `£${n.toFixed(2)}` : '£0.00';
-      swtEl.textContent = fmt(data.swt || 0);
-      mrsEl.textContent = fmt(data.mrs || 0);
-      return;
-    }
-  } catch (e) { /* fall through */ }
-
-  swtEl.textContent = '£0.00';
-  mrsEl.textContent = '£0.00';
-}
-if (document.getElementById('swt-total')) updateDonationTracker();
 
 // ── LEADERBOARD ──
 

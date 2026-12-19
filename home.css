@@ -154,7 +154,7 @@
 @media (max-width:560px){#landing .hp-plans{grid-template-columns:1fr}#landing .hp-plan{border-right:0;border-bottom:1px solid var(--hp-rule)}#landing .hp-plan:last-child{border-bottom:0}}
 
 /* Giving */
-#landing .hp-giving{display:grid;grid-template-columns:1.1fr 1fr;gap:32px;align-items:end;margin:0 clamp(12px,2vw,24px) clamp(60px,9vw,110px);
+#landing .hp-giving{display:grid;grid-template-columns:1fr;max-width:none;gap:32px;align-items:end;margin:0 clamp(12px,2vw,24px) clamp(60px,9vw,110px);
   background:var(--hp-ink);color:#fff;border-radius:14px;padding:clamp(28px,5vw,56px)}
 #landing .hp-giving h2{font-family:var(--hp-display);font-weight:700;font-size:clamp(32px,4vw,52px);line-height:1;margin:0 0 10px}
 #landing .hp-giving p{color:#C9D3DD;margin:0}

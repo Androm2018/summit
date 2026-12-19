@@ -65,7 +65,18 @@ export default {
     async function sendRenewalReminder(inv) {
       const line = inv.lines?.data?.[0];
       const interval = line?.price?.recurring?.interval || line?.plan?.interval;
-      if (interval !== 'year') return { ok: false, skipped: 'not annual' };
+      if (interval !== 'year' && interval !== 'month') return { ok: false, skipped: 'not a subscription' };
+      const when = inv.next_payment_attempt || inv.period_end || line?.period?.start;
+      // Monthly plans: a reminder every 6 months (before the 6th, 12th, 18th... payment), not every month
+      let monthsIn = null;
+      if (interval === 'month') {
+        const subId = inv.subscription || inv.parent?.subscription_details?.subscription || line?.subscription;
+        if (!subId || !when) return { ok: false, skipped: 'no subscription' };
+        const sub = await stripe('GET', `/subscriptions/${subId}`);
+        if (!sub.ok) return { ok: false, skipped: 'subscription not found' };
+        monthsIn = Math.round((when - sub.data.start_date) / (30.44 * 86400));
+        if (monthsIn <= 0 || monthsIn % 6 !== 0) return { ok: false, skipped: 'not a 6-month point' };
+      }
       let email = inv.customer_email;
       let name = inv.customer_name;
       if (!email && inv.customer) {
@@ -73,23 +84,33 @@ export default {
         if (c.ok) { email = c.data.email; name = name || c.data.name; }
       }
       if (!email) { console.warn('Renewal reminder: no email for', inv.customer); return { ok: false, skipped: 'no email' }; }
-      const when = inv.next_payment_attempt || inv.period_end || line?.period?.start;
       const date = when ? fmtLongDate(when) : 'your renewal date';
       const amount = fmtGBP(inv.amount_due ?? inv.total ?? 0);
       const first = escHtml((name || '').split(' ')[0] || 'there');
       const manage = 'https://summitapp.uk/?page=settings';
-      const subject = `Your Summit Premium renews on ${date}`;
-      const text = `Hi ${first},\n\nYour Summit Premium (annual) plan renews automatically on ${date}. We'll charge ${amount} to the card you used before.\n\nIf you'd like to keep it, there's nothing to do.\n\nTo cancel: open Summit, go to Settings, then Your plan, and choose "Manage or cancel subscription" (${manage}). Cancel before ${date} and you won't be charged again. Premium stays on until then.\n\nForgot to cancel? Email billing@summitapp.uk within 14 days of the renewal and we'll refund you in full.\n\nSummit\nhello@summitapp.uk`;
+      const isYear = interval === 'year';
+      const planName = isYear ? 'Summit Premium (annual)' : 'Summit Premium (monthly)';
+      const subject = isYear ? `Your Summit Premium renews on ${date}` : `A reminder: Summit Premium is ${amount} a month`;
+      const lead = isYear
+        ? `Your ${planName} plan renews automatically on ${date}. We'll charge ${amount} to the card you used before.`
+        : `You've had ${planName} for ${monthsIn} months. It renews automatically every month at ${amount}; the next payment is on ${date}.`;
+      const cancelLine = isYear
+        ? `Cancel before ${date} and you won't be charged again. Premium stays on until then.`
+        : `Cancel at any time and you won't be charged again. Premium stays on until the end of the month you've paid for.`;
+      const refundLine = isYear
+        ? 'Forgot to cancel? Email billing@summitapp.uk within 14 days of the renewal and we\'ll refund you in full.'
+        : 'Questions about a payment? Email billing@summitapp.uk.';
+      const text = `Hi ${first},\n\n${lead}\n\nIf you'd like to keep it, there's nothing to do.\n\nTo cancel: open Summit, go to Settings, then Your plan, and choose "Manage or cancel subscription" (${manage}). ${cancelLine}\n\n${refundLine}\n\nSummit\nhello@summitapp.uk`;
       const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;padding:32px 20px;color:#10263F;background:#FAFAF7;line-height:1.6">
   <img src="https://summitapp.uk/summit-logo-192.png" alt="Summit" width="48" height="48" style="border-radius:50%"/>
-  <h1 style="font-size:24px;margin:18px 0 10px">Your Premium plan renews on ${escHtml(date)}</h1>
+  <h1 style="font-size:24px;margin:18px 0 10px">${escHtml(subject)}</h1>
   <p>Hi ${first},</p>
-  <p>Your <strong>Summit Premium (annual)</strong> plan renews automatically on <strong>${escHtml(date)}</strong>. We'll charge <strong>${escHtml(amount)}</strong> to the card you used before.</p>
+  <p>${escHtml(lead)}</p>
   <p>If you'd like to keep it, there's nothing to do.</p>
-  <p><strong>To cancel:</strong> open Summit, go to <em>Settings → Your plan</em> and choose <em>Manage or cancel subscription</em>. Cancel before ${escHtml(date)} and you won't be charged again. Premium stays on until then.</p>
+  <p><strong>To cancel:</strong> open Summit, go to <em>Settings → Your plan</em> and choose <em>Manage or cancel subscription</em>. ${escHtml(cancelLine)}</p>
   <p style="margin:26px 0"><a href="${manage}" style="background:#10263F;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">Manage your plan</a></p>
-  <p>Forgot to cancel? Email <a href="mailto:billing@summitapp.uk" style="color:#0065BD">billing@summitapp.uk</a> within 14 days of the renewal and we'll refund you in full.</p>
-  <p style="font-size:12px;color:#4A5A6B;border-top:1px solid #D8DCDF;padding-top:14px;margin-top:28px">You're getting this because you have an annual Summit Premium plan. <a href="https://summitapp.uk/terms.html" style="color:#4A5A6B">Terms</a> · <a href="https://summitapp.uk/privacy.html" style="color:#4A5A6B">Privacy</a></p>
+  <p>${escHtml(refundLine).replace('billing@summitapp.uk', '<a href="mailto:billing@summitapp.uk" style="color:#0065BD">billing@summitapp.uk</a>')}</p>
+  <p style="font-size:12px;color:#4A5A6B;border-top:1px solid #D8DCDF;padding-top:14px;margin-top:28px">You're getting this because you have a Summit Premium subscription. <a href="https://summitapp.uk/terms.html" style="color:#4A5A6B">Terms</a> · <a href="https://summitapp.uk/privacy.html" style="color:#4A5A6B">Privacy</a></p>
 </div>`;
       return sendEmail(email, subject, html, text);
     }
@@ -128,7 +149,7 @@ export default {
                   <a href="https://summitapp.uk" style="background:#2d5a3d;color:white;padding:14px 28px;border-radius:5px;text-decoration:none;font-family:sans-serif;font-size:15px;font-weight:600">Open Summit →</a>
                 </div>
                 <p style="font-size:13px;color:#9e9486;line-height:1.6;border-top:1px solid #d6cbb8;padding-top:20px;margin-top:32px">
-                  Summit donates 5% of revenue to <a href="https://www.scottishwildlifetrust.org.uk" style="color:#2d5a3d">Scottish Wildlife Trust</a> and 5% to <a href="https://www.scottishmountainrescue.org" style="color:#2d5a3d">Scottish Mountain Rescue</a>.<br>
+                  
                   Questions? Reply to this email or visit <a href="https://summitapp.uk/contact.html" style="color:#2d5a3d">summitapp.uk/contact.html</a>
                 </p>
               </div>`,
@@ -463,6 +484,11 @@ export default {
         'metadata[athlete_id]':    athlete_id || '',
         'metadata[plan]':          plan,
         allow_promotion_codes:     'true',
+        'custom_text[submit][message]': ({
+          monthly: '£2.99 a month. Renews automatically every month until you cancel in Summit → Settings → Your plan. Full refund if you ask within 14 days.',
+          annual: '£9.99 a year. Renews automatically every year until you cancel in Summit → Settings → Your plan. We email you before each renewal. Full refund if you ask within 14 days of paying or of a renewal.',
+          lifetime: '£95 once. No renewals. Full refund if you ask within 14 days.',
+        })[plan],
       };
 
       const planPrice = PLAN_PRICES[plan];
@@ -913,8 +939,8 @@ export default {
     if (url.pathname === '/api/ascents/all' && request.method === 'DELETE') {
       const me = await authUser();
       if (!me) return unauthorised();
-      const result = await sb('PATCH', `/ascents?user_id=eq.${me.id}&deleted_at=is.null`,
-        { deleted_at: new Date().toISOString() }, { 'Prefer': 'return=minimal' });
+      // Permanent, as the button says
+      const result = await sb('DELETE', `/ascents?user_id=eq.${encodeURIComponent(me.id)}`, null, { 'Prefer': 'return=minimal' });
       return json({ ok: result.ok });
     }
 
@@ -1109,39 +1135,6 @@ export default {
       return json({ available: result.ok && !result.data?.length });
     }
 
-    // ── DONATION TRACKER ──
-    // Fetches total successful charges from Stripe and returns 5% to each charity
-    if (url.pathname === '/api/donations' && request.method === 'GET') {
-      try {
-        // Get all successful payment intents (last 100, covers most cases at launch)
-        const chargesRes = await stripe('GET',
-          '/charges?limit=100&status=succeeded'
-        );
-
-        let totalRevenue = 0;
-        if (chargesRes.ok && chargesRes.data?.data) {
-          for (const charge of chargesRes.data.data) {
-            // Only count GBP, not refunded
-            if (charge.currency === 'gbp' && !charge.refunded) {
-              totalRevenue += charge.amount; // in pence
-            }
-          }
-        }
-
-        const totalGBP = totalRevenue / 100;
-        const perCharity = Math.floor(totalGBP * 0.05 * 100) / 100; // 5% each, floor to 2dp
-
-        return json({
-          total_revenue:  totalGBP,
-          swt:            perCharity,
-          mrs:            perCharity,
-          combined:       perCharity * 2,
-          currency:       'GBP',
-        });
-      } catch (e) {
-        return json({ swt: 0, mrs: 0, total_revenue: 0, error: String(e) });
-      }
-    }
 
     return new Response('Not found', { status: 404 });
   },
