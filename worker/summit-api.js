@@ -45,6 +45,55 @@ export default {
     }
 
     // Send welcome email via Resend
+    // ── Email helpers (Resend) ──
+    function escHtml(t) { return String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function fmtGBP(pence) { return '£' + (pence / 100).toFixed(2).replace(/\.00$/, ''); }
+    function fmtLongDate(ts) { return new Date(ts * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' }); }
+    async function sendEmail(to, subject, html, text) {
+      if (!env.RESEND_API_KEY || !to) return { ok: false, skipped: true };
+      const res = await fetch(`${RESEND_API}/emails`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: 'Summit <hello@summitapp.uk>', reply_to: 'billing@summitapp.uk', to: [to], subject, html, text }),
+      });
+      if (!res.ok) console.error('Email failed', res.status, await res.text().catch(() => ''));
+      return { ok: res.ok };
+    }
+
+    // Renewal reminder: sent when Stripe announces an upcoming renewal (invoice.upcoming).
+    // Says when, how much, and exactly how to cancel. Annual plans only; monthly reminders are on the to-do list.
+    async function sendRenewalReminder(inv) {
+      const line = inv.lines?.data?.[0];
+      const interval = line?.price?.recurring?.interval || line?.plan?.interval;
+      if (interval !== 'year') return { ok: false, skipped: 'not annual' };
+      let email = inv.customer_email;
+      let name = inv.customer_name;
+      if (!email && inv.customer) {
+        const c = await stripe('GET', `/customers/${inv.customer}`);
+        if (c.ok) { email = c.data.email; name = name || c.data.name; }
+      }
+      if (!email) { console.warn('Renewal reminder: no email for', inv.customer); return { ok: false, skipped: 'no email' }; }
+      const when = inv.next_payment_attempt || inv.period_end || line?.period?.start;
+      const date = when ? fmtLongDate(when) : 'your renewal date';
+      const amount = fmtGBP(inv.amount_due ?? inv.total ?? 0);
+      const first = escHtml((name || '').split(' ')[0] || 'there');
+      const manage = 'https://summitapp.uk/?page=settings';
+      const subject = `Your Summit Premium renews on ${date}`;
+      const text = `Hi ${first},\n\nYour Summit Premium (annual) plan renews automatically on ${date}. We'll charge ${amount} to the card you used before.\n\nIf you'd like to keep it, there's nothing to do.\n\nTo cancel: open Summit, go to Settings, then Your plan, and choose "Manage or cancel subscription" (${manage}). Cancel before ${date} and you won't be charged again. Premium stays on until then.\n\nForgot to cancel? Email billing@summitapp.uk within 14 days of the renewal and we'll refund you in full.\n\nSummit\nhello@summitapp.uk`;
+      const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;padding:32px 20px;color:#10263F;background:#FAFAF7;line-height:1.6">
+  <img src="https://summitapp.uk/summit-logo-192.png" alt="Summit" width="48" height="48" style="border-radius:50%"/>
+  <h1 style="font-size:24px;margin:18px 0 10px">Your Premium plan renews on ${escHtml(date)}</h1>
+  <p>Hi ${first},</p>
+  <p>Your <strong>Summit Premium (annual)</strong> plan renews automatically on <strong>${escHtml(date)}</strong>. We'll charge <strong>${escHtml(amount)}</strong> to the card you used before.</p>
+  <p>If you'd like to keep it, there's nothing to do.</p>
+  <p><strong>To cancel:</strong> open Summit, go to <em>Settings → Your plan</em> and choose <em>Manage or cancel subscription</em>. Cancel before ${escHtml(date)} and you won't be charged again. Premium stays on until then.</p>
+  <p style="margin:26px 0"><a href="${manage}" style="background:#10263F;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">Manage your plan</a></p>
+  <p>Forgot to cancel? Email <a href="mailto:billing@summitapp.uk" style="color:#0065BD">billing@summitapp.uk</a> within 14 days of the renewal and we'll refund you in full.</p>
+  <p style="font-size:12px;color:#4A5A6B;border-top:1px solid #D8DCDF;padding-top:14px;margin-top:28px">You're getting this because you have an annual Summit Premium plan. <a href="https://summitapp.uk/terms.html" style="color:#4A5A6B">Terms</a> · <a href="https://summitapp.uk/privacy.html" style="color:#4A5A6B">Privacy</a></p>
+</div>`;
+      return sendEmail(email, subject, html, text);
+    }
+
     async function sendWelcomeEmail(toEmail, name) {
       if (!env.RESEND_API_KEY || !toEmail) return;
       const firstName = name?.split(' ')[0] || 'Hillwalker';
@@ -451,6 +500,41 @@ export default {
     }
 
     // Check premium status (frontend calls this on load)
+    // ── DELETE ACCOUNT: everything Summit holds about the signed-in user ──
+    if (url.pathname === '/api/account' && request.method === 'DELETE') {
+      const me = await authUser();
+      if (!me) return unauthorised();
+      const user = await getUserById(me.id);
+      if (!user) return json({ error: 'User not found' }, 404);
+      const report = {};
+      // 1. Stop any subscription now so nobody is charged for a deleted account
+      if (user.stripe_subscription_id) {
+        const r = await stripe('DELETE', `/subscriptions/${user.stripe_subscription_id}`);
+        report.subscription = r.ok || r.data?.error?.code === 'resource_missing' ? 'cancelled' : 'failed';
+        if (report.subscription === 'failed') return json({ error: 'Could not cancel your subscription. Nothing was deleted. Please email billing@summitapp.uk.' }, 502);
+      }
+      // 2. Hand Summit's Strava access back (also frees a place in Strava's athlete limit)
+      if (user.access_token) {
+        const d = await fetch('https://www.strava.com/oauth/deauthorize', { method: 'POST', headers: { Authorization: `Bearer ${user.access_token}` } }).catch(() => null);
+        report.strava = d?.ok ? 'disconnected' : 'not reachable';
+      }
+      // 3. Delete the data: follows both ways, every ascent, then the account row
+      const uid = encodeURIComponent(user.id);
+      const f1 = await sb('DELETE', `/follows?follower_id=eq.${uid}`, null, { Prefer: 'return=minimal' });
+      const f2 = await sb('DELETE', `/follows?following_id=eq.${uid}`, null, { Prefer: 'return=minimal' });
+      const a = await sb('DELETE', `/ascents?user_id=eq.${uid}`, null, { Prefer: 'return=minimal' });
+      if (!f1.ok || !f2.ok || !a.ok) return json({ error: 'Some data could not be deleted. Please try again or email hello@summitapp.uk.' }, 502);
+      const u = await sb('DELETE', `/users?id=eq.${uid}`, null, { Prefer: 'return=minimal' });
+      if (!u.ok) return json({ error: 'Your account could not be deleted. Please try again or email hello@summitapp.uk.' }, 502);
+      // 4. Remove the Stripe customer (Stripe keeps payment records it must hold by law)
+      if (user.stripe_customer_id) {
+        const c = await stripe('DELETE', `/customers/${user.stripe_customer_id}`);
+        report.billing = c.ok ? 'removed' : 'kept';
+      }
+      console.log('Account deleted', user.id, JSON.stringify(report));
+      return json({ ok: true, ...report });
+    }
+
     // ── Subscription details for the signed-in user ──
     if (url.pathname === '/api/stripe/subscription' && request.method === 'GET') {
       const me = await authUser();
@@ -700,6 +784,10 @@ export default {
             console.log(`Premium revoked for user ${user.id}`);
           }
         }
+      }
+
+      if (event.type === 'invoice.upcoming') {
+        ctx.waitUntil(sendRenewalReminder(event.data.object).catch(e => console.error('Renewal reminder failed', e)));
       }
 
       if (event.type === 'invoice.payment_failed') {

@@ -195,3 +195,4 @@ html[data-theme="night"] .p-btn:not(.p-btn-quiet),html[data-theme="night"] .cta-
 
 /* Accent chips and highlights use heather, not orange */
 .lb-you-tag,.lb-avatar.is-you{background:var(--heather,#6B3F79)!important;color:#fff!important}
+body:has(.modal-overlay.open) .theme-toggle.floating{display:none}

@@ -1262,9 +1262,10 @@ textarea.form-input{resize:vertical;min-height:80px}
       <a href="mailto:hello@summitapp.uk">hello@summitapp.uk</a>
       <a href="/privacy.html">Privacy policy</a>
       <a href="/terms.html">Terms of service</a>
+      <a href="/credits.html">Credits and sources</a>
     </nav>
     <div class="hp-legal">
-      <span>© 2026 Summit · Made in Scotland by a hillwalker</span>
+      <span>© 2026 Summit · Made in Scotland by a hillwalker · Hill data: <a href="https://www.hills-database.co.uk" target="_blank" rel="noopener">DoBIH v18.5</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></span>
       <a href="https://www.strava.com" target="_blank" rel="noopener"><img class="hp-pwr hp-day" src="/img/strava/api_logo_pwrdBy_strava_horiz_gray.svg" alt="Powered by Strava" width="216" height="22"/><img class="hp-pwr hp-night" src="/img/strava/api_logo_pwrdBy_strava_horiz_white.svg" alt="Powered by Strava" width="216" height="22"/></a>
     </div>
   </footer>
@@ -1706,8 +1707,11 @@ textarea.form-input{resize:vertical;min-height:80px}
           <div class="card">
             <div class="card-header"><span class="card-title">Danger Zone</span></div>
             <div class="card-body">
-              <p style="font-size:0.82rem;color:var(--muted);margin-bottom:1rem;line-height:1.6">Permanently delete all your logged ascents. This cannot be undone.</p>
-              <button class="btn-outline" style="color:var(--path);border-color:rgba(196,74,10,0.3)" onclick="confirmClearData()">Clear all my data</button>
+              <p style="font-size:0.82rem;color:var(--muted);margin-bottom:1rem;line-height:1.6">Permanently delete all your logged ascents but keep your account. This cannot be undone.</p>
+              <button class="btn-outline" style="color:var(--path);border-color:rgba(196,74,10,0.3)" onclick="confirmClearData()">Clear all my ascents</button>
+              <hr style="border:0;border-top:1px solid var(--border);margin:1.2rem 0"/>
+              <p style="font-size:0.82rem;color:var(--muted);margin-bottom:1rem;line-height:1.6"><strong style="color:var(--text)">Delete your account.</strong> Removes your account, every ascent and note, and your follows, cancels any subscription straight away, and disconnects Strava. This cannot be undone.</p>
+              <button class="btn-outline" style="color:#B3261E;border-color:rgba(179,38,30,0.4)" onclick="openDeleteAccount()">Delete my account</button>
             </div>
           </div>
 
@@ -1715,7 +1719,8 @@ textarea.form-input{resize:vertical;min-height:80px}
           <div style="padding:1.5rem 0.25rem;text-align:center;font-size:0.78rem;color:var(--light-muted);line-height:2">
             <a href="/contact.html" target="_blank" style="color:var(--forest);font-weight:500">Contact & Support</a> ·
             <a href="/privacy.html" target="_blank" style="color:var(--light-muted)">Privacy</a> ·
-            <a href="/terms.html" target="_blank" style="color:var(--light-muted)">Terms</a><br>
+            <a href="/terms.html" target="_blank" style="color:var(--light-muted)">Terms</a> ·
+            <a href="/credits.html" target="_blank" style="color:var(--light-muted)">Credits</a><br>
             <a href="mailto:hello@summitapp.uk" style="color:var(--light-muted)">hello@summitapp.uk</a>
           </div>
 
@@ -1911,6 +1916,27 @@ textarea.form-input{resize:vertical;min-height:80px}
     <div class="modal-actions">
       <button class="btn-modal-cancel" onclick="closeImportModal()">Cancel</button>
       <button class="btn-modal-primary" id="import-confirm-btn" onclick="confirmImport()">Import matched ascents</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="del-title">
+    <div class="modal-title" id="del-title">Delete your Summit account?</div>
+    <div class="modal-sub">This permanently deletes:</div>
+    <ul style="font-size:0.86rem;color:var(--text-mid);line-height:1.8;margin:0.4rem 0 1rem 1.1rem">
+      <li>your account and profile</li>
+      <li>every ascent, note, companion and condition you logged</li>
+      <li>who you follow and who follows you</li>
+    </ul>
+    <p style="font-size:0.84rem;color:var(--text-mid);line-height:1.6;margin-bottom:0.6rem" id="del-billing-note">Any subscription is cancelled straight away and you won't be charged again. Lifetime and complimentary Premium end too. Stripe keeps payment receipts, as the law requires.</p>
+    <p style="font-size:0.84rem;color:var(--text-mid);line-height:1.6;margin-bottom:1rem">Summit also hands back its access to your Strava account. Nothing on Strava itself is deleted. Want a copy first? <a href="#" onclick="closeDeleteAccount();showPage('profile');return false" style="color:var(--water)">Export your logbook</a>.</p>
+    <label class="form-label" for="del-confirm">Type DELETE to confirm</label>
+    <input class="form-input" id="del-confirm" type="text" autocomplete="off" spellcheck="false" autocapitalize="characters" oninput="document.getElementById('del-go').disabled = this.value.trim().toUpperCase() !== 'DELETE'"/>
+    <p id="del-error" role="alert" style="font-size:0.82rem;color:#B3261E;min-height:1.2em;margin-top:0.5rem"></p>
+    <div style="display:flex;gap:0.6rem;margin-top:0.6rem">
+      <button class="btn-modal-cancel" type="button" onclick="closeDeleteAccount()">Keep my account</button>
+      <button class="btn-modal-primary" type="button" id="del-go" disabled style="background:#B3261E" onclick="deleteAccount()">Delete my account</button>
     </div>
   </div>
 </div>
@@ -2221,7 +2247,7 @@ function renderMap() {
 
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 18,
-      attribution: '© <a href="https://www.esri.com">Esri</a>, USGS, NOAA',
+      attribution: 'Tiles © <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> and its data providers, incl. Ordnance Survey · Hills: <a href="https://www.hills-database.co.uk" target="_blank" rel="noopener">DoBIH</a> CC BY 4.0 · <a href="/credits.html" target="_blank">Credits</a>',
     }).addTo(leafletMap);
 
     mapMarkerLayer = L.layerGroup().addTo(leafletMap);
@@ -3059,6 +3085,32 @@ async function disconnectStrava() {
   } catch (e) { /* still sign out on this device */ }
   localStorage.removeItem(SESSION_KEY);
   location.reload();
+}
+
+function openDeleteAccount() {
+  const m = document.getElementById('delete-modal');
+  document.getElementById('del-confirm').value = '';
+  document.getElementById('del-go').disabled = true;
+  document.getElementById('del-error').textContent = '';
+  m.classList.add('open');
+  setTimeout(() => document.getElementById('del-confirm').focus(), 150);
+}
+function closeDeleteAccount() { document.getElementById('delete-modal').classList.remove('open'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('delete-modal')?.classList.contains('open')) closeDeleteAccount(); });
+async function deleteAccount() {
+  const btn = document.getElementById('del-go'), err = document.getElementById('del-error');
+  btn.disabled = true; btn.textContent = 'Deleting…'; err.textContent = '';
+  try {
+    const token = await getValidToken(getSession());
+    const res = await fetch(`${WORKER}/api/account`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok || !d.ok) throw new Error(d.error || "Your account couldn't be deleted. Please try again.");
+    Object.keys(localStorage).filter(k => k.startsWith('summit_') && k !== 'summit_theme').forEach(k => localStorage.removeItem(k));
+    location.href = '/?auth=deleted';
+  } catch (e) {
+    err.textContent = e.message || "Your account couldn't be deleted. Please try again.";
+    btn.disabled = false; btn.textContent = 'Delete my account';
+  }
 }
 
 async function confirmClearData() {
@@ -4696,6 +4748,7 @@ async function init() {
     denied:  "Summit wasn't given access to your Strava activities, so it couldn't connect. Try again and allow access to your activities.",
     error:   "Strava couldn't finish signing you in. Please try again.",
     dberror: "Summit couldn't save your account just now. Please try again in a few minutes.",
+    deleted: "Your Summit account and everything in it has been deleted.",
   };
   if (authMessages[authResult]) {
     const box = document.getElementById('auth-notice');

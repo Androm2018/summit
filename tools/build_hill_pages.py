@@ -151,7 +151,7 @@ def page(title, desc, canonical, body, extra_head=""):
 <footer class="p-foot">
   <div class="p-foot-inner">
     <nav aria-label="Footer">
-      <a href="/">Home</a><a href="/hills/">All hills</a><a href="/demo.html">Example logbook</a><a href="/privacy.html">Privacy</a><a href="/contact.html">Contact</a>
+      <a href="/">Home</a><a href="/hills/">All hills</a><a href="/demo.html">Example logbook</a><a href="/privacy.html">Privacy</a><a href="/credits.html">Credits</a><a href="/contact.html">Contact</a>
     </nav>
     <a class="p-powered" href="https://www.strava.com" target="_blank" rel="noopener"><img src="/img/strava/api_logo_pwrdBy_strava_horiz_white.svg" alt="Powered by Strava" width="216" height="22"/></a>
   </div>
@@ -210,6 +210,7 @@ def hill_page(h, hills, grid_cells):
     if gr:
         facts.append(("Grid reference", gr))
     facts.append(("Latitude, longitude", f"{h['lat']:.5f}, {h['lng']:.5f}"))
+    facts.append(("Source", '<a href="https://www.hills-database.co.uk" target="_blank" rel="noopener">Database of British and Irish Hills v18.5</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <a href="/credits.html">Credits</a>'))
     facts_html = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in facts)
 
     if near:
@@ -278,6 +279,7 @@ def index_page(hills):
   <p class="p-lede">{len(hills):,} hills across Scotland, England, Wales, Ireland and the Isle of Man: {counts['M']} Munros, {counts['C']} Corbetts, {counts['G']} Grahams, {counts['D']} Donalds, {counts['W']} Wainwrights, {counts['H']} Hewitts, {counts['N']} Nuttalls, {counts['B']} Birketts, {counts['Sy']} Synges and {counts['Ma']:,} Marilyns.</p>
   <p class="p-muted" style="margin-bottom:1rem">Jump to: {jump}</p>
   {''.join(sections)}
+  <p class="p-muted" style="margin-top:2rem">Hill data from <a href="https://www.hills-database.co.uk" target="_blank" rel="noopener">The Database of British and Irish Hills v18.5</a>, used under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. See <a href="/credits.html">Credits</a> for every source.</p>
 </main>"""
     return page("Every hill A to Z: Munros, Wainwrights, Hewitts and more | Summit",
                 f"Heights, locations and nearby hills for all {len(hills):,} Munros, Corbetts, Wainwrights, Hewitts, Nuttalls, Birketts, Synges and Marilyns.",
@@ -289,7 +291,7 @@ def sitemap(hills):
         ("/", "1.0", "weekly"), ("/munro-tracker.html", "0.9", "monthly"), ("/corbett-tracker.html", "0.8", "monthly"),
         ("/wainwright-tracker.html", "0.8", "monthly"), ("/marilyn-tracker.html", "0.8", "monthly"),
         ("/hill-bagging-app.html", "0.8", "monthly"), ("/gpx.html", "0.8", "monthly"), ("/year.html", "0.7", "monthly"), ("/demo.html", "0.6", "monthly"),
-        ("/hills/", "0.8", "monthly"), ("/contact.html", "0.5", "monthly"), ("/privacy.html", "0.3", "yearly"),
+        ("/hills/", "0.8", "monthly"), ("/contact.html", "0.5", "monthly"), ("/privacy.html", "0.3", "yearly"), ("/credits.html", "0.2", "yearly"),
         ("/terms.html", "0.3", "yearly"), ("/blog.html", "0.8", "weekly"),
         ("/blog/how-to-track-munros-with-strava.html", "0.8", "monthly"),
         ("/blog/best-munro-bagging-apps.html", "0.8", "monthly"),
