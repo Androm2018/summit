@@ -237,9 +237,12 @@ export default {
       return result.data[0];
     }
 
-    // Route outlines come from Strava data: remove them when Summit loses Strava access
-    async function clearStravaRoutes(userId) {
-      return sb('PATCH', `/ascents?user_id=eq.${encodeURIComponent(userId)}&route=not.is.null`, { route: null }, { 'Prefer': 'return=minimal' });
+    // Strava's terms: when a user disconnects, delete data obtained from Strava.
+    // Ascents found on Strava (and their route outlines) go; ascents logged by hand or from files stay.
+    async function purgeStravaData(userId) {
+      const id = encodeURIComponent(userId);
+      await sb('DELETE', `/ascents?user_id=eq.${id}&source=eq.strava`, null, { 'Prefer': 'return=minimal' });
+      return sb('PATCH', `/ascents?user_id=eq.${id}&route=not.is.null`, { route: null }, { 'Prefer': 'return=minimal' });
     }
 
     async function getUserById(userId) {
@@ -427,7 +430,7 @@ export default {
       if (me) {
         await sb('PATCH', `/users?id=eq.${me.id}`,
           { access_token: null, refresh_token: null, expires_at: null }, { 'Prefer': 'return=minimal' });
-        await clearStravaRoutes(me.id);
+        await purgeStravaData(me.id);
       }
       return json({ ok: res.ok });
     }
@@ -750,8 +753,8 @@ export default {
       }
       await sb('PATCH', `/users?id=eq.${user.id}`,
         { access_token: null, refresh_token: null, expires_at: null }, { 'Prefer': 'return=minimal' });
-      await clearStravaRoutes(user.id);
-      console.log(`Strava access revoked by athlete ${athleteId}; stored login and route outlines removed`);
+      await purgeStravaData(user.id);
+      console.log(`Strava access revoked by athlete ${athleteId}; stored login and Strava-found ascents removed`);
       return 'revoked';
     }
 

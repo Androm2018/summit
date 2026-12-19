@@ -3085,7 +3085,11 @@ async function deleteAscent(ascentId, hillId) {
 }
 
 async function disconnectStrava() {
-  if (!confirm('Disconnect Strava? Summit will lose access to your Strava activities. Your logbook is kept, and you can reconnect any time.')) return;
+  const fromStrava = (typeof ASCENTS !== 'undefined' ? ASCENTS : []).filter(a => a.source === 'strava').length;
+  const msg = fromStrava
+    ? `Disconnect Strava?\n\nStrava's rules mean the ${fromStrava} ascent${fromStrava === 1 ? '' : 's'} Summit found on Strava will be deleted. Ascents you logged yourself or imported from files are kept.\n\nWant a copy first? Cancel, then use Export CSV on your Profile.\n\nReconnect any time and Summit will find them again.`
+    : 'Disconnect Strava? Summit will lose access to your Strava activities. You can reconnect any time.';
+  if (!confirm(msg)) return;
   const session = getSession();
   try {
     const token = await getValidToken(session);
