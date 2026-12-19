@@ -416,6 +416,8 @@ body{overflow-x:hidden}
 .profile-stat-val{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:1rem;font-weight:700;color:var(--forest)}
 
 /* Ascent entry with delete */
+.ascent-route{display:block;width:100%;max-width:320px;height:auto;margin:.6rem 0 .2rem;background:var(--paper-mid);border-radius:8px}
+.ascent-route-note{font-size:.7rem;color:var(--muted);margin-bottom:.3rem}
 .ascent-item{padding:1rem;border-bottom:1px solid var(--border-lt);position:relative}
 .ascent-item:last-child{border-bottom:none}
 .ascent-delete{
@@ -672,7 +674,8 @@ body{overflow-x:hidden}
 }
 
 /* ── HILL DETAIL ── */
-.hill-layout{display:grid;grid-template-columns:1fr 320px;gap:1.25rem}
+.hill-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:1.25rem}
+.hill-layout>*{min-width:0}
 .hill-banner{
   background:var(--paper-mid);border:1px solid var(--border);
   border-radius:6px;padding:2rem;
@@ -842,7 +845,7 @@ textarea.form-input{resize:vertical;min-height:80px}
   .mobile-nav-item svg,.mobile-nav-icon{font-size:1.2rem;line-height:1}
 
   /* Page adjustments */
-  .dash-grid,.hill-layout,.profile-grid{grid-template-columns:1fr}
+  .dash-grid,.hill-layout,.profile-grid{grid-template-columns:minmax(0,1fr)}
   .stats-row{grid-template-columns:1fr 1fr}
   .page-header{padding:1rem 1rem 0.75rem;flex-wrap:wrap;gap:0.5rem}
   .content-area{padding:1rem}
@@ -2487,6 +2490,7 @@ function openHill(id) {
           <div class="ascent-companions">With: <span>${esc(a.companions) || 'Solo'}</span></div>
           ${a.conditions ? `<div class="ascent-notes" style="font-style:normal;color:var(--text-mid)">Conditions: ${esc(a.conditions)}</div>` : ''}
           ${a.notes      ? `<div class="ascent-notes">"${esc(a.notes)}"</div>` : ''}
+          ${a.route ? routeSvg(a.route, h) : ''}
           <div class="ascent-source-tag">${sourceIcon}</div>
         </div>`;
       }).join('');
@@ -3983,7 +3987,8 @@ async function stravaGet(path, session) {
 // Anything that fails is queued on this device and retried on the next sync.
 async function saveAscents(session, detectedHills) {
   if (!session?.user_id || !detectedHills.length) return true;
-  const ascents = detectedHills.map(({ hill, activity, date }) => ({
+  const ascents = detectedHills.map(({ hill, activity, date, route }) => ({
+    route: route || null,
     hill_id: hill.id,
     hill_name: hill.name,
     hill_lists: hill.lists,
@@ -4056,6 +4061,71 @@ function decodePolyline(str) {
     pts.push([lat / 1e5, lng / 1e5]);
   }
   return pts;
+}
+
+// [[lat, lng], ...] → Google encoded polyline
+function encodePolyline(pts) {
+  let out = '', pLat = 0, pLng = 0;
+  const enc = v => { v = v < 0 ? ~(v << 1) : (v << 1); let s = ''; while (v >= 0x20) { s += String.fromCharCode((0x20 | (v & 0x1f)) + 63); v >>= 5; } return s + String.fromCharCode(v + 63); };
+  for (const [la, ln] of pts) {
+    const a = Math.round(la * 1e5), b = Math.round(ln * 1e5);
+    out += enc(a - pLat) + enc(b - pLng); pLat = a; pLng = b;
+  }
+  return out;
+}
+
+// A light route outline for the owner's own logbook: start and finish trimmed by
+// ROUTE_TRIM_M so it never shows where a walk began (often someone's home),
+// simplified to at most ROUTE_MAX_PTS points. GPS tracks themselves are never stored.
+const ROUTE_TRIM_M = 400, ROUTE_MAX_PTS = 300;
+function routeOutline(pts) {
+  if (!pts || pts.length < 2) return null;
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + haversineMetres(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]));
+  const total = cum[cum.length - 1];
+  if (total < ROUTE_TRIM_M * 3) return null;              // too short to share safely
+  let a = 0; while (cum[a] < ROUTE_TRIM_M) a++;
+  let b = pts.length - 1; while (total - cum[b] < ROUTE_TRIM_M) b--;
+  let kept = pts.slice(a, b + 1);
+  if (kept.length < 2) return null;
+  // Douglas–Peucker in metres, loosened until the outline is small enough
+  const lat0 = kept[0][0] * Math.PI / 180, kx = 111320 * Math.cos(lat0), ky = 110540;
+  const xy = kept.map(([la, ln]) => [ln * kx, la * ky]);
+  const simplify = tol => {
+    const keep = new Uint8Array(xy.length); keep[0] = keep[xy.length - 1] = 1;
+    const stack = [[0, xy.length - 1]];
+    while (stack.length) {
+      const [i, j] = stack.pop(); let best = 0, idx = -1;
+      const [x1, y1] = xy[i], [x2, y2] = xy[j], dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+      for (let k = i + 1; k < j; k++) { const d = Math.abs(dy * xy[k][0] - dx * xy[k][1] + x2 * y1 - y2 * x1) / len; if (d > best) { best = d; idx = k; } }
+      if (best > tol && idx > 0) { keep[idx] = 1; stack.push([i, idx], [idx, j]); }
+    }
+    return kept.filter((_, k) => keep[k]);
+  };
+  let tol = 8, out = simplify(tol);
+  while (out.length > ROUTE_MAX_PTS && tol < 500) { tol *= 1.6; out = simplify(tol); }
+  return encodePolyline(out);
+}
+
+// Small map of a route outline with the summit marked, for the owner's ascent card
+function routeSvg(route, hill) {
+  if (!route) return '';
+  let pts; try { pts = decodePolyline(route); } catch { return ''; }
+  if (pts.length < 2) return '';
+  const all = pts.concat([[hill.lat, hill.lng]]);
+  const lat0 = hill.lat * Math.PI / 180, kx = Math.cos(lat0);
+  const xs = all.map(p => p[1] * kx), ys = all.map(p => -p[0]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const W = 280, H = 150, pad = 10, sc = Math.min((W - 2 * pad) / ((maxX - minX) || 1e-6), (H - 2 * pad) / ((maxY - minY) || 1e-6));
+  const ox = (W - (maxX - minX) * sc) / 2, oy = (H - (maxY - minY) * sc) / 2;
+  const P = (la, ln) => [ox + (ln * kx - minX) * sc, oy + (-la - minY) * sc];
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + P(p[0], p[1]).map(v => v.toFixed(1)).join(' ')).join('');
+  const [sx, sy] = P(hill.lat, hill.lng);
+  return `<svg class="ascent-route" viewBox="0 0 ${W} ${H}" role="img" aria-label="Route outline for this ascent, start and finish hidden">
+    <path d="${d}" fill="none" stroke="var(--water,#0065BD)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M${sx.toFixed(1)} ${(sy - 7).toFixed(1)}l6.5 11h-13z" fill="var(--canvas,#fff)" stroke="var(--text,#10263F)" stroke-width="1.8"/>
+  </svg>
+  <div class="ascent-route-note">Route outline · only you can see it · start and finish hidden</div>`;
 }
 
 // Hills in a 0.1° grid, so only nearby hills are ever compared
@@ -4141,6 +4211,10 @@ async function detectSummitsInActivity(activity, session) {
       }
     }
   }
+  if (found.length) {
+    let route = null; try { route = routeOutline(pts); } catch {}
+    found.forEach(f => { f.route = route; });
+  }
   return found;
 }
 
@@ -4207,14 +4281,14 @@ async function runSync(session, { full = false, progress = () => {} } = {}) {
     const act = queue[i];
     try {
       const summits = await detectSummitsInActivity(act, session);
-      for (const { hill, activity } of summits) {
+      for (const { hill, activity, route } of summits) {
         const date = ascentDate(activity.start_date_local);
         const kd = `d:${hill.id}|${date}`, ks = `s:${hill.id}|${activity.id}`;
         if (have.has(kd) || have.has(ks)) continue;   // already in the logbook
         have.add(kd); have.add(ks);
         hill.bagged = true;
         if (!hill.date || ascentTime(date) > ascentTime(hill.date)) { hill.date = date; hill.source = 'strava'; }
-        found.push({ hill, activity, date });
+        found.push({ hill, activity, date, route });
       }
     } catch (e) {
       if (!(e instanceof SyncError)) throw e;
@@ -4240,8 +4314,8 @@ async function runSync(session, { full = false, progress = () => {} } = {}) {
     progress(`Saving ${found.length} summit${found.length !== 1 ? 's' : ''}…`, 0.95);
     const ok = await saveAscents(session, found);
     if (!ok) result.unsaved += found.length;
-    for (const { hill, activity, date } of found) {
-      ASCENTS.unshift({
+    for (const { hill, activity, date, route } of found) {
+      ASCENTS.unshift({ route: route || null,
         id: 'strava-' + activity.id + '-' + hill.id, user_id: session.user_id,
         hill_id: hill.id, hill_name: hill.name, hill_lists: hill.lists,
         height: hill.height, region: hill.region, date,
