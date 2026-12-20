@@ -40,8 +40,10 @@
     var navs = document.querySelectorAll('#landing .nav-links, .p-nav-links, body > nav .nav-links');
     if (!navs.length) navs = document.querySelectorAll('body > nav > div:last-child');
     if (navs.length) navs.forEach(function (n) { n.insertBefore(makeButton(false), n.firstChild); });
-    // The signed-in app and any page without a nav get a small floating switch.
-    if (document.getElementById('app') || !navs.length) document.body.appendChild(makeButton(true));
+    // The signed-in app puts the switch in each page header; pages with no nav get a small floating one.
+    var heads = document.querySelectorAll('#app .page-header');
+    if (heads.length) heads.forEach(function (h) { h.appendChild(makeButton(false)); });
+    else if (!navs.length) document.body.appendChild(makeButton(true));
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();

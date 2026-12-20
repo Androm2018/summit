@@ -1079,6 +1079,82 @@ textarea.form-input{resize:vertical;min-height:80px}
 <link rel="stylesheet" href="/home.css"/>
 <script src="/theme.js"></script>
 <script src="/home.js" defer></script>
+<style id="app-brand">
+/* Dashboard refresh (Dec 2026): the home page's language inside the app.
+   Navy ink, quiet white cards, display type for numbers, photos where there is room to breathe. */
+#app .page-header{background:transparent;border-bottom:0;padding:2rem 2rem .6rem;align-items:center}
+#app .page-title{font-size:clamp(1.8rem,2.6vw,2.3rem);letter-spacing:-.01em;line-height:1.05}
+#app .page-sub{font-size:.88rem;margin-top:.35rem}
+#app .page-header .theme-toggle{margin-left:.5rem}
+#app .page-header > .btn-forest{margin-left:auto;min-height:42px;padding:0 1.15rem}
+
+.year-card{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;min-height:150px;
+  padding:1.4rem 1.5rem;margin-bottom:1.25rem;border-radius:16px;overflow:hidden;text-decoration:none;color:#fff;background:#10263F;isolation:isolate}
+.year-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 64%;z-index:-2;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.year-card::before{content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(100deg,rgba(16,38,63,.94) 0%,rgba(16,38,63,.78) 42%,rgba(16,38,63,.18) 100%)}
+.year-card:hover img{transform:scale(1.03)}
+.year-copy{max-width:34rem}
+.year-title{display:block;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:clamp(1.6rem,2.4vw,2.1rem);line-height:1.02}
+.year-sub{display:block;font-size:.92rem;color:rgba(255,255,255,.86);margin-top:.35rem}
+.year-btn{flex:none;display:inline-flex;align-items:center;min-height:42px;padding:0 1.15rem;border-radius:999px;background:#fff;color:#10263F;font-weight:600;font-size:.92rem}
+.year-card:focus-visible{outline:3px solid var(--saltire,#0065BD);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.year-card img{transition:none}.year-card:hover img{transform:none}}
+
+#app .stats-row{gap:1rem;margin-bottom:1.25rem}
+#app .stat-card{border:1px solid var(--border);border-left-width:1px;border-radius:14px;padding:1.15rem 1.25rem 1.2rem;box-shadow:none}
+#app .stat-card:hover{transform:none;box-shadow:none}
+#app .stat-label{font-size:.82rem;color:var(--muted);margin-bottom:.5rem;font-weight:500}
+#app .stat-value{font-size:2.6rem;letter-spacing:-.01em}
+#app .stat-value.stat-name{font-size:1.55rem;line-height:1.1}
+#app .stat-sub{font-size:.82rem}
+
+#app .card{border-radius:14px;border:1px solid var(--border);box-shadow:none}
+#app .card-header{background:transparent;border-bottom:0;padding:1.1rem 1.3rem .5rem}
+#app .card-title{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:1.25rem;font-weight:700;color:var(--text);letter-spacing:0}
+#app .card-link{font-size:.85rem;color:var(--saltire,#0065BD);min-height:36px;padding:0 .2rem;text-underline-offset:3px}
+#app .card-link:hover{text-decoration:underline}
+#summit-map{border-top:1px solid var(--border-lt);border-bottom:1px solid var(--border-lt)}
+#app .map-legend{padding:.8rem 1.3rem 1rem;font-size:.8rem;flex-wrap:wrap;gap:.4rem 1.2rem}
+
+#app .progress-section{padding-top:.6rem}
+#app .progress-ring-bg{stroke:var(--border-lt);stroke-width:12}
+#app .progress-ring-fill{stroke:var(--forest);stroke-width:12}
+#app .progress-num{font-family:'Barlow Condensed','Arial Narrow',sans-serif}
+#app .list-pills{gap:.4rem;margin-top:1rem}
+#app .list-pill-sm{border:0;border-radius:999px;background:var(--paper-mid);padding:.32rem .75rem;font-size:.78rem;color:var(--text-mid)}
+#app .list-pill-sm strong{color:var(--text);font-weight:600}
+#app .list-pill-sm.is-zero{background:transparent;box-shadow:inset 0 0 0 1px var(--border);color:var(--muted)}
+#app .list-pill-sm.is-zero strong{color:var(--muted);font-weight:500}
+
+#app .activity-row{padding:.85rem 0;gap:.85rem}
+#app .activity-dot{width:34px;height:34px;border-radius:999px;background:var(--water-lt);color:var(--forest)}
+#app .activity-name{font-size:.95rem;font-weight:600}
+#app .activity-meta{font-size:.8rem;color:var(--muted)}
+#app .activity-ht{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:1.05rem;font-weight:600;color:var(--text)}
+
+#app .badge-icon.earned{background:var(--water-lt);box-shadow:inset 0 0 0 1px var(--loch-lt,#CFE1F3)}
+#app .nav-section-label{font-size:.75rem;letter-spacing:.02em;font-weight:600;color:var(--muted);padding:.9rem .6rem .3rem}
+#app .nav-item{border-radius:999px;padding:.5rem .8rem}
+#app .nav-item.active{background:var(--canvas);color:var(--text);font-weight:600;box-shadow:inset 0 0 0 1px var(--border);border:0!important}
+html[data-theme="night"] #app .nav-item.active,html[data-theme="night"] #app .nav-item.active .nav-count{color:#E8EEF3}
+#app .sidebar{background:var(--paper)}
+
+html[data-theme="night"] .year-btn{background:#E8EEF3;color:#0D1620}
+html[data-theme="night"] #app .list-pill-sm{background:#1A2B3D}
+html[data-theme="night"] #app .list-pill-sm.is-zero{background:transparent}
+html[data-theme="night"] #app .activity-dot{background:#1B3550;color:#9CC3EC}
+
+@media (max-width:820px){
+  #app .page-header{padding:1.3rem 1rem .4rem;flex-direction:row;flex-wrap:wrap;align-items:center;gap:.6rem;text-align:left}
+  #app .page-header > div:first-child{flex:1 1 100%}
+  #app .page-header > .btn-forest{margin-left:0;align-self:center;font-size:.9rem}
+  #app .page-header .theme-toggle{margin-left:auto}
+  #app .stat-value{font-size:2.2rem}
+  .year-card{flex-direction:column;align-items:flex-start;min-height:180px;padding:1.2rem}
+  .year-card::before{background:linear-gradient(180deg,rgba(16,38,63,.35) 0%,rgba(16,38,63,.92) 70%)}
+}
+</style>
 </head>
 <body>
 
@@ -1292,30 +1368,31 @@ textarea.form-input{resize:vertical;min-height:80px}
           <button class="btn-forest" onclick="openLogModal()">+ Log Ascent</button>
         </div>
         <div class="content-area">
-          <a href="/year.html?source=account" id="year-card" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;background:#0E1517;color:#E9EEEA;border-radius:10px;padding:1rem 1.2rem;margin-bottom:1rem;text-decoration:none">
-            <span><span style="display:block;font-family:'Barlow Condensed',sans-serif;font-size:1.35rem;font-weight:700" id="year-card-title">Your year on the hills</span><span style="font-size:.85rem;color:#B7C6C9">Your summits, biggest day and highest hill, ready to share</span></span>
-            <span style="background:#C9A3D6;color:#10263F;border-radius:999px;padding:.5rem 1rem;font-weight:600;white-space:nowrap">Open</span>
+          <a href="/year.html?source=account" id="year-card" class="year-card">
+            <img src="/img/photos/inversion-1000.webp" alt="" width="1000" height="1333" loading="lazy" decoding="async"/>
+            <span class="year-copy"><span class="year-title" id="year-card-title">Your year on the hills</span><span class="year-sub">Your summits, biggest day and highest hill, ready to share</span></span>
+            <span class="year-btn">Open your year</span>
           </a>
           <div class="stats-row">
             <div class="stat-card green">
-              <div class="stat-label">Munros Bagged</div>
+              <div class="stat-label">Munros bagged</div>
               <div class="stat-value" id="stat-munros">0</div>
               <div class="stat-sub" id="stat-munros-sub">of 282 · 0%</div>
               <div class="stat-change" id="stat-munros-change" style="visibility:hidden">—</div>
             </div>
             <div class="stat-card earth">
-              <div class="stat-label">Total Ascents</div>
+              <div class="stat-label">Total ascents</div>
               <div class="stat-value" id="stat-ascents">0</div>
               <div class="stat-sub">across all lists</div>
             </div>
             <div class="stat-card water">
-              <div class="stat-label">All Lists</div>
+              <div class="stat-label">Hills on any list</div>
               <div class="stat-value" id="stat-all-lists">0</div>
               <div class="stat-sub" id="stat-all-lists-sub">unique hills bagged</div>
             </div>
             <div class="stat-card">
-              <div class="stat-label">Highest Summit</div>
-              <div class="stat-value" id="stat-highest" style="font-size:1.1rem;line-height:1.3">—</div>
+              <div class="stat-label">Highest summit</div>
+              <div class="stat-value stat-name" id="stat-highest">—</div>
               <div class="stat-sub" id="stat-highest-sub">—</div>
             </div>
           </div>
@@ -1324,8 +1401,8 @@ textarea.form-input{resize:vertical;min-height:80px}
             <!-- Map -->
             <div class="card" style="overflow:hidden">
               <div class="card-header">
-                <span class="card-title">My Hills — Interactive Map</span>
-                <button class="card-link" onclick="showPage('list')">View full list →</button>
+                <span class="card-title">Your hills on the map</span>
+                <button class="card-link" onclick="showPage('list')">Full list</button>
               </div>
               <div id="summit-map" style="height:420px;width:100%;"></div>
               <div class="map-legend" id="map-legend">
@@ -1338,7 +1415,7 @@ textarea.form-input{resize:vertical;min-height:80px}
             <div style="display:flex;flex-direction:column;gap:1.1rem">
               <!-- Progress ring -->
               <div class="card">
-                <div class="card-header"><span class="card-title">Munro Progress</span></div>
+                <div class="card-header"><span class="card-title">Munro progress</span></div>
                 <div class="progress-section">
                   <div class="progress-ring-wrap">
                     <svg width="140" height="140" viewBox="0 0 140 140">
@@ -1356,8 +1433,8 @@ textarea.form-input{resize:vertical;min-height:80px}
               <!-- Recent -->
               <div class="card">
                 <div class="card-header">
-                  <span class="card-title">Recent Ascents</span>
-                  <button class="card-link" onclick="showPage('list')">All →</button>
+                  <span class="card-title">Recent ascents</span>
+                  <button class="card-link" onclick="showPage('list')">See all</button>
                 </div>
                 <div style="padding:0 1.1rem">
                   <div class="activity-list" id="recent-ascents-list">
@@ -1996,7 +2073,7 @@ function updateDashboard() {
   const highest = [...baggedAll].sort((a,b) => b.height - a.height)[0];
   if (highest) {
     setEl('stat-highest',     highest.name);
-    setEl('stat-highest-sub', `${highest.height}m · ${highest.date || ''}`);
+    setEl('stat-highest-sub', `${Math.round(highest.height).toLocaleString('en-GB')} m · ${formatDateForDisplay(highest.date)}`);
   } else {
     setEl('stat-highest',     '—');
     setEl('stat-highest-sub', 'No summits yet');
@@ -2039,7 +2116,7 @@ function updateDashboard() {
   if (pills) {
     pills.innerHTML = Object.entries(LIST_META)
       .filter(([code]) => code !== 'M')
-      .map(([code, meta]) => `<div class="list-pill-sm">${meta.name} <strong>${getBaggedCount(code)}/${meta.total}</strong></div>`)
+      .map(([code, meta]) => { const n = getBaggedCount(code); return `<div class="list-pill-sm${n ? '' : ' is-zero'}">${meta.name} <strong>${n}/${meta.total}</strong></div>`; })
       .join('');
   }
 
@@ -4160,17 +4237,12 @@ function updateRecentAscents() {
 
   feed.innerHTML = recent.map(h => `
     <div class="activity-row" role="button" tabindex="0" onclick="openHill(${h.id})" style="cursor:pointer">
-      <div class="activity-dot ${h.source === 'strava' ? 'ad-strava' : 'ad-manual'}">
-        ${h.source === 'strava' ? '⚡' : '✎'}
-      </div>
+      <div class="activity-dot" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M2 20 9.5 7l4 6.5 2.5-3.5L22 20Z" fill="currentColor"/></svg></div>
       <div class="activity-main">
-        <div class="activity-name">
-          ${h.name}
-          ${h.source === 'strava' ? '<span class="strava-pill">⚡ Strava</span>' : ''}
-        </div>
-        <div class="activity-meta">${esc(h.date)}${h.companions ? ' · with ' + esc(h.companions) : ''}</div>
+        <div class="activity-name">${esc(h.name)}</div>
+        <div class="activity-meta">${esc(formatDateForDisplay(h.date))}${h.source === 'strava' ? ' · from Strava' : ''}${h.companions ? ' · with ' + esc(h.companions) : ''}</div>
       </div>
-      <div class="activity-ht">${h.height}m</div>
+      <div class="activity-ht">${Math.round(h.height).toLocaleString('en-GB')} m</div>
     </div>`).join('');
 }
 
