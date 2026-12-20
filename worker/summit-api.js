@@ -594,6 +594,48 @@ export default {
       }
     }
 
+    // ── SUMMIT FORECAST: Met Office Global Spot (site-specific), key kept server-side ──
+    // Free plan allows 360 calls a day, so forecasts are cached for 3 hours on a ~6-11 km grid:
+    // nearby hills share one call. Until MET_OFFICE_API_KEY is set the endpoint says "unavailable".
+    if (url.pathname === '/api/forecast' && request.method === 'GET') {
+      const out = (data, maxAge) => new Response(JSON.stringify(data), { headers: {
+        ...cors, 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${maxAge}`,
+      } });
+      if (!env.MET_OFFICE_API_KEY) return out({ available: false, reason: 'not_configured' }, 3600);
+      const ref = request.headers.get('Referer') || request.headers.get('Origin') || '';
+      if (!/^https:\/\/(www\.)?summitapp\.uk(\/|$)/.test(ref)) return out({ available: false, reason: 'forbidden' }, 60);
+      const lat = Number(url.searchParams.get('lat')), lng = Number(url.searchParams.get('lng'));
+      if (!(lat >= 49 && lat <= 61.5 && lng >= -11 && lng <= 2.5)) return out({ available: false, reason: 'out_of_area' }, 3600);
+      const glat = (Math.round(lat * 10) / 10).toFixed(1), glng = (Math.round(lng * 10) / 10).toFixed(1);
+      const cacheKey = new Request(`https://forecast-cache.summitapp.uk/v1/${glat}/${glng}`);
+      const cache = caches.default;
+      const hit = await cache.match(cacheKey);
+      if (hit) return out(await hit.json(), 900);
+      const up = await fetch(`https://data.hub.api.metoffice.gov.uk/sitespecific/v0/point/hourly?latitude=${glat}&longitude=${glng}&excludeParameterMetadata=true&includeLocationName=false`, {
+        headers: { apikey: env.MET_OFFICE_API_KEY, accept: 'application/json' },
+      }).catch(() => null);
+      if (!up || !up.ok) {
+        const data = { available: false, reason: up && up.status === 429 ? 'daily_limit' : 'upstream' };
+        ctx.waitUntil(cache.put(cacheKey, new Response(JSON.stringify(data), { headers: { 'Cache-Control': 'public, max-age=1200' } })));
+        return out(data, 300);
+      }
+      const raw = await up.json().catch(() => null);
+      const f = raw?.features?.[0];
+      const ts = f?.properties?.timeSeries || [];
+      const data = {
+        available: ts.length > 0,
+        elevation: f?.geometry?.coordinates?.[2] ?? null,
+        model_run: f?.properties?.modelRunDate || null,
+        hours: ts.map(t => ({
+          t: t.time, temp: t.screenTemperature, feels: t.feelsLikeTemperature,
+          wind: t.windSpeed10m, gust: t.windGustSpeed10m ?? t.max10mWindGust, dir: t.windDirectionFrom10m,
+          vis: t.visibility, pop: t.probOfPrecipitation, code: t.significantWeatherCode,
+        })),
+      };
+      ctx.waitUntil(cache.put(cacheKey, new Response(JSON.stringify(data), { headers: { 'Cache-Control': 'public, max-age=10800' } })));
+      return out(data, 900);
+    }
+
     // ── DELETE ACCOUNT: everything Summit holds about the signed-in user ──
     if (url.pathname === '/api/account' && request.method === 'DELETE') {
       const me = await authUser();

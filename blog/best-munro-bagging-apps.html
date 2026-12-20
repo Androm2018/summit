@@ -41,6 +41,8 @@ body{font-family:'Barlow',system-ui,sans-serif;background:var(--paper);color:var
 .article-header .category{font-size:0.7rem;font-weight:600;text-transform:none;color:#E0A070;margin-bottom:1rem}
 .article-header h1{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:clamp(1.8rem,4vw,3rem);font-weight:700;line-height:1.15;letter-spacing:-0.02em;max-width:700px;margin-bottom:1.2rem}
 .article-header .meta{font-size:0.82rem;color:rgba(255,255,255,0.45)}
+.cmp{width:100%;border-collapse:collapse;font-size:.88rem;margin:1rem 0 .5rem}.cmp th,.cmp td{text-align:left;padding:.55rem .6rem;border-bottom:1px solid var(--border);vertical-align:top}.cmp th{font-weight:600}.cmp td:first-child{font-weight:600;white-space:nowrap}@media(max-width:640px){.cmp{display:block;overflow-x:auto}}
+html[data-theme="night"] .app-card .verdict{color:#E2B8EE!important}
 .app-card{background:var(--canvas);border:1px solid var(--border);border-left:4px solid var(--forest);border-radius:0 8px 8px 0;padding:1.5rem;margin:1.5rem 0}
 .app-card h3{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:0.4rem;color:var(--text)}
 .app-card .verdict{font-size:0.72rem;font-weight:600;text-transform:none;color:var(--forest);margin-bottom:0.6rem}
@@ -84,7 +86,7 @@ body{font-family:'Barlow',system-ui,sans-serif;background:var(--paper);color:var
   <div style="max-width:720px;margin:0 auto">
     <div class="category">Comparison · Munros</div>
     <h1>The best Munro bagging apps in 2026</h1>
-    <div class="meta">7 min read · April 2026 · Updated regularly</div>
+    <div class="meta">8 min read · Updated 20 December 2026</div>
   </div>
 </div>
 
@@ -106,6 +108,20 @@ body{font-family:'Barlow',system-ui,sans-serif;background:var(--paper);color:var
   <li><strong>Price</strong> — free, freemium, or paid?</li>
 </ul>
 
+<h2>At a glance</h2>
+
+<table class="cmp" tabindex="0" aria-label="Hill-bagging apps compared">
+  <thead><tr><th>App</th><th>Fills in past walks for you</th><th>Hill lists</th><th>Where it runs</th><th>Price</th></tr></thead>
+  <tbody>
+    <tr><td>Summit</td><td>Yes, from Strava or your Strava archive</td><td>13 UK and Irish lists</td><td>Any browser, phone or laptop</td><td>Free for Munros; £9.99 a year for the rest</td></tr>
+    <tr><td>Munros.app</td><td>No, you log each hill by hand</td><td>Munros</td><td>iPhone; Android in beta</td><td>Free</td></tr>
+    <tr><td>Summit Bag</td><td>Yes, from Strava</td><td>Global peaks</td><td>Web</td><td>Free</td></tr>
+    <tr><td>Walkhighlands</td><td>No, manual tick-offs</td><td>Main Scottish and English lists</td><td>Web and app</td><td>Free</td></tr>
+    <tr><td>Hill Bagging</td><td>No, manual tick-offs</td><td>Most UK lists</td><td>Web</td><td>Free</td></tr>
+  </tbody>
+</table>
+<p style="font-size:.85rem;color:var(--muted)">Checked on 20 December 2026. Tell us at hello@summitapp.uk if anything here is out of date.</p>
+
 <h2>The options</h2>
 
 <div class="app-card">
@@ -114,13 +130,13 @@ body{font-family:'Barlow',system-ui,sans-serif;background:var(--paper);color:var
   <p>Summit automatically detects Munro ascents from your Strava GPS history — connect once and it scans your full activity history, identifying every summit you passed within 150m of a known summit coordinate. It covers all 3,396 hills in the DoBIH database across 13 lists.</p>
   <p>Free tier includes Munros. Premium (£9.99 a year or £2.99 a month) unlocks Corbetts, Grahams, Wainwrights, Marilyns and more. There are badges for challenges like the Three Peaks, a year in review each January, and rich ascent logging with notes and companions.</p>
   <div class="pros-cons">
-    <div>✓ Strava auto-detection<br>✓ 8 hill lists including Wainwrights<br>✓ Year in review<br>✓ Works on any device<br>✓ Free for Munros</div>
+    <div>✓ Strava auto-detection<br>✓ 13 hill lists, 3,396 hills<br>✓ Year in review<br>✓ Works on any device<br>✓ Free for Munros</div>
     <div>✗ Newer — smaller community<br>✗ No offline map<br>✗ iOS app coming soon</div>
   </div>
 </div>
 
-<div class="app-card" style="border-left-color:#5b8fa8">
-  <div class="verdict" style="color:#5b8fa8">Good for global peak baggers</div>
+<div class="app-card" style="border-left-color:#2F6680">
+  <div class="verdict" style="color:#2F6680">Good for global peak baggers</div>
   <h3>Summit Bag (summitbag.com)</h3>
   <p>One of the original Strava-integrated peak detection apps. Summit Bag covers over 500,000 peaks globally — far broader than any UK-focused competitor. It detects peaks automatically from Strava and shows your bagged summits on a map.</p>
   <p>It covers Munros and some other UK lists but its strength is global coverage rather than UK depth. The interface is functional but hasn't been updated significantly in recent years. Free to use.</p>
@@ -130,8 +146,19 @@ body{font-family:'Barlow',system-ui,sans-serif;background:var(--paper);color:var
   </div>
 </div>
 
-<div class="app-card" style="border-left-color:#8b6914">
-  <div class="verdict" style="color:#8b6914">Best for Wainwrights specifically</div>
+<div class="app-card" style="border-left-color:#6B3F79">
+  <div class="verdict" style="color:#6B3F79">Best for planning a Munro day</div>
+  <h3>Munros.app (munros.app)</h3>
+  <p>A newer, free iPhone app for the 282 Munros, built by a small team in Scotland, with Android in beta. Its strength is planning: route guides with difficulty, bog and scramble ratings, parking and timings, summit forecasts, offline maps and dog-friendly notes. It also has friend leaderboards and shareable achievement cards.</p>
+  <p>You log each summit yourself, with photos and notes. There is no Strava connection, no way to bring in years of past walks, and no lists beyond the Munros yet.</p>
+  <div class="pros-cons">
+    <div>✓ Route guides and summit weather<br>✓ Offline maps<br>✓ Polished iPhone app<br>✓ Free</div>
+    <div>✗ Munros only<br>✗ Manual logging, no Strava<br>✗ Android still in beta</div>
+  </div>
+</div>
+
+<div class="app-card" style="border-left-color:#6E520F">
+  <div class="verdict" style="color:#6E520F">Best for Wainwrights specifically</div>
   <h3>Walk Highlands App</h3>
   <p>WalkHighlands is the most popular hillwalking website in the UK, and their app lets you tick off routes and hills from their database. The community is enormous — tens of thousands of active users logging walks and leaving route reports.</p>
   <p>Strong on route planning and community, less so on automatic detection (manual tick-offs rather than GPS detection). Best suited to walkers who want planning tools alongside their logbook.</p>
@@ -157,7 +184,9 @@ body{font-family:'Barlow',system-ui,sans-serif;background:var(--paper);color:var
 
 <p>If you don't use Strava and want a manual tick list with a large existing community, <strong>WalkHighlands</strong> is the natural choice — the route planning and walk reports alone make it worth having alongside whatever you use for logging.</p>
 
-<p>For most serious UK baggers, the best setup is Summit for automatic logging + WalkHighlands for route planning.</p>
+<p>If you only do Munros and want routes, forecasts and offline maps in one iPhone app, <strong>Munros.app</strong> is a good planner.</p>
+
+<p>For most serious UK baggers, the best setup is Summit for the logbook, because it fills itself in from your GPS history across every list, plus a planning app such as WalkHighlands or Munros.app for the day itself.</p>
 
 <div class="cta-box">
   <h3>Try Summit free</h3>

@@ -1076,6 +1076,7 @@ textarea.form-input{resize:vertical;min-height:80px}
 </style>
 <script defer src="/analytics.js"></script>
 <link rel="stylesheet" href="/site.css"/>
+<script src="/forecast.js" defer></script>
 <link rel="stylesheet" href="/home.css"/>
 <script src="/theme.js"></script>
 <script src="/home.js" defer></script>
@@ -1185,6 +1186,21 @@ html[data-theme="night"] #summit-map .leaflet-control-attribution{background:rgb
 .mp-open{border:0;border-radius:999px;background:var(--forest);color:var(--canvas);font:600 .8rem 'Barlow',system-ui,sans-serif;min-height:32px;padding:0 .9rem;cursor:pointer}
 html[data-theme="night"] .summit-popup .leaflet-popup-content-wrapper{box-shadow:0 10px 30px rgba(0,0,0,.5)}
 @media (max-width:600px){.map-seg button{padding:0 .6rem;font-size:.75rem}}
+
+/* Summit forecast in the app hill view */
+#detail-forecast{padding:1.1rem 1.3rem}
+#detail-forecast h2{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:1.25rem;font-weight:700;color:var(--text)}
+.fc-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.7rem;margin-top:.6rem}
+.fc-day{border:1px solid var(--border);border-radius:12px;padding:.9rem 1rem;background:var(--canvas)}
+.fc-when{font-size:.8rem;color:var(--muted);font-weight:600}
+.fc-wx{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:1.3rem;line-height:1.1;margin:.2rem 0 .55rem;color:var(--text)}
+.fc-grid{display:grid;grid-template-columns:1fr 1fr;gap:.45rem .8rem;margin:0}
+.fc-grid dt{font-size:.74rem;color:var(--muted)}
+.fc-grid dd{margin:0;font-weight:600;font-size:.92rem;color:var(--text)}
+.fc-flag{margin:.6rem 0 0;font-size:.8rem;font-weight:600;color:var(--heather,#6B3F79)}
+.fc-note{font-size:.82rem;color:var(--muted);margin-top:.8rem;line-height:1.55}
+.fc-note a{color:var(--saltire,#0065BD)}
+.fc-credit{font-size:.72rem;color:var(--light-muted);margin-top:.3rem}
 </style>
 </head>
 <body>
@@ -1221,7 +1237,7 @@ html[data-theme="night"] .summit-popup .leaflet-popup-content-wrapper{box-shadow
     </div>
     <div class="hp-hero-copy">
       <h1 class="hp-h1">Every hill you’ve climbed is already in your Strava.</h1>
-      <p class="hp-lede">Summit reads your GPS tracks and finds every Munro, Corbett, Wainwright and Marilyn you’ve stood on, then keeps each day in a logbook.</p>
+      <p class="hp-lede">Other apps make you tick off every hill by hand. Summit reads your GPS history and finds every Munro, Corbett, Wainwright and Marilyn you’ve stood on, across 13 hill lists, then keeps each day in a logbook.</p>
       <div id="waitlist" class="hp-wait">
         <form onsubmit="joinWaitlist(event)" novalidate>
           <label for="wait-email" class="sr-only">Email address</label>
@@ -1326,6 +1342,7 @@ html[data-theme="night"] .summit-popup .leaflet-popup-content-wrapper{box-shadow
       <a href="/wainwright-tracker.html">Wainwright tracker</a>
       <a href="/marilyn-tracker.html">Marilyn tracker</a>
       <a href="/lists/">All 13 hill lists</a>
+      <a href="/near/">Hills near you</a>
       <a href="/hills/">Every hill, A to Z</a>
       <a href="/gpx.html">Import your Strava archive</a>
     </nav>
@@ -1460,7 +1477,7 @@ html[data-theme="night"] .summit-popup .leaflet-popup-content-wrapper{box-shadow
             <div style="display:flex;flex-direction:column;gap:1.1rem">
               <!-- Progress ring -->
               <div class="card">
-                <div class="card-header"><span class="card-title">Munro progress</span></div>
+                <div class="card-header"><span class="card-title">Munro progress</span><button type="button" class="card-link" id="share-progress" onclick="shareProgress()">Share</button></div>
                 <div class="progress-section">
                   <div class="progress-ring-wrap">
                     <svg width="140" height="140" viewBox="0 0 140 140">
@@ -1547,10 +1564,7 @@ html[data-theme="night"] .summit-popup .leaflet-popup-content-wrapper{box-shadow
                 <div class="info-body"><p id="detail-desc">—</p></div>
               </div>
 
-              <div class="info-card">
-                <div class="card-header"><span class="card-title">Conditions — community reports</span></div>
-                <div class="cond-item"><div class="cond-date">Community conditions coming soon</div><div class="cond-text">Be the first to report conditions on this hill after your next visit.</div></div>
-              </div>
+              <section class="info-card p-fc" id="detail-forecast" hidden aria-live="polite"></section>
             </div>
 
             <div>
@@ -2414,6 +2428,8 @@ function setFilter(f) {
 
 // ── HILL DETAIL ──
 function openHill(id) {
+  { const fh = HILLS.find(x => x.id === id); const fel = document.getElementById('detail-forecast');
+    if (fh && fel && window.renderSummitForecast) window.renderSummitForecast(fel, { lat: fh.lat, lng: fh.lng, height: fh.height, name: fh.name }); }
   const h = HILLS.find(x => x.id === id);
   if (!h) return;
   currentHill = h;
@@ -4258,6 +4274,60 @@ async function syncStrava(session, { full = false } = {}) {
   } finally {
     syncRunning = false;
   }
+}
+
+// ── SHARE CARD: your own progress, as an image you choose to share ──
+async function drawProgressCard() {
+  try { await document.fonts.load('700 100px "Barlow Condensed"'); await document.fonts.load('500 40px Barlow'); } catch (e) {}
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const munros = HILLS.filter(h => h.lists.includes('M'));
+  const done = munros.filter(h => h.bagged).length, total = munros.length || 282;
+  g.fillStyle = '#0D1620'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#1F3045'; g.lineWidth = 2;
+  for (const r of [140, 260, 390, 530]) { g.beginPath(); g.ellipse(840, 300, r, r * .72, 0, 0, Math.PI * 2); g.stroke(); }
+  const t = (txt, x, y, font, color, align = 'left') => { g.font = font; g.fillStyle = color; g.textAlign = align; g.fillText(txt, x, y); };
+  t('My Munros', 90, 170, '600 52px Barlow', '#C9A3D6');
+  // ring
+  const cx = 300, cy = 430, R = 170;
+  g.lineCap = 'round'; g.lineWidth = 34; g.strokeStyle = '#1F3045'; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = '#C9A3D6'; g.beginPath(); g.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(done / total, 0.004)); g.stroke();
+  t(String(done), cx, cy + 40, '700 150px "Barlow Condensed"', '#E8EEF3', 'center');
+  t(`of ${total}`, cx, cy + 96, '500 40px Barlow', '#A9B8C6', 'center');
+  const pct = total ? Math.round(done / total * 100) : 0;
+  t(`${pct}%`, 560, 400, '700 120px "Barlow Condensed"', '#E8EEF3');
+  t('of the way to compleation', 560, 460, '500 38px Barlow', '#C3CFDA');
+  // other lists
+  const others = Object.entries(LIST_META).filter(([code]) => code !== 'M').map(([code, m]) => [getBaggedCount(code), m.name]).filter(([n]) => n > 0).sort((a, b) => b[0] - a[0]).slice(0, 4);
+  if (others.length) {
+    t('Also bagged', 90, 720, '600 36px Barlow', '#A9B8C6');
+    others.forEach(([n, name], i) => { const x = 90, y = 800 + i * 92; t(String(n), x, y, '700 72px "Barlow Condensed"', '#E8EEF3'); g.font = '700 72px "Barlow Condensed"'; t(name, x + g.measureText(String(n)).width + 16, y - 6, '500 38px Barlow', '#C3CFDA'); });
+  }
+  // Munro dot map
+  const lat0 = 55.95, lat1 = 58.65, lng0 = -6.6, lng1 = -2.9, k = Math.cos(57.3 * Math.PI / 180), mw = 390, mh = 520;
+  const sc = Math.min(mw / ((lng1 - lng0) * k), mh / (lat1 - lat0));
+  const ox = W - 90 - (lng1 - lng0) * k * sc, oy = 640;
+  const P = h => [ox + (h.lng - lng0) * k * sc, oy + (lat1 - h.lat) * sc];
+  for (const h of munros) { const [x, y] = P(h); g.fillStyle = h.bagged ? '#C9A3D6' : '#30506E'; g.beginPath(); g.arc(x, y, h.bagged ? 7 : 3, 0, 7); g.fill(); }
+  t('Summit', 90, 1270, '700 64px "Barlow Condensed"', '#E8EEF3');
+  t('summitapp.uk', W - 90, 1270, '500 40px Barlow', '#A9B8C6', 'right');
+  return new Promise(r => c.toBlob(r, 'image/png'));
+}
+async function shareProgress() {
+  const btn = document.getElementById('share-progress');
+  if (btn) { btn.disabled = true; btn.textContent = 'Making your card…'; }
+  try {
+    const blob = await drawProgressCard();
+    const file = new File([blob], 'my-munros-summit.png', { type: 'image/png' });
+    const done = HILLS.filter(h => h.lists.includes('M') && h.bagged).length;
+    if (navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'My Munros', text: `${done} Munros so far. Find yours at summitapp.uk` }); return; }
+      catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'my-munros-summit.png';
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    toast('Card saved. Share it wherever you like.');
+  } finally { if (btn) { btn.disabled = false; btn.textContent = 'Share'; } }
 }
 
 // ── RECENT ASCENTS FEED ──

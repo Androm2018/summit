@@ -200,11 +200,12 @@ def page(title, desc, canonical, body, extra_head=""):
 <footer class="p-foot">
   <div class="p-foot-inner">
     <nav aria-label="Footer">
-      <a href="/">Home</a><a href="/lists/">Hill lists</a><a href="/hills/">All hills</a><a href="/demo.html">Example logbook</a><a href="/privacy.html">Privacy</a><a href="/credits.html">Credits</a><a href="/contact.html">Contact</a>
+      <a href="/">Home</a><a href="/lists/">Hill lists</a><a href="/near/">Hills near you</a><a href="/hills/">All hills</a><a href="/demo.html">Example logbook</a><a href="/privacy.html">Privacy</a><a href="/credits.html">Credits</a><a href="/contact.html">Contact</a>
     </nav>
     <a class="p-powered" href="https://www.strava.com" target="_blank" rel="noopener"><img src="/img/strava/api_logo_pwrdBy_strava_horiz_white.svg" alt="Powered by Strava" width="216" height="22"/></a>
   </div>
 </footer>
+{'<script src="/forecast.js" defer></script>' if 'data-summit-forecast' in body else ''}
 </body>
 </html>
 """
@@ -282,6 +283,11 @@ def hill_page(h, hills, grid_cells, ranks, totals):
     else:
         near_sentence, near_block = "", ""
 
+    area_code = next((l for l in codes if l in AREA_LISTS), None)
+    area_crumb = esc(region)
+    if area_code and sum(1 for o in hills if region_name(o["region"]) == region_name(h["region"]) and area_code in o["lists"]) >= 3:
+        area_crumb = f'<a href="{area_url(area_code, h["region"])}">{esc(region)}</a>'
+
     # Where it ranks on each list
     rank_rows = "".join(
         f'<li><a href="{list_url(l)}">{LIST_INFO[l][1]}</a><span>{rank_words(ranks[(l, h["id"])]).capitalize()} of {totals[l]:,}</span></li>'
@@ -339,11 +345,12 @@ def hill_page(h, hills, grid_cells, ranks, totals):
              + "</script>\n")
 
     body = f"""<main class="p-main p-narrow">
-  <p class="p-crumbs"><a href="/hills/">All hills</a> › {esc(region)}</p>
+  <p class="p-crumbs"><a href="/hills/">All hills</a> › {area_crumb}</p>
   <h1>{esc(name)}</h1>
   <p class="p-lede">{esc(name)} is {article(lists_text)} {esc(lists_text)} in {esc(region)}, {esc(country)}, standing {rm(height):,} metres high.{near_sentence}</p>
   <dl class="p-facts">{facts_html}</dl>
   <p><a href="{osm}" target="_blank" rel="noopener">See it on OpenStreetMap</a>{(' · ' + list_links) if list_links else ''}</p>
+  <section class="p-fc" data-summit-forecast data-lat="{h['lat']}" data-lng="{h['lng']}" data-height="{height}" data-name="{esc(name)}" hidden aria-live="polite"></section>
   {ranks_block}
   {near_block}
   {same_block}
@@ -422,6 +429,15 @@ def list_page(code, hills, ranks):
     extra = "".join('<script type="application/ld+json">' + json.dumps(o, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
                     for o in (item_ld, crumbs_ld))
     others = " · ".join(f'<a href="{list_url(c)}">{LIST_INFO[c][1]}</a>' for c in LIST_ORDER if c != code)
+    by_area = ""
+    if code in AREA_LISTS:
+        groups = sorted(area_groups(code, hills).items(), key=lambda kv: region_name(kv[0]))
+        towns = [t for t in TOWNS if code in t[4]]
+        by_area = ('<h2 id="by-area">By area</h2><ul class="p-near">' +
+                   "".join(f'<li><a href="{area_url(code, r)}">{esc(region_name(r))}</a><span>{len(hs)}</span></li>' for r, hs in groups) + "</ul>")
+        if towns:
+            by_area += ('<h2>Near a town</h2><ul class="p-near">' +
+                        "".join(f'<li><a href="{near_url(code, t[0])}">Near {esc(t[1])}</a></li>' for t in towns) + "</ul>")
     body = f"""<main class="p-main">
   <p class="p-crumbs"><a href="/lists/">Hill lists</a> › {plural}</p>
   <h1>The {n:,} {plural}</h1>
@@ -443,6 +459,7 @@ def list_page(code, hills, ranks):
     <p>Summit checks your Strava or GPS tracks against all {n:,} {plural} and logs every one you have stood on, with the date.</p>
     <a class="p-btn" href="/gpx.html">Check your tracks free</a><a class="p-link" href="/#waitlist">Join the waitlist</a>
   </div>
+  {by_area}
   <p class="p-muted">Other lists: {others}</p>
   <p class="p-muted">Hill data from <a href="https://www.hills-database.co.uk" target="_blank" rel="noopener">The Database of British and Irish Hills v18.5</a>, used under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
 </main>"""
@@ -467,6 +484,140 @@ def lists_index(hills, totals):
                 '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + "</script>\n")
 
 
+# ── Hills near towns, and hills by area ──
+TOWNS = [
+    # (slug, name, lat, lng, lists shown, nearest-n)
+    ("edinburgh", "Edinburgh", 55.9533, -3.1883, ["M", "C"]), ("glasgow", "Glasgow", 55.8642, -4.2518, ["M", "C"]),
+    ("stirling", "Stirling", 56.1165, -3.9369, ["M", "C"]), ("perth", "Perth", 56.3950, -3.4308, ["M", "C"]),
+    ("dundee", "Dundee", 56.4620, -2.9707, ["M", "C"]), ("aberdeen", "Aberdeen", 57.1497, -2.0943, ["M", "C"]),
+    ("inverness", "Inverness", 57.4778, -4.2247, ["M", "C"]), ("fort-william", "Fort William", 56.8198, -5.1052, ["M", "C"]),
+    ("aviemore", "Aviemore", 57.1953, -3.8269, ["M", "C"]), ("oban", "Oban", 56.4152, -5.4718, ["M", "C"]),
+    ("pitlochry", "Pitlochry", 56.7042, -3.7297, ["M", "C"]),
+    ("keswick", "Keswick", 54.6013, -3.1347, ["W"]), ("ambleside", "Ambleside", 54.4325, -2.9617, ["W"]),
+    ("kendal", "Kendal", 54.3281, -2.7463, ["W"]), ("penrith", "Penrith", 54.6641, -2.7525, ["W"]),
+    ("windermere", "Windermere", 54.3804, -2.9070, ["W"]),
+    ("betws-y-coed", "Betws-y-Coed", 53.0927, -3.8011, ["H"]), ("llanberis", "Llanberis", 53.1186, -4.1300, ["H"]),
+    ("cardiff", "Cardiff", 51.4816, -3.1791, ["H"]), ("manchester", "Manchester", 53.4808, -2.2426, ["H"]),
+    ("sheffield", "Sheffield", 53.3811, -1.4701, ["H"]), ("leeds", "Leeds", 53.8008, -1.5491, ["H"]),
+    ("newcastle", "Newcastle", 54.9783, -1.6178, ["H"]), ("dublin", "Dublin", 53.3498, -6.2603, ["H"]),
+    ("belfast", "Belfast", 54.5973, -5.9301, ["Ma"]),
+]
+NEAR_N = 25
+AREA_LISTS = ["M", "C", "G", "D", "W", "H"]
+
+
+def area_slug(name):
+    return re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()).strip("-")
+
+
+def area_url(code, region):
+    return f"/lists/{LIST_INFO[code][0]}/{area_slug(region_name(region))}.html"
+
+
+def near_url(code, town_slug):
+    return f"/near/{LIST_INFO[code][0]}-near-{town_slug}.html"
+
+
+def hill_table(rows, cols):
+    head = "".join(f'<th class="{c[1]}">{c[0]}</th>' for c in cols)
+    return f'<table class="p-log"><thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table>'
+
+
+def near_page(town, code, hills, ranks):
+    tslug, tname, tlat, tlng, _ = town
+    here = {"lat": tlat, "lng": tlng}
+    plural = LIST_INFO[code][1]
+    hs = sorted(((km(here, h), h) for h in hills if code in h["lists"]), key=lambda x: x[0])[:NEAR_N]
+    within = sum(1 for h in hills if code in h["lists"] and km(here, h) <= 100)
+    d0, h0 = hs[0]
+    rows = [f'<tr><td class="num">{i + 1}</td><td><a class="p-hill" href="/hills/{slug(h)}.html">{esc(h["name"])}</a>'
+            f'<span class="p-region">{esc(region_name(h["region"]))}</span></td><td class="num">{rm(h["height"]):,} m</td>'
+            f'<td class="num">{d:.0f} km</td></tr>' for i, (d, h) in enumerate(hs)]
+    others = [t for t in TOWNS if code in t[4] and t[0] != tslug]
+    other_links = " · ".join(f'<a href="{near_url(code, t[0])}">{esc(t[1])}</a>' for t in others)
+    title = f"{plural} near {tname}: the {NEAR_N} closest | Summit"
+    desc = (f"The {NEAR_N} {plural} closest to {tname}, nearest first. The closest is {h0['name']}, {d0:.0f} km away. "
+            f"Heights, areas and distances.")
+    if len(desc) > 158:
+        desc = f"The {NEAR_N} {plural} closest to {tname}, nearest first, with heights, areas and straight-line distances."
+    body = f"""<main class="p-main">
+  <p class="p-crumbs"><a href="/near/">Hills near you</a> › {esc(tname)}</p>
+  <h1>{plural} near {esc(tname)}</h1>
+  <p class="p-lede">The {NEAR_N} {plural} closest to the centre of {esc(tname)}, nearest first. Distances are in a straight line; the drive is longer.</p>
+  <div class="p-stats">
+    <div class="p-stat"><b>{d0:.0f} km</b><span>to the nearest, <a href="/hills/{slug(h0)}.html">{esc(h0['name'])}</a></span></div>
+    <div class="p-stat"><b>{within}</b><span>{plural} within 100 km</span></div>
+  </div>
+  {hill_table(rows, [("#", "num"), ("Hill", ""), ("Height", "num"), ("Distance", "num")])}
+  <div class="p-cta-box">
+    <h2>Climbed some already?</h2>
+    <p>Summit checks your Strava or GPS tracks and finds every one of the {plural} you have stood on, with the date.</p>
+    <a class="p-btn" href="/gpx.html">Check your tracks free</a><a class="p-link" href="/#waitlist">Join the waitlist</a>
+  </div>
+  <p class="p-muted">{plural} near other towns: {other_links}</p>
+  <p class="p-muted">See <a href="{list_url(code)}">all the {plural}</a>, or browse them <a href="{list_url(code)}#by-area">by area</a>.</p>
+</main>"""
+    ld = {"@context": "https://schema.org", "@type": "ItemList", "name": f"{plural} near {tname}",
+          "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{SITE}/hills/{slug(h)}.html", "name": h["name"]} for i, (d, h) in enumerate(hs)]}
+    return page(title, desc, f"{SITE}{near_url(code, tslug)}", body,
+                '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>\n")
+
+
+def near_index():
+    groups = {}
+    for t in TOWNS:
+        for c in t[4]:
+            groups.setdefault(c, []).append(t)
+    blocks = "".join(
+        f'<h2>{LIST_INFO[c][1]}</h2><ul class="p-near">' +
+        "".join(f'<li><a href="{near_url(c, t[0])}">{LIST_INFO[c][1]} near {esc(t[1])}</a></li>' for t in ts) + "</ul>"
+        for c, ts in groups.items())
+    body = f"""<main class="p-main p-narrow">
+  <h1>Hills near you</h1>
+  <p class="p-lede">The closest hills to towns and cities across Scotland, England, Wales and Ireland, nearest first.</p>
+  {blocks}
+</main>"""
+    return page("Munros, Wainwrights and Hewitts near you | Summit",
+                "Find the closest Munros, Corbetts, Wainwrights and Hewitts to Edinburgh, Glasgow, Inverness, Keswick, Manchester, Dublin and more.",
+                f"{SITE}/near/", body)
+
+
+def area_groups(code, hills):
+    g = {}
+    for h in hills:
+        if code in h["lists"]:
+            g.setdefault(region_name(h["region"]), []).append(h)
+    return {r: sorted(hs, key=lambda h: -h["height"]) for r, hs in g.items() if len(hs) >= 3}
+
+
+def area_page(code, region, hs, ranks, totals):
+    lslug, plural, _ = LIST_INFO[code]
+    rname = region_name(region)
+    n = len(hs)
+    top = hs[0]
+    rows = [f'<tr><td><a class="p-hill" href="/hills/{slug(h)}.html">{esc(h["name"])}</a></td><td class="num">{rm(h["height"]):,} m</td>'
+            f'<td class="num hide-sm">{rank_words(ranks[(code, h["id"])]).capitalize()} of {totals[code]:,}</td></tr>' for h in hs]
+    title = f"{plural} in {rname}: all {n} | Summit"
+    if len(title) > 65:
+        title = f"{plural} in {rname} | Summit"
+    desc = f"All {n} {plural} in {rname}, highest first, from {top['name']} ({rm(top['height']):,} m). Heights, ranks and a page for each hill."
+    if len(desc) > 158:
+        desc = f"All {n} {plural} in {rname}, highest first, with heights, ranks and a page for each hill."
+    body = f"""<main class="p-main">
+  <p class="p-crumbs"><a href="/lists/">Hill lists</a> › <a href="{list_url(code)}">{plural}</a> › {esc(rname)}</p>
+  <h1>{plural} in {esc(rname)}</h1>
+  <p class="p-lede">{n} of the {totals[code]:,} {plural} are in {esc(rname)}. The highest is <a href="/hills/{slug(top)}.html">{esc(top['name'])}</a> at {rm(top['height']):,} m.</p>
+  {hill_table(rows, [("Hill", ""), ("Height", "num"), ("Rank on the list", "num hide-sm")])}
+  <div class="p-cta-box">
+    <h2>How many have you climbed?</h2>
+    <p>Summit finds the {plural} you have stood on in your Strava or GPS history, with the date.</p>
+    <a class="p-btn" href="/gpx.html">Check your tracks free</a><a class="p-link" href="/#waitlist">Join the waitlist</a>
+  </div>
+  <p class="p-muted"><a href="{list_url(code)}#by-area">Other areas</a> · <a href="{list_url(code)}">All {plural}</a></p>
+</main>"""
+    return page(title, desc, f"{SITE}{area_url(code, region)}", body)
+
+
 def sitemap(hills):
     base = [
         ("/", "1.0", "weekly"), ("/munro-tracker.html", "0.9", "monthly"), ("/corbett-tracker.html", "0.8", "monthly"),
@@ -480,6 +631,8 @@ def sitemap(hills):
         ("/blog/how-many-munros-have-i-climbed.html", "0.8", "monthly"),
     ]
     base += [(list_url(c), "0.8" if c in ("M", "C", "G", "W", "H", "Ma") else "0.7", "monthly") for c in LIST_ORDER]
+    base += [("/near/", "0.7", "monthly")] + [(near_url(c, t[0]), "0.7", "monthly") for t in TOWNS for c in t[4]]
+    base += [(area_url(c, r), "0.6", "monthly") for c in AREA_LISTS for r in area_groups(c, hills)]
     today = datetime.date.today().isoformat()
     rows = [f"  <url><loc>{SITE}{p}</loc><lastmod>{today}</lastmod><priority>{pr}</priority><changefreq>{cf}</changefreq></url>" for p, pr, cf in base]
     for h in sorted(hills, key=slug):
@@ -514,6 +667,24 @@ def main():
             f.write(list_page(code, hills, ranks))
     with open(os.path.join(lists_dir, "index.html"), "w", encoding="utf-8") as f:
         f.write(lists_index(hills, totals))
+    for code in AREA_LISTS:
+        d = os.path.join(lists_dir, LIST_INFO[code][0])
+        if os.path.isdir(d):
+            for f0 in os.listdir(d):
+                if f0.endswith(".html"):
+                    os.remove(os.path.join(d, f0))
+        os.makedirs(d, exist_ok=True)
+        for r, hs in area_groups(code, hills).items():
+            with open(os.path.join(ROOT, area_url(code, r).lstrip("/")), "w", encoding="utf-8") as f:
+                f.write(area_page(code, r, hs, ranks, totals))
+    near_dir = os.path.join(ROOT, "near")
+    os.makedirs(near_dir, exist_ok=True)
+    for t in TOWNS:
+        for c in t[4]:
+            with open(os.path.join(ROOT, near_url(c, t[0]).lstrip("/")), "w", encoding="utf-8") as f:
+                f.write(near_page(t, c, hills, ranks))
+    with open(os.path.join(near_dir, "index.html"), "w", encoding="utf-8") as f:
+        f.write(near_index())
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write(sitemap(hills))
     print(f"{len(hills)} hill pages, index and sitemap written")
