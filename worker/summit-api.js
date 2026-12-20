@@ -1,4 +1,8 @@
 const APP_URL    = 'https://summitapp.uk';
+// Premium is sold only to customers in the UK (incl. Crown Dependencies) and the US,
+// so no EU or other foreign VAT registration is needed.
+const SALES_COUNTRIES = new Set(['GB', 'US', 'IM', 'JE', 'GG']);
+const NOT_SOLD_MSG = 'Summit Premium is only sold in the UK and the US for now. Munros stay free wherever you are.';
 const WORKER_URL = 'https://summit-api.andro-mathewson95.workers.dev';
 const STRAVA_AUTH_URL  = 'https://www.strava.com/oauth/authorize';
 const STRAVA_TOKEN_URL = 'https://www.strava.com/oauth/token';
@@ -113,6 +117,31 @@ export default {
   <p style="font-size:12px;color:#4A5A6B;border-top:1px solid #D8DCDF;padding-top:14px;margin-top:28px">You're getting this because you have a Summit Premium subscription. <a href="https://summitapp.uk/terms.html" style="color:#4A5A6B">Terms</a> · <a href="https://summitapp.uk/privacy.html" style="color:#4A5A6B">Privacy</a></p>
 </div>`;
       return sendEmail(email, subject, html, text);
+    }
+
+    // A checkout from outside the UK or US slipped through: refund in full, end any subscription, tell them.
+    async function refuseForeignSale(session, country) {
+      let pi = session.payment_intent || null;
+      if (!pi && session.invoice) {
+        const inv = await stripe('GET', `/invoices/${session.invoice}?expand[]=payments`);
+        pi = inv.data?.payment_intent || inv.data?.payments?.data?.[0]?.payment?.payment_intent || null;
+      }
+      const refund = pi ? await stripe('POST', '/refunds', { payment_intent: pi, reason: 'requested_by_customer', 'metadata[why]': `outside sales area (${country})` }) : { ok: false };
+      if (session.subscription) await stripe('DELETE', `/subscriptions/${session.subscription}`);
+      const email = session.customer_details?.email;
+      const first = escHtml((session.customer_details?.name || '').split(' ')[0] || 'there');
+      const text = `Hi ${first},\n\nThanks for trying Summit Premium. We can only sell it to customers in the UK and the US for now, and your billing address is elsewhere, so we have refunded your payment in full and cancelled the plan. The refund usually reaches your card in 5 to 10 days.\n\nYou can keep using Summit free for the Munros.\n\nSummit\nhello@summitapp.uk`;
+      const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;padding:32px 20px;color:#10263F;background:#FAFAF7;line-height:1.6">
+  <img src="https://summitapp.uk/summit-logo-192.png" alt="Summit" width="48" height="48" style="border-radius:50%"/>
+  <h1 style="font-size:24px;margin:18px 0 10px">We've refunded your payment</h1>
+  <p>Hi ${first},</p>
+  <p>Thanks for trying Summit Premium. We can only sell it to customers in the UK and the US for now, and your billing address is elsewhere. So we have refunded your payment in full and cancelled the plan. The refund usually reaches your card in 5 to 10 days.</p>
+  <p>You can keep using Summit free for the Munros.</p>
+  <p style="font-size:12px;color:#4A5A6B;border-top:1px solid #D8DCDF;padding-top:14px;margin-top:28px">Questions? <a href="mailto:billing@summitapp.uk" style="color:#0065BD">billing@summitapp.uk</a></p>
+</div>`;
+      if (email) await sendEmail(email, "We've refunded your Summit payment", html, text);
+      console.log(`Refused sale outside sales area: ${country}, refund ${refund.ok ? 'ok' : 'FAILED'}`, session.id);
+      return refund.ok;
     }
 
     async function sendWelcomeEmail(toEmail, name) {
@@ -448,7 +477,6 @@ export default {
         premium:        user.premium || false,
         premium_type:   user.premium_type || null,
         premium_until:  user.premium_until || null,
-        public_profile: user.public_profile !== false, // default true
       });
     }
 
@@ -459,6 +487,10 @@ export default {
       const body = await request.json();
       const { user_id, athlete_id, plan, promo_code } = body;
       if (!plan || !PRICES[plan]) return json({ error: 'Invalid plan' }, 400);
+      const visitorCountry = request.cf?.country;
+      if (visitorCountry && visitorCountry !== 'XX' && visitorCountry !== 'T1' && !SALES_COUNTRIES.has(visitorCountry)) {
+        return json({ error: 'not_sold_here', message: NOT_SOLD_MSG, country: visitorCountry }, 403);
+      }
 
       const isLifetime = plan === 'lifetime';
       const priceId    = PRICES[plan];
@@ -493,11 +525,12 @@ export default {
         'metadata[athlete_id]':    athlete_id || '',
         'metadata[plan]':          plan,
         allow_promotion_codes:     'true',
+        billing_address_collection: 'required',
         'custom_text[submit][message]': ({
           monthly: '£2.99 a month. Renews automatically every month until you cancel in Summit → Settings → Your plan. Full refund if you ask within 14 days.',
           annual: '£9.99 a year. Renews automatically every year until you cancel in Summit → Settings → Your plan. We email you before each renewal. Full refund if you ask within 14 days of paying or of a renewal.',
           lifetime: '£95 once. No renewals. Full refund if you ask within 14 days.',
-        })[plan],
+        })[plan] + ' For UK and US billing addresses only.',
       };
 
       const planPrice = PLAN_PRICES[plan];
@@ -579,12 +612,10 @@ export default {
         const d = await fetch('https://www.strava.com/oauth/deauthorize', { method: 'POST', headers: { Authorization: `Bearer ${user.access_token}` } }).catch(() => null);
         report.strava = d?.ok ? 'disconnected' : 'not reachable';
       }
-      // 3. Delete the data: follows both ways, every ascent, then the account row
+      // 3. Delete the data: every ascent, then the account row
       const uid = encodeURIComponent(user.id);
-      const f1 = await sb('DELETE', `/follows?follower_id=eq.${uid}`, null, { Prefer: 'return=minimal' });
-      const f2 = await sb('DELETE', `/follows?following_id=eq.${uid}`, null, { Prefer: 'return=minimal' });
       const a = await sb('DELETE', `/ascents?user_id=eq.${uid}`, null, { Prefer: 'return=minimal' });
-      if (!f1.ok || !f2.ok || !a.ok) return json({ error: 'Some data could not be deleted. Please try again or email hello@summitapp.uk.' }, 502);
+      if (!a.ok) return json({ error: 'Some data could not be deleted. Please try again or email hello@summitapp.uk.' }, 502);
       const u = await sb('DELETE', `/users?id=eq.${uid}`, null, { Prefer: 'return=minimal' });
       if (!u.ok) return json({ error: 'Your account could not be deleted. Please try again or email hello@summitapp.uk.' }, 502);
       // 4. Remove the Stripe customer (Stripe keeps payment records it must hold by law)
@@ -809,8 +840,11 @@ export default {
         const plan       = session.metadata?.plan;
         const customerId = session.customer;
         const subId      = session.subscription;
+        const billCountry = session.customer_details?.address?.country;
 
-        if (userId) {
+        if (billCountry && !SALES_COUNTRIES.has(billCountry)) {
+          await refuseForeignSale(session, billCountry);
+        } else if (userId) {
           const premiumData = {
             premium:                true,
             premium_type:           plan || 'monthly',
@@ -992,160 +1026,8 @@ export default {
       return stravaPassThrough(res);
     }
 
-    // ── LEADERBOARD ──
-
-    // Get leaderboard — global top 50, or friends if user_id provided
-    if (url.pathname === '/api/leaderboard' && request.method === 'GET') {
-      const userId = url.searchParams.get('user_id');
-
-      // Global leaderboard
-      const globalResult = await sb('GET',
-        `/leaderboard_munros?select=id,display_name,total_count,munro_count&limit=50`,
-        null, { 'Accept': 'application/json' }
-      );
-      const global = globalResult.ok ? globalResult.data : [];
-
-      // If user logged in, also get their following list for friends tab
-      let friends = [];
-      if (userId) {
-        const followRes = await sb('GET',
-          `/follows?follower_id=eq.${userId}&select=following_id`
-        );
-        const followingIds = followRes.ok && followRes.data?.length
-          ? followRes.data.map(f => f.following_id)
-          : [];
-        // Always include the user themselves
-        const allIds = [...new Set([...followingIds, userId])];
-
-        // Fetch each user's leaderboard row individually and combine
-        // (Supabase REST or= filter needs specific syntax)
-        const friendRows = await Promise.all(
-          allIds.map(id => sb('GET', `/leaderboard_munros?id=eq.${encodeURIComponent(id)}&select=id,display_name,total_count,munro_count`, null, { 'Accept': 'application/json' })
-            .then(r => r.ok && r.data?.length ? r.data[0] : null)
-            .catch(() => null)
-          )
-        );
-        friends = friendRows
-          .filter(Boolean)
-          .sort((a, b) => (b.total_count || 0) - (a.total_count || 0));
-      }
-
-      return json({ global, friends });
-    }
-
-    // Get followers/following for a user
-    if (url.pathname === '/api/follows' && request.method === 'GET') {
-      const me = await authUser();
-      if (!me) return unauthorised();
-      const userId = me.id;
-      const type   = url.searchParams.get('type') || 'following'; // 'following' or 'followers'
-
-      const filter = type === 'followers'
-        ? `/follows?following_id=eq.${userId}&select=follower_id,user:users!follower_id(id,name,username)`
-        : `/follows?follower_id=eq.${userId}&select=following_id,user:users!following_id(id,name,username)`;
-
-      const result = await sb('GET', filter);
-      return json(result.ok ? result.data : []);
-    }
-
-    // Follow a user
-    if (url.pathname === '/api/follows' && request.method === 'POST') {
-      const me = await authUser();
-      if (!me) return unauthorised();
-      const body = await request.json();
-      const { following_id } = body;
-      const follower_id = me.id;
-      if (!following_id) return json({ error: 'Missing fields' }, 400);
-      if (follower_id === following_id) return json({ error: 'Cannot follow yourself' }, 400);
-
-      const result = await sb('POST', '/follows', { follower_id, following_id }, {
-        'Prefer': 'return=minimal,resolution=ignore-duplicates',
-      });
-      return json({ ok: result.ok });
-    }
-
-    // Unfollow a user
-    if (url.pathname === '/api/follows' && request.method === 'DELETE') {
-      const me = await authUser();
-      if (!me) return unauthorised();
-      const body = await request.json();
-      const { following_id } = body;
-      if (!following_id) return json({ error: 'Missing fields' }, 400);
-      const result = await sb('DELETE',
-        `/follows?follower_id=eq.${me.id}&following_id=eq.${encodeURIComponent(following_id)}`
-      );
-      return json({ ok: result.ok });
-    }
-
-    // Search users by name (for follow)
-    if (url.pathname === '/api/users/search' && request.method === 'GET') {
-      // Letters, numbers, spaces, apostrophes, hyphens and underscores only,
-      // so the text can't change the database query.
-      const q = (url.searchParams.get('q') || '').replace(/[^\p{L}\p{N} '_-]/gu, '').trim();
-      if (q.length < 2) return json([]);
-      const pat = encodeURIComponent(`*${q}*`);
-      const result = await sb('GET',
-        `/users?or=(name.ilike.${pat},username.ilike.${pat})&public_profile=eq.true&select=id,name,username&limit=10`
-      );
-      // Only what the search box needs: no Strava athlete IDs
-      const data = (result.ok ? result.data : []).map(u => ({
-        id: u.id,
-        display_name: u.username || u.name,
-      }));
-      return json(data);
-    }
-
-    // ── USERNAME ──
-
-    // Update public profile visibility
-    if (url.pathname === '/api/user/profile' && request.method === 'POST') {
-      const me = await authUser();
-      if (!me) return unauthorised();
-      const body = await request.json();
-      const { public_profile } = body;
-      const user_id = me.id;
-      const result = await sb('PATCH', `/users?id=eq.${user_id}`,
-        { public_profile: !!public_profile }, { 'Prefer': 'return=minimal' });
-      return json({ ok: result.ok });
-    }
-
-    // Update username
-    if (url.pathname === '/api/user/username' && request.method === 'POST') {
-      const me = await authUser();
-      if (!me) return unauthorised();
-      const body = await request.json();
-      const { username } = body;
-      const user_id = me.id;
-      if (!username) return json({ error: 'Missing fields' }, 400);
-
-      // Validate — alphanumeric + underscores, 3-20 chars
-      if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
-        return json({ error: 'Username must be 3–20 characters, letters, numbers and underscores only' }, 400);
-      }
-
-      // Check if taken
-      const existing = await sb('GET', `/users?username=eq.${username}&id=neq.${user_id}&limit=1`);
-      if (existing.ok && existing.data?.length) {
-        return json({ error: 'Username already taken' }, 409);
-      }
-
-      const result = await sb('PATCH', `/users?id=eq.${user_id}`,
-        { username }, { 'Prefer': 'return=minimal' });
-      return json({ ok: result.ok });
-    }
-
-    // Check username availability
-    if (url.pathname === '/api/user/username/check' && request.method === 'GET') {
-      const username = url.searchParams.get('username');
-      const userId   = url.searchParams.get('user_id');
-      if (!username || !/^[a-zA-Z0-9_]{3,20}$/.test(username)) return json({ available: false });
-      if (userId && !/^[0-9a-f-]{36}$/i.test(userId)) return json({ available: false });
-      const result = await sb('GET',
-        `/users?username=eq.${username}${userId ? `&id=neq.${userId}` : ''}&limit=1`
-      );
-      return json({ available: result.ok && !result.data?.length });
-    }
-
+    // Leaderboard, friends, usernames and public profiles were removed in December 2026:
+    // Strava's terms allow a user's Strava data to be shown only to that user.
 
     return new Response('Not found', { status: 404 });
   },

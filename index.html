@@ -496,38 +496,6 @@ body{overflow-x:hidden}
   vertical-align:middle;
 }
 
-/* Leaderboard tabs */
-.lb-tab{
-  padding:0.6rem 1rem;font-size:0.82rem;font-weight:500;
-  background:none;border:none;border-bottom:2px solid transparent;
-  color:var(--muted);cursor:pointer;font-family:'Barlow',system-ui,sans-serif;
-  transition:background-color .15s,color .15s,border-color .15s,box-shadow .15s,transform .15s;margin-bottom:-1px;
-}
-.lb-tab:hover{color:var(--text)}
-.lb-tab.active{color:var(--forest);border-bottom-color:var(--forest)}
-
-/* Leaderboard */
-.lb-row{
-  display:flex;align-items:center;gap:0.85rem;
-  padding:0.75rem 1.1rem;border-bottom:1px solid var(--border-lt);
-  transition:background 0.15s;
-}
-.lb-row:last-child{border-bottom:none}
-.lb-row:hover{background:var(--paper-mid)}
-.lb-rank{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:0.95rem;font-weight:700;color:var(--light-muted);width:28px;text-align:center;flex-shrink:0}
-.lb-rank.top3{color:var(--forest)}
-.lb-avatar{width:32px;height:32px;border-radius:50%;background:var(--forest);color:white;display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;flex-shrink:0}
-.lb-avatar.is-you{background:var(--earth)}
-.lb-name{font-size:0.875rem;font-weight:500;color:var(--text);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lb-you-tag{font-size:0.65rem;background:var(--earth);color:white;padding:0.1rem 0.4rem;border-radius:10px;margin-left:0.4rem;vertical-align:middle;flex-shrink:0}
-.lb-count{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:1rem;font-weight:700;color:var(--forest);flex-shrink:0;text-align:right}
-.lb-count-label{font-size:0.65rem;color:var(--light-muted);display:block;text-align:right;line-height:1.2}
-.follow-row{display:flex;align-items:center;justify-content:space-between;padding:0.65rem 1rem;border-bottom:1px solid var(--border-lt);font-size:0.85rem}
-.follow-row:last-child{border-bottom:none}
-.follow-btn{font-size:0.72rem;padding:0.25rem 0.7rem;border-radius:3px;border:1px solid var(--forest);color:var(--forest);background:none;cursor:pointer;font-family:'Barlow',system-ui,sans-serif;font-weight:500;transition:background-color .15s,color .15s,border-color .15s,box-shadow .15s,transform .15s;white-space:nowrap}
-.follow-btn:hover{background:var(--forest);color:white}
-.follow-btn.following{border-color:var(--border);color:var(--muted)}
-.follow-btn.following:hover{border-color:var(--path);color:var(--path)}
 
 /* Badges */
 .badge-row{
@@ -748,7 +716,7 @@ body{overflow-x:hidden}
 .strava-connected{
   display:inline-flex;align-items:center;gap:0.4rem;
   background:rgba(252,76,2,0.08);border:1px solid rgba(252,76,2,0.2);
-  color:#e04400;font-size:0.75rem;padding:0.3rem 0.7rem;border-radius:3px;margin-top:0.7rem;
+  color:#B23A00;font-size:0.75rem;padding:0.3rem 0.7rem;border-radius:3px;margin-top:0.7rem;
 }
 .achievements{display:flex;flex-wrap:wrap;gap:0.6rem;margin-top:1rem}
 .achiev{
@@ -881,7 +849,6 @@ textarea.form-input{resize:vertical;min-height:80px}
   .modal{padding:1.2rem;margin:0.5rem}
   .modal-overlay{align-items:flex-end}
   .modal{border-radius:12px 12px 0 0;max-height:92vh;overflow-y:auto}
-  #page-leaderboard .dash-grid{grid-template-columns:1fr !important}
   .hill-meta-col{display:none}
 }
 </style>
@@ -1212,7 +1179,7 @@ textarea.form-input{resize:vertical;min-height:80px}
         <div class="hp-vis"><a href="/year.html?source=example" style="text-decoration:none"><svg viewBox="0 0 220 60" width="220" height="60" aria-hidden="true"><text x="0" y="46" font-family="Barlow Condensed" font-weight="700" font-size="46" fill="currentColor">24,810 m</text></svg><span class="sr-only">See an example year in review</span></a></div></li>
     </ol>
     <ul class="hp-extras">
-      <li>Your hills on a contour map</li><li>Badges for the classic rounds</li><li>Follow friends and compare tallies</li><li>Bring your spreadsheet, export any time</li>
+      <li>Your hills on a contour map</li><li>Badges for the classic rounds</li><li>A route outline for every ascent</li><li>Bring your spreadsheet, export any time</li>
     </ul>
   </section>
 
@@ -1223,10 +1190,10 @@ textarea.form-input{resize:vertical;min-height:80px}
         <ul><li>Munros (282 hills)</li><li>Your whole Strava history</li><li>Log ascents by hand</li></ul>
         <button type="button" class="hp-pill hp-ghost" onclick="getStarted()">Get started free</button></div>
       <div class="hp-plan hp-best"><span class="hp-tag">Best value</span><h3>Annual</h3><p class="hp-amt">£9.99</p><p class="hp-per">a year, under 84p a month</p>
-        <ul><li>All 13 hill lists</li><li>Badges and full leaderboard</li><li>Excel import</li></ul>
+        <ul><li>All 13 hill lists</li><li>Badges for every list</li><li>Excel import</li></ul>
         <button type="button" class="hp-pill" onclick="getStarted()">Start free, upgrade in the app</button></div>
       <div class="hp-plan"><h3>Monthly</h3><p class="hp-amt">£2.99</p><p class="hp-per">a month, cancel any time</p>
-        <ul><li>All 13 hill lists</li><li>Badges and full leaderboard</li><li>Excel import</li></ul>
+        <ul><li>All 13 hill lists</li><li>Badges for every list</li><li>Excel import</li></ul>
         <button type="button" class="hp-pill hp-ghost" onclick="getStarted()">Start free</button></div>
       <div class="hp-plan"><h3>Lifetime</h3><p class="hp-amt">£95</p><p class="hp-per">once, yours for good</p>
         <ul><li>Everything in Annual</li><li>No renewals, ever</li></ul>
@@ -1301,7 +1268,6 @@ textarea.form-input{resize:vertical;min-height:80px}
         <div class="nav-section-label">Account</div>
         <button class="nav-item" onclick="showPage('profile')"><span class="nav-item-icon">○</span>Profile</button>
         <button class="nav-item" onclick="showPage('settings')"><span class="nav-item-icon">⚙</span>Settings</button>
-        <button class="nav-item" onclick="showPage('leaderboard')"><span class="nav-item-icon">🏆</span>Leaderboard</button>
         <div id="sidebar-upgrade-wrap"></div>
       </nav>
       <div class="sidebar-footer">
@@ -1528,26 +1494,6 @@ textarea.form-input{resize:vertical;min-height:80px}
               </div>
             </div>
 
-            <!-- Username card -->
-            <div class="card">
-              <div class="card-header"><span class="card-title">Username</span></div>
-              <div class="card-body">
-                <p style="font-size:0.82rem;color:var(--muted);margin-bottom:1rem;line-height:1.6">Choose a username to appear on the leaderboard instead of your full name.</p>
-                <div style="display:flex;gap:0.6rem;align-items:flex-start">
-                  <div style="flex:1;position:relative">
-                    <input class="form-input" id="username-input" type="text"
-                      placeholder="e.g. highland_bagger"
-                      maxlength="20"
-                      oninput="checkUsername(this.value)"
-                      style="padding-right:2rem"/>
-                    <span id="username-status" style="position:absolute;right:0.6rem;top:50%;transform:translateY(-50%);font-size:0.9rem"></span>
-                  </div>
-                  <button class="btn-forest" id="username-save-btn" onclick="saveUsername()" disabled style="flex-shrink:0;padding:0.6rem 1rem">Save</button>
-                </div>
-                <div id="username-msg" style="font-size:0.75rem;margin-top:0.4rem;color:var(--muted)">3–20 characters · letters, numbers and underscores</div>
-              </div>
-            </div>
-
             <!-- Export card -->
             <div class="card">
               <div class="card-header"><span class="card-title">Export Data</span></div>
@@ -1668,7 +1614,7 @@ textarea.form-input{resize:vertical;min-height:80px}
                   <div style="font-size:0.875rem;font-weight:500;color:var(--text)">Detection radius</div>
                   <div style="font-size:0.78rem;color:var(--muted);margin-top:0.2rem">GPS points within this distance of a summit count as bagged</div>
                 </div>
-                <select class="filter-sel" id="settings-radius" onchange="saveSettings()">
+                <select class="filter-sel" id="settings-radius" aria-label="Detection radius" onchange="saveSettings()">
                   <option value="100">100m (strict)</option>
                   <option value="150" selected>150m (default)</option>
                   <option value="200">200m (relaxed)</option>
@@ -1681,23 +1627,7 @@ textarea.form-input{resize:vertical;min-height:80px}
                   <div style="font-size:0.78rem;color:var(--muted);margin-top:0.2rem">Also scan Strava activities logged as "Run"</div>
                 </div>
                 <label class="toggle">
-                  <input type="checkbox" id="settings-include-runs" onchange="saveSettings()" checked/>
-                  <span class="toggle-track"></span>
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <div class="card" style="margin-bottom:1.2rem">
-            <div class="card-header"><span class="card-title">Privacy</span></div>
-            <div class="card-body">
-              <div style="display:flex;align-items:center;justify-content:space-between">
-                <div>
-                  <div style="font-size:0.875rem;font-weight:500;color:var(--text)">Public profile</div>
-                  <div style="font-size:0.78rem;color:var(--muted);margin-top:0.2rem">Show your name and hill count on the leaderboard. Turn off to be hidden from all rankings.</div>
-                </div>
-                <label class="toggle">
-                  <input type="checkbox" id="settings-public-profile" onchange="savePublicProfile(this.checked)" checked/>
+                  <input type="checkbox" id="settings-include-runs" aria-label="Include runs in sync" onchange="saveSettings()" checked/>
                   <span class="toggle-track"></span>
                 </label>
               </div>
@@ -1710,7 +1640,7 @@ textarea.form-input{resize:vertical;min-height:80px}
               <p style="font-size:0.82rem;color:var(--muted);margin-bottom:1rem;line-height:1.6">Permanently delete all your logged ascents but keep your account. This cannot be undone.</p>
               <button class="btn-outline" style="color:var(--path);border-color:rgba(196,74,10,0.3)" onclick="confirmClearData()">Clear all my ascents</button>
               <hr style="border:0;border-top:1px solid var(--border);margin:1.2rem 0"/>
-              <p style="font-size:0.82rem;color:var(--muted);margin-bottom:1rem;line-height:1.6"><strong style="color:var(--text)">Delete your account.</strong> Removes your account, every ascent and note, and your follows, cancels any subscription straight away, and disconnects Strava. This cannot be undone.</p>
+              <p style="font-size:0.82rem;color:var(--muted);margin-bottom:1rem;line-height:1.6"><strong style="color:var(--text)">Delete your account.</strong> Removes your account, every ascent and note, cancels any subscription straight away, and disconnects Strava. This cannot be undone.</p>
               <button class="btn-outline" style="color:#B3261E;border-color:rgba(179,38,30,0.4)" onclick="openDeleteAccount()">Delete my account</button>
             </div>
           </div>
@@ -1726,60 +1656,6 @@ textarea.form-input{resize:vertical;min-height:80px}
 
         </div>
 
-      </div>
-
-      <!-- LEADERBOARD -->
-      <div id="page-leaderboard" class="app-page">
-        <div class="page-header">
-          <div><div class="page-title">Leaderboard</div><div class="page-sub" id="leaderboard-sub">Top hillwalkers on Summit</div></div>
-        </div>
-        <div class="content-area">
-          <div style="display:grid;grid-template-columns:1fr 320px;gap:1.5rem" class="dash-grid">
-
-            <!-- Leaderboard with tabs -->
-            <div class="card">
-              <div class="card-header" style="padding-bottom:0;border-bottom:none">
-                <span class="card-title">🏆 UK Hills Rankings</span>
-                <span style="font-size:0.75rem;color:var(--light-muted)">Public profiles only</span>
-              </div>
-              <!-- Tabs -->
-              <div style="display:flex;gap:0;padding:0 1.1rem;border-bottom:1px solid var(--border-lt);margin-top:0.75rem">
-                <button class="lb-tab active" id="lb-tab-friends" onclick="switchLeaderboardTab('friends')">Following</button>
-                <button class="lb-tab" id="lb-tab-global" onclick="switchLeaderboardTab('global')">Global Top 50</button>
-              </div>
-              <div id="leaderboard-list" style="padding:0">
-                <div class="empty-state"><span class="empty-state-icon">🏔</span>Loading rankings…</div>
-              </div>
-            </div>
-
-            <!-- Right column -->
-            <div style="display:flex;flex-direction:column;gap:1.2rem">
-
-              <!-- Find & follow -->
-              <div class="card">
-                <div class="card-header"><span class="card-title">Find Hillwalkers</span></div>
-                <div class="card-body">
-                  <div style="position:relative">
-                    <input class="form-input" id="follow-search" type="text"
-                      placeholder="Search by name…"
-                      oninput="searchUsers(this.value)"
-                      autocomplete="off"/>
-                    <div id="follow-suggestions" style="position:absolute;top:100%;left:0;right:0;background:var(--canvas);border:1px solid var(--border);border-top:none;border-radius:0 0 4px 4px;max-height:200px;overflow-y:auto;z-index:100;display:none"></div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- People you follow -->
-              <div class="card">
-                <div class="card-header"><span class="card-title">Following</span></div>
-                <div id="following-list" style="padding:0">
-                  <div style="padding:1rem;font-size:0.82rem;color:var(--light-muted);text-align:center">Nobody yet — search above to find hillwalkers</div>
-                </div>
-              </div>
-
-            </div>
-          </div>
-        </div>
       </div>
 
     </main>
@@ -1872,7 +1748,6 @@ textarea.form-input{resize:vertical;min-height:80px}
       <div style="font-weight:500;color:var(--text);margin-bottom:0.6rem">Premium includes:</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.3rem 1rem;color:var(--muted)">
         <div>✓ All 13 hill lists</div>
-        <div>✓ Full leaderboard</div>
         <div>✓ Excel import</div>
         <div>✓ Badges & awards</div>
         <div>✓ Unlimited notes</div>
@@ -1932,7 +1807,6 @@ textarea.form-input{resize:vertical;min-height:80px}
     <ul style="font-size:0.86rem;color:var(--text-mid);line-height:1.8;margin:0.4rem 0 1rem 1.1rem">
       <li>your account and profile</li>
       <li>every ascent, note, companion and condition you logged</li>
-      <li>who you follow and who follows you</li>
     </ul>
     <p style="font-size:0.84rem;color:var(--text-mid);line-height:1.6;margin-bottom:0.6rem" id="del-billing-note">Any subscription is cancelled straight away and you won't be charged again. Lifetime and complimentary Premium end too. Stripe keeps payment receipts, as the law requires.</p>
     <p style="font-size:0.84rem;color:var(--text-mid);line-height:1.6;margin-bottom:1rem">Summit also hands back its access to your Strava account. Nothing on Strava itself is deleted. Want a copy first? <a href="#" onclick="closeDeleteAccount();showPage('profile');return false" style="color:var(--water)">Export your logbook</a>.</p>
@@ -2015,28 +1889,6 @@ function saveSettings() {
   toast('Settings saved');
 }
 
-async function savePublicProfile(isPublic) {
-  const session = getSession();
-  if (!session?.user_id) return;
-
-  try {
-    const token = await getValidToken(session);
-    const res = await fetch(`${WORKER}/api/user/profile`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ user_id: session.user_id, public_profile: isPublic }),
-    });
-    const data = await res.json();
-    if (data.ok) {
-      session.public_profile = isPublic;
-      saveSession(session);
-      toast(isPublic ? 'Profile is now public · visible on leaderboard' : 'Profile is now private · hidden from leaderboard');
-    }
-  } catch (e) {
-    toast('Could not save — try again');
-  }
-}
-
 const LIST_META = {
   M:  { name:'Munros',      total:282,  desc:'Scotland\'s 3000ft peaks' },
   C:  { name:'Corbetts',    total:222,  desc:'2500–3000ft Scottish hills' },
@@ -2092,7 +1944,6 @@ function showPage(p) {
   if (pg) pg.classList.add('active');
   if (p === 'profile')     updateProfilePage();
   if (p === 'settings')    updateSettingsPage();
-  if (p === 'leaderboard') { leaderboardLoaded = false; loadLeaderboard(); }
 }
 
 function pickList(code) {
@@ -2716,13 +2567,13 @@ async function saveAscent() {
   if (btn) { btn.textContent = 'Save Ascent'; btn.disabled = false; }
 }
 
-function toast(msg) {
+function toast(msg, ms = 2800) {
   const t = document.createElement('div');
   t.style.cssText = `position:fixed;bottom:1.5rem;right:1.5rem;background:var(--forest);color:white;padding:0.7rem 1.2rem;border-radius:4px;font-size:0.875rem;font-weight:500;z-index:9999;box-shadow:var(--shadow-md);animation:fadeUp 0.3s forwards`;
   t.setAttribute('role','status'); t.setAttribute('aria-live','polite');
   t.textContent = msg;
   document.body.appendChild(t);
-  setTimeout(() => t.remove(), 2800);
+  setTimeout(() => t.remove(), ms);
 }
 
 // ── PROFILE PAGE ──
@@ -2775,96 +2626,6 @@ function updateProfilePage() {
     ach.innerHTML = items.map(i => `<div class="achiev">${i}</div>`).join('');
   }
 
-  // Populate existing username if set
-  const usernameInput = document.getElementById('username-input');
-  if (usernameInput && session?.username) {
-    usernameInput.value = session.username;
-    document.getElementById('username-status').textContent = '✓';
-    document.getElementById('username-msg').textContent = `Your leaderboard name: @${session.username}`;
-  }
-}
-
-// ── USERNAME ──
-let usernameTimer = null;
-
-function checkUsername(val) {
-  clearTimeout(usernameTimer);
-  const statusEl = document.getElementById('username-status');
-  const msgEl    = document.getElementById('username-msg');
-  const saveBtn  = document.getElementById('username-save-btn');
-  if (!statusEl) return;
-
-  if (!val || val.length < 3) {
-    statusEl.textContent = '';
-    msgEl.textContent = '3–20 characters · letters, numbers and underscores';
-    saveBtn.disabled = true;
-    return;
-  }
-
-  if (!/^[a-zA-Z0-9_]{3,20}$/.test(val)) {
-    statusEl.textContent = '✗';
-    statusEl.style.color = 'var(--path)';
-    msgEl.textContent = 'Letters, numbers and underscores only';
-    saveBtn.disabled = true;
-    return;
-  }
-
-  statusEl.textContent = '…';
-  statusEl.style.color = 'var(--muted)';
-  msgEl.textContent = 'Checking availability…';
-  saveBtn.disabled = true;
-
-  usernameTimer = setTimeout(async () => {
-    const session = getSession();
-    try {
-      const res  = await fetch(`${WORKER}/api/user/username/check?username=${val}&user_id=${session?.user_id}`);
-      const data = await res.json();
-      if (data.available) {
-        statusEl.textContent = '✓';
-        statusEl.style.color = 'var(--forest)';
-        msgEl.textContent = `@${val} is available`;
-        saveBtn.disabled = false;
-      } else {
-        statusEl.textContent = '✗';
-        statusEl.style.color = 'var(--path)';
-        msgEl.textContent = `@${val} is already taken`;
-        saveBtn.disabled = true;
-      }
-    } catch (e) {
-      statusEl.textContent = '';
-      msgEl.textContent = 'Could not check — try again';
-    }
-  }, 500);
-}
-
-async function saveUsername() {
-  const session  = getSession();
-  const username = document.getElementById('username-input')?.value?.trim();
-  if (!session?.user_id || !username) return;
-
-  const btn = document.getElementById('username-save-btn');
-  btn.textContent = 'Saving…'; btn.disabled = true;
-
-  try {
-    const token = await getValidToken(session);
-    const res   = await fetch(`${WORKER}/api/user/username`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ user_id: session.user_id, username }),
-    });
-    const data = await res.json();
-    if (data.ok) {
-      session.username = username;
-      saveSession(session);
-      document.getElementById('username-msg').textContent = `✓ Username set to @${username} — appears on leaderboard`;
-      toast(`Username set to @${username}`);
-    } else {
-      toast(data.error || 'Could not save username');
-    }
-  } catch (e) {
-    toast('Could not save — try again');
-  }
-  btn.textContent = 'Save'; btn.disabled = false;
 }
 
 // ── ADD TO HOME SCREEN ──
@@ -2997,13 +2758,6 @@ function updateSettingsPage() {
   if (banner) banner.style.display = isPremium() ? 'none' : '';
   renderPlanCard();
 
-  // Public profile toggle — read from session
-  const pubToggle = document.getElementById('settings-public-profile');
-  if (pubToggle) {
-    // Default true if not set
-    pubToggle.checked = session?.public_profile !== false;
-  }
-
   const radiusSel = document.getElementById('settings-radius');
   if (radiusSel) radiusSel.value = settings.detectionRadius;
   const runsToggle = document.getElementById('settings-include-runs');
@@ -3015,7 +2769,7 @@ function updateSettingsPage() {
       const bagged = getBaggedCount(code);
       return `<div class="settings-list-row">
         <div><div class="settings-list-name">${meta.name}</div><div class="settings-list-meta">${meta.desc} · ${bagged} bagged</div></div>
-        <label class="toggle"><input type="checkbox" class="settings-list-toggle" data-list="${code}" onchange="saveSettings()" ${tracked ? 'checked' : ''}/><span class="toggle-track"></span></label>
+        <label class="toggle"><input type="checkbox" class="settings-list-toggle" data-list="${code}" aria-label="Track ${meta.name}" onchange="saveSettings()" ${tracked ? 'checked' : ''}/><span class="toggle-track"></span></label>
       </div>`;
     }).join('');
   }
@@ -3586,7 +3340,6 @@ function handleAuthCallback() {
     expires_at:    parseInt(p.get('expires_at')),
     premium:       p.get('premium') === '1',
     premium_type:  p.get('premium_type') || null,
-    public_profile: true, // default — will be refreshed from server
   };
   saveSession(session);
   history.replaceState(null, '', window.location.pathname);
@@ -3726,6 +3479,7 @@ function renderKeyTerms(plan) {
       'Changed your mind? Ask within 14 days for a full refund.',
     ],
   }[plan] || [];
+  if (items.length) items.push('Premium is sold to UK and US billing addresses only. A payment from anywhere else is refunded in full.');
   list.innerHTML = items.map(t => `<li>${t}</li>`).join('');
 }
 
@@ -3753,6 +3507,9 @@ async function startCheckout() {
 
     if (data.url) {
       window.location.href = data.url;
+    } else if (data.error === 'not_sold_here') {
+      toast(data.message || 'Summit Premium is only sold in the UK and the US for now.', 6000);
+      if (btn) { btn.textContent = 'Continue to payment →'; btn.disabled = false; }
     } else {
       const errMsg = data.error || JSON.stringify(data) || 'No checkout URL returned';
       toast(`Checkout failed: ${errMsg}`);
@@ -4549,234 +4306,6 @@ function updateBadges() {
   }).join('');
 }
 
-
-// ── LEADERBOARD ──
-
-let leaderboardData   = { global: [], friends: [] };
-let followingIds      = new Set();
-let leaderboardLoaded = false;
-let activeLeaderboardTab = 'friends';
-
-async function loadLeaderboard() {
-  if (leaderboardLoaded) { renderLeaderboard(); return; }
-
-  const session = getSession();
-  const userId  = session?.user_id || '';
-
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 8000); // 8s timeout
-
-    const res = await fetch(
-      `${WORKER}/api/leaderboard${userId ? `?user_id=${userId}` : ''}`,
-      { signal: controller.signal }
-    ).then(r => r.json()).catch(() => ({ global: [], friends: [] }));
-
-    clearTimeout(timeout);
-
-    leaderboardData   = { global: res.global || [], friends: res.friends || [] };
-    leaderboardLoaded = true;
-
-    // Load following set for follow buttons
-    if (userId) {
-      try {
-        const token     = await getValidToken(session);
-        const followRes = await fetch(
-          `${WORKER}/api/follows?user_id=${userId}&type=following`,
-          { headers: { Authorization: `Bearer ${token}` } }
-        ).then(r => r.json()).catch(() => []);
-        followingIds = new Set(followRes.map(f => f.following_id));
-      } catch (e) {}
-    }
-  } catch (e) {
-    // Timed out or failed — show empty state rather than stuck spinner
-    leaderboardData   = { global: [], friends: [] };
-    leaderboardLoaded = true;
-  }
-
-  renderLeaderboard();
-  loadFollowing();
-}
-
-function switchLeaderboardTab(tab) {
-  activeLeaderboardTab = tab;
-  document.getElementById('lb-tab-friends').classList.toggle('active', tab === 'friends');
-  document.getElementById('lb-tab-global').classList.toggle('active', tab === 'global');
-  renderLeaderboard();
-}
-
-function renderLeaderboard() {
-  const container = document.getElementById('leaderboard-list');
-  if (!container) return;
-
-  const data    = activeLeaderboardTab === 'friends'
-    ? leaderboardData.friends
-    : leaderboardData.global;
-
-  const session = getSession();
-  const myId    = session?.user_id;
-  const medals  = ['🥇','🥈','🥉'];
-
-  if (!data.length) {
-    const msg = activeLeaderboardTab === 'friends'
-      ? `<div class="empty-state"><span class="empty-state-icon">👥</span><div class="empty-state-title">No friends yet</div>Search for hillwalkers in the panel on the right and follow them to see how you compare.</div>`
-      : `<div class="empty-state"><span class="empty-state-icon">🏔</span>No rankings yet — be the first!</div>`;
-    container.innerHTML = msg;
-    return;
-  }
-
-  container.innerHTML = data.map((u, i) => {
-    const rank     = i + 1;
-    const isYou    = u.id === myId;
-    const initials = esc((u.display_name || u.name || '?').split(' ').map(p => p[0]).join('').toUpperCase().slice(0,2));
-    const displayName = esc(u.display_name || u.name || 'Hillwalker');
-    const rankStr  = rank <= 3 ? medals[rank-1] : `${rank}`;
-
-    return `<div class="lb-row" ${isYou ? 'style="background:rgba(139,69,19,0.04)"' : ''}>
-      <div class="lb-rank ${rank <= 3 ? 'top3' : ''}">${rankStr}</div>
-      <div class="lb-avatar ${isYou ? 'is-you' : ''}">${initials}</div>
-      <div class="lb-name">
-        ${displayName}
-        ${isYou ? '<span class="lb-you-tag">You</span>' : ''}
-      </div>
-      <div style="text-align:right;flex-shrink:0">
-        <div class="lb-count">${Number(u.total_count) || 0}</div>
-        <div class="lb-count-label">hills</div>
-        ${u.munro_count > 0 ? `<div class="lb-count-label" style="color:var(--forest)">${Number(u.munro_count)} Munros</div>` : ''}
-      </div>
-    </div>`;
-  }).join('');
-
-  const subEl = document.getElementById('leaderboard-sub');
-  if (subEl) {
-    subEl.textContent = activeLeaderboardTab === 'friends'
-      ? `${data.length} hillwalker${data.length !== 1 ? 's' : ''} you follow`
-      : `${data.length} hillwalkers ranked · all UK hills`;
-  }
-}
-
-async function loadFollowing() {
-  const session = getSession();
-  if (!session?.user_id) return;
-
-  const container = document.getElementById('following-list');
-  if (!container) return;
-
-  try {
-    const token = await getValidToken(session);
-    const res   = await fetch(
-      `${WORKER}/api/follows?user_id=${session.user_id}&type=following`,
-      { headers: { Authorization: `Bearer ${token}` } }
-    );
-    const data = await res.json();
-
-    if (!data.length) {
-      container.innerHTML = `<div style="padding:1rem;font-size:0.82rem;color:var(--light-muted);text-align:center">Nobody yet</div>`;
-      return;
-    }
-
-    container.innerHTML = data.map(f => {
-      const user = f.user || f['users!following_id'] || {};
-      const name = user.username || user.name || 'Hillwalker';
-      const initials = name.split(' ').map(p=>p[0]).join('').toUpperCase().slice(0,2);
-      return `<div class="follow-row">
-        <div style="display:flex;align-items:center;gap:0.6rem">
-          <div class="lb-avatar" style="width:28px;height:28px;font-size:0.65rem">${esc(initials)}</div>
-          <span>${esc(name)}</span>
-        </div>
-        <button class="follow-btn following" data-user="${esc(f.following_id)}" onclick="unfollowUser(this.dataset.user, this)">Following</button>
-      </div>`;
-    }).join('');
-  } catch (e) { console.error('Load following failed', e); }
-}
-
-// User search for follow
-let searchTimer = null;
-function searchUsers(val) {
-  clearTimeout(searchTimer);
-  const box = document.getElementById('follow-suggestions');
-  if (!val || val.length < 2) { box.style.display = 'none'; return; }
-  searchTimer = setTimeout(async () => {
-    try {
-      const res  = await fetch(`${WORKER}/api/users/search?q=${encodeURIComponent(val)}`);
-      const data = await res.json();
-      if (!data.length) { box.style.display = 'none'; return; }
-
-      const session = getSession();
-      box.innerHTML = data
-        .filter(u => u.id !== session?.user_id)
-        .map(u => {
-          const isFollowing = followingIds.has(u.id);
-          const displayName = u.display_name || u.name || 'Hillwalker';
-          return `<div class="follow-row" style="border-bottom:1px solid var(--border-lt)">
-            <span style="font-size:0.85rem">${esc(displayName)}</span>
-            <button class="follow-btn ${isFollowing ? 'following' : ''}"
-              data-user="${esc(u.id)}" data-name="${esc(displayName)}"
-              onclick="toggleFollow(this.dataset.user, this.dataset.name, this)">
-              ${isFollowing ? 'Following' : '+ Follow'}
-            </button>
-          </div>`;
-        }).join('');
-      box.style.display = 'block';
-    } catch (e) { console.error(e); }
-  }, 300);
-}
-
-document.addEventListener('click', e => {
-  if (!e.target.closest('#follow-search') && !e.target.closest('#follow-suggestions')) {
-    const box = document.getElementById('follow-suggestions');
-    if (box) box.style.display = 'none';
-  }
-});
-
-async function toggleFollow(userId, userName, btn) {
-  const session = getSession();
-  if (!session?.user_id) return;
-  const isFollowing = followingIds.has(userId);
-
-  try {
-    const token = await getValidToken(session);
-    if (isFollowing) {
-      await fetch(`${WORKER}/api/follows`, {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ following_id: userId }),
-      });
-      followingIds.delete(userId);
-      btn.textContent = '+ Follow';
-      btn.classList.remove('following');
-      toast(`Unfollowed ${userName}`);
-    } else {
-      await fetch(`${WORKER}/api/follows`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ following_id: userId }),
-      });
-      followingIds.add(userId);
-      btn.textContent = 'Following';
-      btn.classList.add('following');
-      toast(`Now following ${userName}`);
-      loadFollowing(); // refresh following list
-    }
-  } catch (e) { toast('Something went wrong — try again'); }
-}
-
-async function unfollowUser(userId, btn) {
-  const session = getSession();
-  if (!session?.user_id) return;
-  try {
-    const token = await getValidToken(session);
-    await fetch(`${WORKER}/api/follows`, {
-      method: 'DELETE',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ follower_id: session.user_id, following_id: userId }),
-    });
-    followingIds.delete(userId);
-    btn.closest('.follow-row').remove();
-    toast('Unfollowed');
-    leaderboardLoaded = false; // force refresh next open
-  } catch (e) { toast('Something went wrong'); }
-}
 
 function showLoading(title, sub) {
   const o = document.getElementById('loading-overlay');
