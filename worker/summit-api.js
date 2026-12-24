@@ -753,6 +753,45 @@ export default {
       return json({ premium: true, premium_type: plan });
     }
 
+    // ── LAUNCH EMAIL to the waitlist (admin only). DRAFT: preview freely, send only with confirm:"SEND". ──
+    // Recipients: everyone on public.waitlist not yet emailed (form sign-ups and people who wrote in).
+    if (url.pathname.startsWith('/admin/launch-email') && (request.method === 'GET' || request.method === 'POST')) {
+      if (!env.ADMIN_SECRET || request.headers.get('Authorization') !== `Bearer ${env.ADMIN_SECRET}`) return json({ error: 'Unauthorised' }, 401);
+      const subject = 'Summit is open: find every hill you have climbed';
+      const text = `Hi,\n\nYou asked us to let you know when Summit opened. It's open.\n\nConnect Strava at https://summitapp.uk and Summit goes through your GPS history and finds every Munro, Corbett, Wainwright and Marilyn you've stood on, with the date. Munros are free.\n\nGot years of walks? You can also drop in your Strava archive or GPX files at https://summitapp.uk/gpx.html\n\nPremium unlocks all 13 hill lists for £9.99 a year.\n\nThanks for waiting,\nAndro\nSummit\n\nYou're getting this one email because you joined the Summit waitlist or asked us to tell you when it opened. We won't email you again unless you sign up. Reply to this email if you have any questions.\n\nSummit is a trading name of Acrillics Ltd, registered in Scotland, company number SC805544. Registered office: 1/2 Dunbars Close, 137 Canongate, Edinburgh EH8 8BW.`;
+      const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;padding:32px 20px;color:#10263F;background:#FAFAF7;line-height:1.6">
+  <img src="https://summitapp.uk/summit-logo-192.png" alt="Summit" width="48" height="48" style="border-radius:50%"/>
+  <h1 style="font-size:26px;line-height:1.15;margin:18px 0 10px">Summit is open</h1>
+  <p>You asked us to let you know when Summit opened. It's open.</p>
+  <p>Connect Strava and Summit goes through your GPS history and finds every Munro, Corbett, Wainwright and Marilyn you've stood on, with the date. Munros are free.</p>
+  <p style="margin:24px 0"><a href="https://summitapp.uk/?src=launch" style="display:inline-block;background:#10263F;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Find your hills</a></p>
+  <p>Got years of walks? You can also <a href="https://summitapp.uk/gpx.html?src=launch" style="color:#0065BD">drop in your Strava archive or GPX files</a>.</p>
+  <p>Premium unlocks all 13 hill lists for £9.99 a year.</p>
+  <p>Thanks for waiting,<br/>Andro<br/>Summit</p>
+  <p style="font-size:12px;color:#4A5A6B;border-top:1px solid #D8DCDF;padding-top:14px;margin-top:28px">You're getting this one email because you joined the Summit waitlist or asked us to tell you when it opened. We won't email you again unless you sign up. Reply if you have any questions.<br/><br/>Summit is a trading name of Acrillics Ltd, registered in Scotland, company number SC805544. Registered office: 1/2 Dunbars Close, 137 Canongate, Edinburgh EH8 8BW.</p>
+</div>`;
+      const listRes = await sb('GET', '/waitlist?select=id,email,source&launch_emailed_at=is.null&order=created_at.asc');
+      const people = listRes.ok && Array.isArray(listRes.data) ? listRes.data : [];
+      if (request.method === 'GET') {
+        if (url.searchParams.get('format') === 'html') return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+        return json({ draft: true, subject, recipients: people.length, sources: people.reduce((m, p) => (m[p.source || 'site'] = (m[p.source || 'site'] || 0) + 1, m), {}), text });
+      }
+      const body = await request.json().catch(() => ({}));
+      if (body.test_to) {
+        const r = await sendEmail(String(body.test_to), '[Test] ' + subject, html, text);
+        return json({ test: true, sent_to: body.test_to, ok: !!r?.ok });
+      }
+      if (body.confirm !== 'SEND') return json({ error: 'Not sent. This is a draft: POST {"confirm":"SEND"} to send to everyone, or {"test_to":"you@example.com"} for a test.' }, 400);
+      let sent = 0, failed = 0;
+      for (const p of people) {
+        const ok = (await sendEmail(p.email, subject, html, text))?.ok;
+        if (ok) { sent++; await sb('PATCH', `/waitlist?id=eq.${p.id}`, { launch_emailed_at: new Date().toISOString() }, { Prefer: 'return=minimal' }); }
+        else failed++;
+        await new Promise(r => setTimeout(r, 600)); // stay under Resend's rate limit
+      }
+      return json({ sent, failed });
+    }
+
     // Grant complimentary access (admin use — requires admin secret)
     if (url.pathname === '/api/stripe/grant' && request.method === 'POST') {
       const authHeader = request.headers.get('Authorization');

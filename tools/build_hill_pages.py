@@ -204,6 +204,7 @@ def page(title, desc, canonical, body, extra_head=""):
     </nav>
     <a class="p-powered" href="https://www.strava.com" target="_blank" rel="noopener"><img src="/img/strava/api_logo_pwrdBy_strava_horiz_white.svg" alt="Powered by Strava" width="216" height="22"/></a>
   </div>
+  <p class="co-line">Summit is a trading name of Acrillics Ltd, a company registered in Scotland, number SC805544. Registered office: 1/2 Dunbars Close, 137 Canongate, Edinburgh EH8 8BW.</p>
 </footer>
 {'<script src="/forecast.js" defer></script>' if 'data-summit-forecast' in body else ''}
 </body>
